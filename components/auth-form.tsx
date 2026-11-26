@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
-import { AlertCircle, Eye, EyeOff, Loader2, LockKeyhole, Mail, ShieldCheck, UserRound } from "lucide-react";
+import { AlertCircle, Check, Eye, EyeOff, Loader2, LockKeyhole, Mail, ShieldCheck, UserRound } from "lucide-react";
 import { createAuthClient } from "@neon/auth/next";
 import { BinaryOrbitsBackground } from "./binary-orbits-background";
 
@@ -33,7 +33,7 @@ const audienceContent = {
     contextTitle: "A clear view of your SEO work.",
     contextCopy: "Review performance, follow agreed priorities, and keep requests with your agency team in one secure place.",
     alternateLabel: "The AI Rankers team member?",
-    alternateHref: "/admin/login",
+    alternateHref: "/login?audience=admin",
     alternateAction: "Administrator sign in",
     points: ["Private client access", "Role-based workspace", "Built for agency collaboration"],
     icon: UserRound,
@@ -45,7 +45,7 @@ const audienceContent = {
     contextTitle: "Operate every client workspace securely.",
     contextCopy: "Manage client access, reports, goals, and service activity from the internal agency workspace.",
     alternateLabel: "Looking for your client portal?",
-    alternateHref: "/client/login",
+    alternateHref: "/login",
     alternateAction: "Client sign in",
     points: ["Client access control", "Reporting operations", "Agency workspace controls"],
     icon: ShieldCheck,
@@ -73,6 +73,8 @@ export function AuthForm({
   const [passwordTouched, setPasswordTouched] = useState(false);
   const [capsLockOn, setCapsLockOn] = useState(false);
   const [rippleKey, setRippleKey] = useState(0);
+  const [rememberMe, setRememberMe] = useState(true);
+  const [redirecting, setRedirecting] = useState(false);
 
   const isSignIn = mode === "sign-in";
   const content = audienceContent[audience];
@@ -117,8 +119,9 @@ export function AuthForm({
         return;
       }
 
+      setRedirecting(true);
       setSuccess(audience === "admin" ? "Access confirmed. Opening the agency workspace…" : "Access confirmed. Opening your client portal…");
-      await new Promise((resolve) => window.setTimeout(resolve, 360));
+      await new Promise((resolve) => window.setTimeout(resolve, 1200));
       router.replace(access.destination);
       router.refresh();
     } catch (submissionError) {
@@ -130,6 +133,22 @@ export function AuthForm({
 
   return (
     <main className={`auth-page auth-page-${audience}`}>
+      {redirecting && (
+        <div className="auth-redirect-overlay" role="status" aria-label="Signing in">
+          <div className="auth-redirect-skeleton">
+            <div className="auth-redirect-skeleton-icon">
+              <Check size={24} />
+            </div>
+            <p className="auth-redirect-title">
+              {audience === "admin" ? "Opening agency workspace…" : "Opening your portal…"}
+            </p>
+            <p className="auth-redirect-subtitle">Setting up your secure session</p>
+            <div className="auth-redirect-bar">
+              <div className="auth-redirect-bar-fill" />
+            </div>
+          </div>
+        </div>
+      )}
       <section className="auth-layout" aria-labelledby="auth-title">
         <section className="auth-card auth-entry-card">
           <Link className="auth-logo" href="/" aria-label="The AI Rankers home">
@@ -174,6 +193,17 @@ export function AuthForm({
               {capsLockOn ? <p className="auth-field-hint warning" id="auth-password-caps">Caps Lock is on.</p> : null}
               {passwordInvalid ? <p className="auth-field-error" id="auth-password-error"><AlertCircle size={12} /> Use at least 8 characters.</p> : null}
             </div>
+            {isSignIn && (
+              <label className="auth-remember">
+                <input
+                  type="checkbox"
+                  className="auth-remember-toggle"
+                  checked={rememberMe}
+                  onChange={(event) => setRememberMe(event.target.checked)}
+                />
+                <span className="auth-remember-label">Remember this device</span>
+              </label>
+            )}
             {error && <p className="auth-error" role="alert">{error}</p>}
             {success ? <p className="auth-success" role="status">{success}</p> : null}
             <button className="button primary auth-submit" disabled={pending} aria-busy={pending}>
@@ -182,7 +212,7 @@ export function AuthForm({
           </form>
 
           {isSignIn && (
-            <Link className="auth-recovery" href={`/auth/reset-password?redirectTo=${encodeURIComponent(audience === "admin" ? "/admin/login" : "/client/login")}`}>
+            <Link className="auth-recovery" href={`/auth/reset-password?redirectTo=${encodeURIComponent(audience === "admin" ? "/login?audience=admin" : "/login")}`}>
               Forgot your password?
             </Link>
           )}
@@ -190,7 +220,7 @@ export function AuthForm({
           {audience === "client" && (
             <p className="auth-switch">
               {isSignIn ? "Need a client portal account?" : "Already have an account?"}{" "}
-              <Link href={`${isSignIn ? "/auth/sign-up" : "/client/login"}?redirectTo=${encodeURIComponent(redirectTo)}`}>
+              <Link href={isSignIn ? "/client/request-access" : `/login?redirectTo=${encodeURIComponent(redirectTo)}`}>
                 {isSignIn ? "Create one" : "Sign in"}
               </Link>
             </p>
@@ -220,6 +250,19 @@ export function AuthForm({
           </div>
           <div className="auth-context-points">
             {content.points.map((point) => <span key={point}>{point}</span>)}
+          </div>
+
+          <div className="auth-social-proof">
+            <div className="auth-social-proof-avatars">
+              <span>JR</span>
+              <span>KL</span>
+              <span>AM</span>
+              <span>+</span>
+            </div>
+            <div className="auth-social-proof-text">
+              <strong>Trusted by 40+ businesses</strong>
+              <small>SEO reporting they actually use</small>
+            </div>
           </div>
         </aside>
       </section>

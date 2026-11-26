@@ -19,9 +19,10 @@ export function ClientPublishControls({ clientId, versions: initialVersions, dra
     setError("");
     try {
       const response = await fetch(`/api/admin/clients/${clientId}/versions`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ label }) });
-      const body = await response.json().catch(() => null) as { error?: string; version?: PortalVersion } | null;
+      const body = await response.json().catch(() => null) as { error?: string; missingFields?: string[]; version?: PortalVersion } | null;
       if (!response.ok || !body?.version) {
-        setError(body?.error ?? "The portal version could not be published.");
+        const missing = body?.missingFields?.length ? ` Missing: ${body.missingFields.join(", ")}.` : "";
+        setError(`${body?.error ?? "The portal version could not be published."}${missing}`);
         return;
       }
       setVersions((current) => [body.version!, ...current]);

@@ -39,8 +39,9 @@ export async function getCurrentAppUser(): Promise<User | null> {
 }
 
 function redirectForAuthFailure(scope: "portal" | "admin", reason: "configuration" | "disabled" | "pending" | "workspace_unavailable") {
-  const loginPath = scope === "admin" ? "/admin/login" : "/client/login";
-  redirect(`${loginPath}?error=auth_${reason}`);
+  const separator = scope === "admin" ? "&" : "?";
+  const loginPath = scope === "admin" ? "/login?audience=admin" : "/login";
+  redirect(`${loginPath}${separator}error=auth_${reason}`);
 }
 
 function requireActiveUser(user: User, scope: "portal" | "admin") {
@@ -55,7 +56,7 @@ export async function requirePortalAccess() {
   }
 
   const user = await getCurrentAppUser();
-  if (!user) redirect("/client/login?redirectTo=/portal");
+  if (!user) redirect("/login?redirectTo=/portal");
   requireActiveUser(user, "portal");
   if (!user.clientId) redirect(user.role === "CLIENT" ? "/onboarding" : "/admin");
   const client = await prisma.client.findUnique({ where: { id: user.clientId }, select: { status: true } });
@@ -84,7 +85,7 @@ export async function requireAdminAccess() {
   }
 
   const user = await getCurrentAppUser();
-  if (!user) redirect("/admin/login?redirectTo=/admin");
+  if (!user) redirect("/login?audience=admin&redirectTo=/admin");
   requireActiveUser(user, "admin");
   if (!isAdminRole(user.role)) redirect("/portal");
 
@@ -93,4 +94,92 @@ export async function requireAdminAccess() {
 
 export function isAdminRole(role: Role) {
   return role === "SUPER_ADMIN" || role === "ADMIN";
+}
+
+/**
+ * §4.3 Tenant Isolation — every client-scoped query must derive clientId from
+ * the session, never from request params alone. CLIENT users always get their
+ * own clientId. ADMIN/SUPER_ADMIN users must either have `allClients` or be
+ * assigned to the requested client via ClientAdmin.
+ *
+ * Returns `{ clientId }` on success, throws/redirects on failure.
+ */
+export async function requireClientScope(
+  user: User,
+  requestedClientId?: string,
+): Promise<{ clientId: string }> {
+  if (user.role === "CLIENT") {
+    if (!user.clientId) {
+      throw new ClientScopeError("Client user has no assigned workspace.", 403);
+    }
+    if (requestedClientId && requestedClientId !== user.clientId) {
+      throw new ClientScopeError("Not found.", 404);
+    }
+    return { clientId: user.clientId };
+  }
+
+  if (!isAdminRole(user.role)) {
+    throw new ClientScopeError("Insufficient permissions.", 403);
+  }
+
+  const clientId = requestedClientId ?? user.clientId;
+  if (!clientId) {
+    throw new ClientScopeError("Client context is required.", 400);
+  }
+
+  if (user.allClients) {
+    const exists = await prisma.client.findUnique({
+      where: { id: clientId },
+      select: { id: true },
+    });
+    if (!exists) throw new ClientScopeError("Not found.", 404);
+    return { clientId };
+  }
+
+  const assignment = await prisma.clientAdmin.findUnique({
+    where: { clientId_userId: { clientId, userId: user.id } },
+    select: { clientId: true },
+  });
+  if (!assignment) throw new ClientScopeError("Not found.", 404);
+
+  return { clientId };
+}
+
+/**
+ * Checks that an admin user has access to a specific client. Use in admin API
+ * routes that operate on a single client. Returns the validated clientId.
+ */
+export async function requireAdminClientAccess(
+  user: User,
+  clientId: string,
+): Promise<{ clientId: string }> {
+  if (!isAdminRole(user.role)) {
+    throw new ClientScopeError("Admin access required.", 403);
+  }
+
+  if (user.allClients) {
+    const exists = await prisma.client.findUnique({
+      where: { id: clientId },
+      select: { id: true },
+    });
+    if (!exists) throw new ClientScopeError("Not found.", 404);
+    return { clientId };
+  }
+
+  const assignment = await prisma.clientAdmin.findUnique({
+    where: { clientId_userId: { clientId, userId: user.id } },
+    select: { clientId: true },
+  });
+  if (!assignment) throw new ClientScopeError("Not found.", 404);
+
+  return { clientId };
+}
+
+export class ClientScopeError extends Error {
+  public readonly statusCode: number;
+  constructor(message: string, statusCode: number) {
+    super(message);
+    this.name = "ClientScopeError";
+    this.statusCode = statusCode;
+  }
 }

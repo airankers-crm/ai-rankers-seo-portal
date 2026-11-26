@@ -31,6 +31,21 @@ enum ClientStatus {
   ARCHIVED
 }
 
+enum SalesIntakeStatus {
+  PENDING_REVIEW
+  NEEDS_INFORMATION
+  APPROVED
+  REJECTED
+}
+
+enum GoogleAccessRequest {
+  NOT_NOW
+  GA4
+  GSC
+  GBP
+  ALL
+}
+
 enum GoogleIntegrationStatus {
   DISCONNECTED
   CONNECTING
@@ -93,6 +108,22 @@ enum DataSource {
 enum PortalDataMode {
   MANAGED
   GOOGLE_API
+}
+
+enum Aggregation {
+  SUM
+  AVG
+  LAST
+  MAX
+  MIN
+}
+
+enum Granularity {
+  DAILY
+  WEEKLY
+  MONTHLY
+  QUARTERLY
+  YEARLY
 }
 
 enum ActivityStatus {
@@ -193,6 +224,14 @@ model Client {
   contactEmail              String?
   businessPhone             String?
   serviceArea               String?
+  addressLine1              String?
+  addressLine2              String?
+  addressCity               String?
+  addressState              String?
+  addressPostalCode         String?
+  addressCountry            String                     @default("US")
+  serviceAreaState          String?
+  serviceAreaCities         String?
   businessHours             String?
   timezone                  String                     @default("America/New_York")
   hasWebsiteSeo             Boolean                    @default(true)
@@ -248,6 +287,47 @@ model ClientInvitation {
   @@index([expiresAt])
 }
 
+model SalesIntakeSubmission {
+  id                String             @id @default(cuid())
+  businessName      String
+  websiteUrl        String?
+  contactFirstName  String
+  contactLastName   String
+  contactEmail      String
+  contactJobTitle   String?
+  businessPhone     String
+  businessHours     String
+  serviceArea       String?
+  timezone          String
+  reportingPackage  String
+  googleAccess      GoogleAccessRequest @default(NOT_NOW)
+  salesTeam         String             @default("SALES")
+  salesAgentName    String?
+  addressLine1      String?
+  addressLine2      String?
+  addressCity       String?
+  addressState      String?
+  addressPostalCode String?
+  addressCountry    String             @default("US")
+  serviceAreaState  String?
+  serviceAreaCities String?
+  clientNotes       String?
+  internalNotes     String?
+  consentAt         DateTime
+  salesOwnerId      String
+  status            SalesIntakeStatus  @default(PENDING_REVIEW)
+  reviewedById      String?
+  reviewNote        String?
+  reviewedAt        DateTime?
+  createdClientId   String?            @unique
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@index([status, createdAt])
+  @@index([salesOwnerId, createdAt])
+  @@index([contactEmail, status])
+}
+
 model Section {
   id           String           @id @default(cuid())
   clientId     String
@@ -293,6 +373,10 @@ model Metric {
   displayType    DisplayType   @default(NUMBER_CARD)
   valueFormat    ValueFormat   @default(INTEGER)
   source         DataSource    @default(MANUAL)
+  aggregation    Aggregation   @default(LAST)
+  defaultPeriod  Granularity   @default(MONTHLY)
+  targetValue    Decimal?      @db.Decimal(18, 4)
+  unitLabel      String?
   higherIsBetter Boolean       @default(true)
   position       Int           @default(0)
   isVisible      Boolean       @default(true)
@@ -370,6 +454,7 @@ model DashboardVersion {
   clientId    String
   version     Int
   label       String?
+  isBaseline  Boolean  @default(false)
   snapshot    Json
   publishedAt DateTime @default(now())
   client      Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)

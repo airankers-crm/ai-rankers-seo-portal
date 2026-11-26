@@ -17,9 +17,10 @@ export function ClientInvitationForm({ clientId }: { clientId: string }) {
     setError("");
     setInviteUrl("");
     const response = await fetch(`/api/admin/clients/${clientId}/invitations`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email }) });
-    const body = await response.json().catch(() => null) as { error?: string; invitation?: { inviteUrl: string } } | null;
+    const body = await response.json().catch(() => null) as { error?: string; missingFields?: string[]; invitation?: { inviteUrl: string } } | null;
     if (!response.ok || !body?.invitation) {
-      setError(body?.error || "We could not create the invitation.");
+      const missing = body?.missingFields?.length ? ` Missing: ${body.missingFields.join(", ")}.` : "";
+      setError(`${body?.error || "We could not create the invitation."}${missing}`);
       setPending(false);
       return;
     }

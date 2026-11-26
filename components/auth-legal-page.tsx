@@ -62,7 +62,7 @@ export function AuthLegalPage({ kind }: { kind: LegalPageKind }) {
           <Link className="auth-logo" href="/" aria-label="The AI Rankers home">
             <Image className="auth-logo-image" src="/branding/ai-rankers/brand_logo.png" alt="The AI Rankers" width={183} height={59} priority />
           </Link>
-          <Link className="auth-legal-back" href="/auth/sign-in">Back to sign in</Link>
+          <Link className="auth-legal-back" href="/login">Back to sign in</Link>
         </header>
 
         <div className="auth-legal-intro">
@@ -84,7 +84,7 @@ export function AuthLegalPage({ kind }: { kind: LegalPageKind }) {
 
         <footer className="auth-legal-footer">
           <div><span>Questions about this document?</span><a href="mailto:support@theairankers.com">Contact The AI Rankers support</a></div>
-          <div className="auth-legal-footer-links"><Link href={content.alternateKind === "privacy" ? "/privacy" : "/terms"}>{alternateLabel}</Link><Link href="/auth/sign-in">Back to sign in</Link></div>
+          <div className="auth-legal-footer-links"><Link href={content.alternateKind === "privacy" ? "/privacy" : "/terms"}>{alternateLabel}</Link><Link href="/login">Back to sign in</Link></div>
         </footer>
       </section>
     </main>

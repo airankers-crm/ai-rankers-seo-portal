@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@ai-rankers/db";
 import { requireAdminAccess } from "../../../../../../lib/auth/access";
+import { getClientPortalReadiness } from "../../../../../../lib/client-readiness";
 
 export const dynamic = "force-dynamic";
 
@@ -51,7 +52,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const access = await requireAdminAccess();
   if (access.preview || !access.user) return NextResponse.json({ error: "Admin authentication is required to view portal versions." }, { status: 401 });
   const { id: clientId } = await params;
-  const versions = await prisma.dashboardVersion.findMany({ where: { clientId }, orderBy: { version: "desc" }, take: 20, select: { id: true, version: true, label: true, publishedAt: true } });
+  const versions = await prisma.dashboardVersion.findMany({ where: { clientId }, orderBy: { version: "desc" }, take: 20, select: { id: true, version: true, label: true, isBaseline: true, publishedAt: true } });
   return NextResponse.json({ versions });
 }
 
@@ -62,6 +63,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { id: clientId } = await params;
   const body = await request.json().catch(() => null) as { label?: unknown } | null;
   const label = typeof body?.label === "string" && body.label.trim() ? body.label.trim().slice(0, 100) : "Portal update";
+
+  const readinessClient = await prisma.client.findUnique({
+    where: { id: clientId },
+    select: { businessName: true, contactEmail: true, websiteUrl: true, serviceArea: true, businessPhone: true, businessHours: true, timezone: true, brandMark: true, hasWebsiteSeo: true, hasAnalytics: true, hasGbpSeo: true },
+  });
+  if (!readinessClient) return NextResponse.json({ error: "Client workspace not found." }, { status: 404 });
+  const readiness = getClientPortalReadiness(readinessClient);
+  if (!readiness.ready) {
+    return NextResponse.json({ error: "Complete the required client portal details before publishing.", missingFields: readiness.missing }, { status: 409 });
+  }
 
   const version = await prisma.$transaction(async (transaction) => {
     const existingClient = await loadClient(clientId, transaction);

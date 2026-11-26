@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@ai-rankers/db";
 import { requireAdminAccess } from "../../../../../../lib/auth/access";
+import { getClientPortalReadiness } from "../../../../../../lib/client-readiness";
 
 export const dynamic = "force-dynamic";
 
@@ -13,9 +14,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
 
   const { id: clientId } = await params;
-  const client = await prisma.client.findUnique({ where: { id: clientId }, select: { id: true, businessName: true, status: true } });
+  const client = await prisma.client.findUnique({ where: { id: clientId }, select: { id: true, businessName: true, status: true, contactEmail: true, websiteUrl: true, serviceArea: true, businessPhone: true, businessHours: true, timezone: true, brandMark: true, hasWebsiteSeo: true, hasAnalytics: true, hasGbpSeo: true } });
   if (!client) return NextResponse.json({ error: "Client workspace not found." }, { status: 404 });
   if (client.status !== "ACTIVE") return NextResponse.json({ error: "Invitations can only be created for active client workspaces." }, { status: 409 });
+
+  const readiness = getClientPortalReadiness(client);
+  if (!readiness.ready) {
+    return NextResponse.json({ error: "Complete the required client portal details before inviting a client.", missingFields: readiness.missing }, { status: 409 });
+  }
 
   const recentInvitations = await prisma.clientInvitation.count({ where: { invitedById: access.user.id, createdAt: { gte: new Date(Date.now() - 60_000) } } });
   if (recentInvitations >= 20) return NextResponse.json({ error: "Please wait before creating more invitations." }, { status: 429, headers: { "Retry-After": "60" } });

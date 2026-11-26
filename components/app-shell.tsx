@@ -11,6 +11,7 @@ import { getPortalClientJson, invalidatePortalClientCache } from "../lib/portal-
 import {
   BarChart3,
   Building2,
+  ClipboardList,
   ChevronDown,
   CircleHelp,
   FileText,
@@ -73,6 +74,7 @@ const adminNavGroups: NavGroup[] = [
     items: [
       { label: "Workspace overview", href: "/admin", icon: LayoutDashboard },
       { label: "Clients", href: "/admin/clients", icon: UsersRound },
+      { label: "Sales intake", href: "/admin/sales-intake", icon: ClipboardList },
     ],
   },
   {

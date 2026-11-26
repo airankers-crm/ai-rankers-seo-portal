@@ -1,6 +1,13 @@
-import { AuthForm } from "../../../components/auth-form";
+import { redirect } from "next/navigation";
 
-export default async function AdminLoginPage({ searchParams }: { searchParams: Promise<{ redirectTo?: string }> }) {
+export default async function AdminLoginRedirect({
+  searchParams,
+}: {
+  searchParams: Promise<{ redirectTo?: string }>;
+}) {
   const params = await searchParams;
-  return <AuthForm mode="sign-in" audience="admin" redirectTo={params.redirectTo || "/admin"} />;
+  const target = params.redirectTo
+    ? `/login?audience=admin&redirectTo=${encodeURIComponent(params.redirectTo)}`
+    : "/login?audience=admin";
+  redirect(target);
 }

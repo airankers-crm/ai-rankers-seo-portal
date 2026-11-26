@@ -1,0 +1,177 @@
+export const REPORTING_PACKAGE_OPTIONS = [
+  { value: "ALL", label: "Website GSC + Analytics + GBP SEO", website: true, gbp: true },
+  { value: "WEBSITE", label: "Website GSC + Analytics", website: true, gbp: false },
+  { value: "GBP", label: "GBP SEO only", website: false, gbp: true },
+  { value: "GSC", label: "Website GSC only", website: true, gbp: false },
+  { value: "ANALYTICS", label: "Analytics only", website: true, gbp: false },
+  { value: "CUSTOM", label: "Custom package", website: false, gbp: false },
+] as const;
+
+export const GOOGLE_ACCESS_OPTIONS = [
+  { value: "NOT_NOW", label: "Not now" },
+  { value: "GA4", label: "Google Analytics 4" },
+  { value: "GSC", label: "Google Search Console" },
+  { value: "GBP", label: "Google Business Profile" },
+  { value: "ALL", label: "All Google services" },
+] as const;
+
+export const SALES_TEAM_OPTIONS = [
+  { value: "SALES", label: "Sales" },
+  { value: "CLIENT_SUCCESS", label: "Client success" },
+  { value: "SEO", label: "SEO delivery" },
+  { value: "LOCAL_SEARCH", label: "Local search" },
+  { value: "ANALYTICS", label: "Analytics and reporting" },
+] as const;
+
+export const US_STATE_OPTIONS = [
+  ["AL", "Alabama"], ["AK", "Alaska"], ["AZ", "Arizona"], ["AR", "Arkansas"], ["CA", "California"], ["CO", "Colorado"], ["CT", "Connecticut"], ["DE", "Delaware"], ["FL", "Florida"], ["GA", "Georgia"], ["HI", "Hawaii"], ["ID", "Idaho"], ["IL", "Illinois"], ["IN", "Indiana"], ["IA", "Iowa"], ["KS", "Kansas"], ["KY", "Kentucky"], ["LA", "Louisiana"], ["ME", "Maine"], ["MD", "Maryland"], ["MA", "Massachusetts"], ["MI", "Michigan"], ["MN", "Minnesota"], ["MS", "Mississippi"], ["MO", "Missouri"], ["MT", "Montana"], ["NE", "Nebraska"], ["NV", "Nevada"], ["NH", "New Hampshire"], ["NJ", "New Jersey"], ["NM", "New Mexico"], ["NY", "New York"], ["NC", "North Carolina"], ["ND", "North Dakota"], ["OH", "Ohio"], ["OK", "Oklahoma"], ["OR", "Oregon"], ["PA", "Pennsylvania"], ["RI", "Rhode Island"], ["SC", "South Carolina"], ["SD", "South Dakota"], ["TN", "Tennessee"], ["TX", "Texas"], ["UT", "Utah"], ["VT", "Vermont"], ["VA", "Virginia"], ["WA", "Washington"], ["WV", "West Virginia"], ["WI", "Wisconsin"], ["WY", "Wyoming"],
+] as const;
+
+export const SERVICE_AREA_CITY_SUGGESTIONS: Record<string, string[]> = {
+  AL: ["Birmingham", "Montgomery", "Mobile", "Huntsville"], CA: ["Los Angeles", "San Diego", "San Jose", "San Francisco", "Sacramento"], CO: ["Denver", "Colorado Springs", "Aurora", "Fort Collins"], FL: ["Miami", "Orlando", "Tampa", "Jacksonville", "Fort Lauderdale"], GA: ["Atlanta", "Savannah", "Augusta", "Columbus"], IL: ["Chicago", "Aurora", "Rockford", "Naperville"], MA: ["Boston", "Worcester", "Springfield", "Cambridge"], MD: ["Baltimore", "Annapolis", "Frederick", "Rockville"], MI: ["Detroit", "Grand Rapids", "Lansing", "Ann Arbor"], MN: ["Minneapolis", "Saint Paul", "Rochester", "Duluth"], MO: ["St. Louis", "Kansas City", "Springfield", "Columbia"], NC: ["Charlotte", "Raleigh", "Durham", "Wilmington"], NJ: ["Newark", "Jersey City", "Trenton", "Princeton"], NV: ["Las Vegas", "Reno", "Henderson", "North Las Vegas"], NY: ["New York", "Buffalo", "Rochester", "Albany", "Syracuse"], OH: ["Columbus", "Cleveland", "Cincinnati", "Toledo"], OR: ["Portland", "Salem", "Eugene", "Bend"], PA: ["Philadelphia", "Pittsburgh", "Allentown", "Harrisburg"], SC: ["Charleston", "Columbia", "Greenville", "Myrtle Beach"], TN: ["Nashville", "Memphis", "Knoxville", "Chattanooga"], TX: ["Houston", "Dallas", "Austin", "San Antonio", "Fort Worth", "El Paso"], UT: ["Salt Lake City", "Provo", "Ogden", "St. George"], VA: ["Virginia Beach", "Richmond", "Norfolk", "Arlington"], WA: ["Seattle", "Spokane", "Tacoma", "Bellevue", "Everett"], WI: ["Milwaukee", "Madison", "Green Bay", "Kenosha"],
+};
+
+export function stateLabel(value: string) {
+  return US_STATE_OPTIONS.find(([code]) => code === value)?.[1] ?? value;
+}
+
+export function formatServiceArea(state: string, cities: string[]) {
+  const cleanCities = cities.map((city) => city.trim()).filter(Boolean);
+  return [stateLabel(state), cleanCities.join(", ")].filter(Boolean).join(" — ");
+}
+
+export function normalizeServiceAreaCities(value: unknown) {
+  const values = Array.isArray(value) ? value : typeof value === "string" ? value.split(",") : [];
+  return [...new Set(values.filter((city): city is string => typeof city === "string").map((city) => city.trim()).filter(Boolean))].slice(0, 20);
+}
+
+export const BUSINESS_DAY_OPTIONS = [
+  { key: "MON", label: "Monday", shortLabel: "Mon" },
+  { key: "TUE", label: "Tuesday", shortLabel: "Tue" },
+  { key: "WED", label: "Wednesday", shortLabel: "Wed" },
+  { key: "THU", label: "Thursday", shortLabel: "Thu" },
+  { key: "FRI", label: "Friday", shortLabel: "Fri" },
+  { key: "SAT", label: "Saturday", shortLabel: "Sat" },
+  { key: "SUN", label: "Sunday", shortLabel: "Sun" },
+] as const;
+
+export type BusinessDayKey = (typeof BUSINESS_DAY_OPTIONS)[number]["key"];
+export type BusinessHoursMode = "SCHEDULE" | "ALWAYS_OPEN" | "BY_APPOINTMENT";
+export type BusinessHoursSchedule = Record<BusinessDayKey, { enabled: boolean; open: string; close: string }>;
+
+export function createDefaultBusinessHoursSchedule(): BusinessHoursSchedule {
+  return {
+    MON: { enabled: true, open: "08:00", close: "18:00" },
+    TUE: { enabled: true, open: "08:00", close: "18:00" },
+    WED: { enabled: true, open: "08:00", close: "18:00" },
+    THU: { enabled: true, open: "08:00", close: "18:00" },
+    FRI: { enabled: true, open: "08:00", close: "18:00" },
+    SAT: { enabled: false, open: "09:00", close: "14:00" },
+    SUN: { enabled: false, open: "09:00", close: "14:00" },
+  };
+}
+
+export function isBusinessHoursMode(value: unknown): value is BusinessHoursMode {
+  return value === "SCHEDULE" || value === "ALWAYS_OPEN" || value === "BY_APPOINTMENT";
+}
+
+export function normalizeBusinessHoursSchedule(value: unknown): BusinessHoursSchedule {
+  const source = value && typeof value === "object" ? value as Record<string, unknown> : {};
+  const defaults = createDefaultBusinessHoursSchedule();
+  return Object.fromEntries(BUSINESS_DAY_OPTIONS.map(({ key }) => {
+    const candidate = source[key] && typeof source[key] === "object" ? source[key] as Record<string, unknown> : {};
+    const open = typeof candidate.open === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(candidate.open) ? candidate.open : defaults[key].open;
+    const close = typeof candidate.close === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(candidate.close) ? candidate.close : defaults[key].close;
+    return [key, { enabled: candidate.enabled === true, open, close }];
+  })) as BusinessHoursSchedule;
+}
+
+export function formatBusinessHours(mode: BusinessHoursMode, schedule: BusinessHoursSchedule) {
+  if (mode === "ALWAYS_OPEN") return "Open 24 hours";
+  if (mode === "BY_APPOINTMENT") return "By appointment";
+  return BUSINESS_DAY_OPTIONS.filter(({ key }) => schedule[key].enabled).map(({ shortLabel, key }) => `${shortLabel} ${schedule[key].open}–${schedule[key].close}`).join("; ");
+}
+
+export function getBusinessHoursError(mode: BusinessHoursMode, schedule: BusinessHoursSchedule) {
+  if (mode !== "SCHEDULE") return "";
+  const openDays = BUSINESS_DAY_OPTIONS.filter(({ key }) => schedule[key].enabled);
+  if (!openDays.length) return "Choose at least one open day or select By appointment.";
+  if (openDays.some(({ key }) => schedule[key].open >= schedule[key].close)) return "Closing time must be later than opening time for every open day.";
+  return "";
+}
+
+export type SalesIntakeFormValues = {
+  businessName: string;
+  websiteUrl: string;
+  contactFirstName: string;
+  contactLastName: string;
+  contactEmail: string;
+  contactJobTitle: string;
+  businessPhone: string;
+  businessHours: string;
+  businessHoursMode: BusinessHoursMode;
+  businessHoursSchedule: BusinessHoursSchedule;
+  addressLine1: string;
+  addressLine2: string;
+  addressCity: string;
+  addressState: string;
+  addressPostalCode: string;
+  addressCountry: string;
+  serviceArea: string;
+  serviceAreaState: string;
+  serviceAreaCities: string[];
+  timezone: string;
+  reportingPackage: string;
+  googleAccess: string;
+  salesAgentId: string;
+  salesAgentName: string;
+  salesTeam: string;
+  clientNotes: string;
+  internalNotes: string;
+  consent: boolean;
+};
+
+export type SalesIntakeErrors = Partial<Record<keyof SalesIntakeFormValues | "form", string>>;
+
+export function getReportingPackage(value: string) {
+  return REPORTING_PACKAGE_OPTIONS.find((option) => option.value === value) ?? REPORTING_PACKAGE_OPTIONS[0];
+}
+
+export function isSafeWebsiteUrl(value: string) {
+  if (!value.trim()) return false;
+  try {
+    const parsed = new URL(value.trim());
+    return (parsed.protocol === "http:" || parsed.protocol === "https:") && !parsed.username && !parsed.password;
+  } catch {
+    return false;
+  }
+}
+
+export function validateSalesIntake(values: SalesIntakeFormValues): SalesIntakeErrors {
+  const errors: SalesIntakeErrors = {};
+  const packageDefinition = getReportingPackage(values.reportingPackage);
+
+  if (values.businessName.trim().length < 2) errors.businessName = "Enter the client-facing business name.";
+  if (!values.contactFirstName.trim()) errors.contactFirstName = "Enter the primary contact first name.";
+  if (!values.contactLastName.trim()) errors.contactLastName = "Enter the primary contact last name.";
+  if (!/^\S+@\S+\.\S+$/.test(values.contactEmail.trim())) errors.contactEmail = "Enter a valid client email address.";
+  if (values.businessPhone.replace(/\D/g, "").length < 7) errors.businessPhone = "Enter a valid business phone number.";
+  const businessHoursError = getBusinessHoursError(values.businessHoursMode, values.businessHoursSchedule);
+  if (businessHoursError || !values.businessHours.trim()) errors.businessHours = businessHoursError || "Add the business hours.";
+  if (!values.timezone.trim()) errors.timezone = "Choose a reporting timezone.";
+  if (!REPORTING_PACKAGE_OPTIONS.some((option) => option.value === values.reportingPackage)) errors.reportingPackage = "Choose a reporting package.";
+  if (!GOOGLE_ACCESS_OPTIONS.some((option) => option.value === values.googleAccess)) errors.googleAccess = "Choose a Google access option.";
+  if (!SALES_TEAM_OPTIONS.some((option) => option.value === values.salesTeam)) errors.salesTeam = "Choose a team.";
+  if (packageDefinition.website && !isSafeWebsiteUrl(values.websiteUrl)) errors.websiteUrl = "Add a safe http or https website URL for website reporting.";
+  if (packageDefinition.gbp) {
+    if (!values.addressLine1.trim()) errors.addressLine1 = "Add the business street address.";
+    if (!values.addressCity.trim()) errors.addressCity = "Add the business city.";
+    if (!US_STATE_OPTIONS.some(([code]) => code === values.addressState)) errors.addressState = "Choose the business state.";
+    if (!/^\d{5}(?:-\d{4})?$/.test(values.addressPostalCode.trim())) errors.addressPostalCode = "Enter a valid 5-digit or ZIP+4 code.";
+    if (!US_STATE_OPTIONS.some(([code]) => code === values.serviceAreaState)) errors.serviceAreaState = "Choose the service area state.";
+    if (!values.serviceAreaCities.length) errors.serviceAreaCities = "Add at least one service area city.";
+  }
+  if (!values.consent) errors.consent = "Confirm that the client provided these details.";
+
+  return errors;
+}

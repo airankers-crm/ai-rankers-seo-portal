@@ -14,7 +14,7 @@ export function SignOutButton({ compact = false, variant = "profile" }: { compac
     invalidatePortalClientCache();
     await authClient.signOut();
     const adminSession = window.location.pathname === "/admin" || window.location.pathname.startsWith("/admin/");
-    router.push(adminSession ? "/admin/login" : "/client/login");
+    router.push(adminSession ? "/login?audience=admin" : "/login");
     router.refresh();
   }
 

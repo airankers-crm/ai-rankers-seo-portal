@@ -7,6 +7,7 @@ const publicRoutes = [
   "/invite",
   "/accept-invite",
   "/client/login",
+  "/client/request-access",
   "/admin/login",
   "/login",
   "/forgot-password",
@@ -16,6 +17,7 @@ const publicRoutes = [
   "/privacy",
   "/terms",
   "/api/auth/redirect",
+  "/api/client-intake",
   "/api/health/db",
   "/api/cron/google-sync",
 ];
@@ -58,7 +60,7 @@ export default function proxy(request: NextRequest) {
   const adminRequest = pathname === "/admin" || pathname.startsWith("/admin/") || pathname.startsWith("/api/admin/") || pathname.startsWith("/api/integrations/google");
 
   return auth.middleware({
-    loginUrl: adminRequest ? "/admin/login" : "/client/login",
+    loginUrl: adminRequest ? "/login?audience=admin" : "/login",
     publicRoutes,
   })(request);
 }
