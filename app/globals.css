@@ -5333,6 +5333,21 @@ th[aria-sort] .dt-sort-icon { color: var(--brand-purple); }
 :root[data-theme="dark"] .fdz-dragging { border-color: #6f3fb5; background: rgba(111,63,181,.08); }
 :root[data-theme="dark"] .fdz-file-row { background: #1e2233; border-color: #2a3042; }
 
+/* ── Skeleton extras ── */
+.skeleton-filter-bar {
+  display: flex;
+  align-items: center;
+  padding: 14px 20px;
+  margin-bottom: 16px;
+}
+.skeleton-filter-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.skeleton-panel { min-height: 200px; }
+
 /* ── Route progress bar ── */
 .route-progress {
   position: fixed;

@@ -158,6 +158,121 @@ export function PortalOverviewSkeleton() {
   );
 }
 
+export function FilterBarSkeleton() {
+  return (
+    <div className="skeleton-filter-bar card" aria-hidden="true">
+      <div className="skeleton-filter-bar-row">
+        <Skeleton width="28px" height="28px" radius="6px" />
+        <Skeleton width="90px" height="14px" />
+        <Skeleton width="140px" height="36px" radius="7px" />
+        <Skeleton width="140px" height="36px" radius="7px" />
+        <Skeleton width="180px" height="36px" radius="7px" />
+        <Skeleton width="80px" height="36px" radius="7px" />
+      </div>
+    </div>
+  );
+}
+
+export function OperationsSkeleton({ rows = 5 }: { rows?: number }) {
+  return (
+    <>
+      <div className="page-heading">
+        <div>
+          <Skeleton width="130px" height="10px" />
+          <Skeleton width="200px" height="30px" radius="9px" />
+          <Skeleton width="380px" height="12px" />
+        </div>
+      </div>
+      <FilterBarSkeleton />
+      <TableSkeleton rows={rows} />
+    </>
+  );
+}
+
+export function DashboardPageSkeleton({ kpiCount = 6 }: { kpiCount?: number }) {
+  return (
+    <>
+      <div className="overview-heading">
+        <div>
+          <Skeleton width="150px" height="10px" />
+          <Skeleton width="300px" height="30px" radius="9px" />
+          <Skeleton width="400px" height="12px" />
+        </div>
+      </div>
+      <KpiGridSkeleton count={kpiCount} />
+      <div className="overview-main-grid">
+        <ChartPanelSkeleton />
+        <SkeletonCard rows={3} />
+      </div>
+    </>
+  );
+}
+
+export function DetailPageSkeleton() {
+  return (
+    <>
+      <Skeleton width="130px" height="13px" />
+      <div className="page-heading" style={{ marginTop: "12px" }}>
+        <div>
+          <Skeleton width="100px" height="10px" />
+          <Skeleton width="260px" height="34px" radius="10px" />
+          <Skeleton width="440px" height="12px" />
+        </div>
+      </div>
+      <div className="dashboard-grid setup-first-grid" style={{ marginTop: "24px" }}>
+        <SkeletonCard rows={6} className="skeleton-panel" />
+        <SkeletonCard rows={5} className="skeleton-panel" />
+      </div>
+    </>
+  );
+}
+
+export function FormPageSkeleton({ fields = 5 }: { fields?: number }) {
+  return (
+    <>
+      <div className="page-heading">
+        <div>
+          <Skeleton width="110px" height="10px" />
+          <Skeleton width="180px" height="30px" radius="9px" />
+          <Skeleton width="320px" height="12px" />
+        </div>
+      </div>
+      <div className="card" style={{ padding: "28px", display: "flex", flexDirection: "column", gap: "20px" }}>
+        {Array.from({ length: fields }, (_, i) => (
+          <div key={i} style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+            <Skeleton width={`${80 + i * 15}px`} height="11px" />
+            <Skeleton width="100%" height="40px" radius="7px" />
+          </div>
+        ))}
+        <Skeleton width="120px" height="40px" radius="7px" />
+      </div>
+    </>
+  );
+}
+
+export function ReportDetailSkeleton() {
+  return (
+    <>
+      <div className="overview-heading">
+        <div>
+          <Skeleton width="100px" height="10px" />
+          <Skeleton width="320px" height="34px" radius="10px" />
+          <Skeleton width="200px" height="13px" />
+        </div>
+      </div>
+      <KpiGridSkeleton count={4} />
+      <div className="overview-main-grid">
+        <ChartPanelSkeleton />
+        <SkeletonCard rows={4} />
+      </div>
+      <div className="overview-main-grid">
+        <SkeletonCard rows={3} />
+        <SkeletonCard rows={3} />
+      </div>
+    </>
+  );
+}
+
 export function AdminDashboardSkeleton() {
   return (
     <div className="content admin-dashboard--loading">
