@@ -20,7 +20,6 @@ Live GA4 and GBP provider reporting remains an external integration dependency. 
 | `/portal/analytics/details` | Pass | Connection status, property facts, readiness, measured events, next steps |
 | `/portal/analytics/pages` | Pass | Page-view summary, page performance table, detail navigation |
 | `/portal/gbp` | Pass | GBP metrics, date/metric/channel/display filters, chart tabs, insights, zero state |
-| `/portal/activities` | Pass | Activity list, task-request form, filters, detail dialog, responsive overflow handling |
 | `/portal/feedback` | Pass | Feedback form, categories, attachment control, validation and draft persistence |
 | `/portal/reports` | Pass | Report filters, search, published reports and detail links |
 | `/portal/reports/[id]` | Pass | Published report detail route |

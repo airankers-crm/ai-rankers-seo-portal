@@ -137,7 +137,7 @@ export function PortalDashboard({ databaseData }: { databaseData?: PortalDatabas
 
         <DashboardControls onViewChange={setSelectedView} onFiltersChange={setDashboardFilters} getResultCount={getFilterResultCount} />
 
-        {selectedView === "Client tasks" ? <section className="card task-focus-note"><Clock3 size={17} /><div><strong>Task workspace</strong><p>Create a request, set a priority and due date, then review task status in Activities.</p></div><a className="button primary" href="/portal/activities">Open tasks</a></section> : null}
+        {selectedView === "Client tasks" ? <section className="card task-focus-note"><Clock3 size={17} /><div><strong>Task workspace</strong><p>Create a request, set a priority and due date, then review task status in Activities.</p></div><a className="button primary" href="/portal">Open tasks</a></section> : null}
 
         <div className="metrics-grid" id="performance">
           {visibleMetricKeys.has("organicTraffic") ? <MetricCard label="Organic traffic" value={metrics.organicTraffic.value.toLocaleString()} trend={formatMetricTrend(getMetricTrend(metrics.organicTraffic))} icon={<Globe2 size={15} />} tone="orange" positive /> : null}

@@ -11,7 +11,6 @@ The repository is a pnpm workspace with a PostgreSQL/Neon database layer and Neo
 - `/portal` — client overview and performance summary
 - `/portal/website-seo` — organic visibility reporting
 - `/portal/gbp` — Google Business Profile presentation
-- `/portal/activities` — client-safe work history and tasks
 - `/portal/reports` — report library and report detail
 
 ### Agency/admin workspace
