@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Building2, CheckCircle2, Clock3, FileText, Globe2, Mail, MapPin, Phone, UsersRound } from "lucide-react";
+import { ArrowLeft, Building2, CheckCircle2, FileText, Globe2, UsersRound } from "lucide-react";
 import { prisma } from "@ai-rankers/db";
 import { AppShell } from "../../../../components/app-shell";
 import { ClientSettingsForm } from "../../../../components/client-settings-form";
@@ -9,6 +9,7 @@ import { ClientResultsEditor } from "../../../../components/client-results-edito
 import { CsvImportPanel } from "../../../../components/csv-import-panel";
 import { ClientSectionEditor } from "../../../../components/client-section-editor";
 import { ClientPublishControls } from "../../../../components/client-publish-controls";
+import { ClientDetailSummary } from "../../../../components/client-detail-summary";
 import { ClientDataSourceToggle } from "../../../../components/client-data-source-toggle";
 import { ClientBusinessProfileStep, ClientReviewStep, ClientSourceChecklist, ClientSourceToolbar, getClientSetupStep } from "../../../../components/client-setup-wizard";
 import { requireAdminAccess } from "../../../../lib/auth/access";
@@ -92,7 +93,7 @@ export default async function ClientWorkspacePage({ params, searchParams }: { pa
         <div className="panel-heading"><div><p className="eyebrow">Portal setup profile</p><h2>Client workspace details</h2><p>Confirm the identity and operating details the client portal uses. Save incomplete work as a draft while sources are being connected.</p></div><Building2 size={18} color="#f26b38" /></div>
         <ClientSettingsForm client={{ id: client.id, businessName: client.businessName, brandMark: client.brandMark, brandAccent: client.brandAccent, websiteUrl: client.websiteUrl, contactEmail: client.contactEmail, businessPhone: client.businessPhone, serviceArea: client.serviceArea, businessHours: client.businessHours, timezone: client.timezone, hasWebsiteSeo: client.hasWebsiteSeo, hasAnalytics: client.hasAnalytics, hasGbpSeo: client.hasGbpSeo }} />
       </section>
-      <section className="card panel setup-side-card workspace-summary-card"><div className="panel-heading"><div><p className="eyebrow">Workspace overview</p><h2>Workspace summary</h2><p>Publishing and client access use the readiness status below.</p></div></div><div className="workspace-summary-status"><span className={`status ${portalReadiness.ready ? "complete" : "progress"}`}>{portalReadiness.ready ? "Ready for invite" : "Setup in progress"}</span><span>{enabledServices.length} reporting {enabledServices.length === 1 ? "service" : "services"} selected</span></div><div className="detail-list"><div className="detail-row"><Building2 size={15} /><span>Business</span><strong>{client.businessName}</strong></div><div className="detail-row"><CheckCircle2 size={15} /><span>Portal readiness</span><strong className={portalReadiness.ready ? "readiness-complete" : "readiness-pending"}>{portalReadiness.ready ? "Ready for invite" : `${portalReadiness.missing.length} required ${portalReadiness.missing.length === 1 ? "item" : "items"} missing`}</strong></div><div className="detail-row"><Globe2 size={15} /><span>Website</span><strong>{client.websiteUrl || "Not provided"}</strong></div><div className="detail-row"><Phone size={15} /><span>Phone</span><strong>{client.businessPhone || "Not provided"}</strong></div><div className="detail-row"><MapPin size={15} /><span>Service area</span><strong>{client.serviceArea || "Not provided"}</strong></div><div className="detail-row"><Clock3 size={15} /><span>Hours</span><strong>{client.businessHours || "Not provided"}</strong></div><div className="detail-row"><Mail size={15} /><span>Contact email</span><strong>{client.contactEmail || "Not provided"}</strong></div><div className="detail-row"><UsersRound size={15} /><span>Portal users</span><strong>{client._count.users}</strong></div><div className="detail-row"><FileText size={15} /><span>Reports</span><strong>{client._count.reports}</strong></div></div></section>
+      <ClientDetailSummary clientId={client.id} businessName={client.businessName} websiteUrl={client.websiteUrl} contactEmail={client.contactEmail} businessPhone={client.businessPhone} serviceArea={client.serviceArea} businessHours={client.businessHours} timezone={client.timezone} portalReady={portalReadiness.ready} missingCount={portalReadiness.missing.length} enabledServiceCount={enabledServices.length} userCount={client._count.users} reportCount={client._count.reports} />
       <ClientDataSourceToggle {...sourceToggleProps} />
     </div>
   </> : currentStep === "business" ? <ClientBusinessProfileStep businessName={client.businessName} websiteUrl={client.websiteUrl} /> : currentStep === "website" ? <div className="setup-source-layout">
