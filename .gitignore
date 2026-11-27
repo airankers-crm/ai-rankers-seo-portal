@@ -9,3 +9,7 @@ tsconfig.tsbuildinfo
 
 .vercel
 .local-storage/
+.claude/
+output/
+outputs/
+tmp/
