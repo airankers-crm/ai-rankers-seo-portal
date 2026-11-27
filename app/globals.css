@@ -1560,6 +1560,59 @@ button:focus-visible, a:focus-visible { outline: 3px solid rgba(111,63,181,.28);
 .error-icon { width: 44px; height: 44px; display: grid; place-items: center; margin: 0 auto 17px; border-radius: 13px; color: #a23d27; background: #fff0eb; }
 .error-state h1 { margin: 0; color: var(--navy); font-family: "Manrope", sans-serif; font-size: 26px; letter-spacing: -.04em; }
 .error-state > p:not(.eyebrow) { max-width: 390px; margin: 10px auto 20px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.error-actions { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+/* ── Not found page ── */
+.not-found-page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px;
+  background: var(--soft, #f7f7fa);
+}
+.not-found-card {
+  width: min(100%, 480px);
+  padding: 40px 32px;
+  background: var(--white, #fff);
+  border-radius: 16px;
+  box-shadow: var(--shadow, 0 2px 12px rgba(0,0,0,.06));
+  text-align: center;
+}
+.not-found-logo {
+  margin-bottom: 28px;
+}
+.not-found-icon {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 20px;
+  border-radius: 16px;
+  color: var(--brand-purple, #2a165b);
+  background: rgba(42, 22, 91, 0.08);
+}
+.not-found-card h1 {
+  margin: 0;
+  color: var(--navy, #12243f);
+  font-family: "Manrope", sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.not-found-card > p {
+  max-width: 340px;
+  margin: 12px auto 24px;
+  color: var(--muted, #6b7280);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.not-found-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
 .goals-panel { margin-bottom: 14px; padding: 20px; }
 .goals-heading-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; color: var(--orange); background: var(--orange-soft); }
 .goal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -5486,3 +5539,8 @@ th[aria-sort] .dt-sort-icon { color: var(--brand-purple); }
 :root[data-theme="dark"] .comparison-selector { background: #1e2233; border-color: #2a3042; }
 :root[data-theme="dark"] .comparison-selector__select { color: #e2e4ea; }
 :root[data-theme="dark"] .route-progress__bar { box-shadow: 0 0 8px rgba(111,63,181,.5); }
+:root[data-theme="dark"] .error-icon { color: #f5a3a3; background: rgba(220,60,40,.12); }
+:root[data-theme="dark"] .not-found-page { background: #12141e; }
+:root[data-theme="dark"] .not-found-card { background: #1e2233; box-shadow: 0 2px 16px rgba(0,0,0,.3); }
+:root[data-theme="dark"] .not-found-card h1 { color: #e2e4ea; }
+:root[data-theme="dark"] .not-found-icon { color: #b39ddb; background: rgba(111,63,181,.15); }
