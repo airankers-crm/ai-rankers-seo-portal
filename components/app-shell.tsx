@@ -32,6 +32,7 @@ import { CommandPalette } from "./command-palette";
 import { ToastContainer } from "./toast";
 import { ThemeToggle } from "./theme-toggle";
 import { NotificationCenter } from "./notification-center";
+import { RouteProgress } from "./route-progress";
 
 type AppShellProps = {
   children: React.ReactNode;
@@ -214,6 +215,7 @@ export function AppShell({ children, mode, clientName, brandMark, brandAccent, a
 
   return (
     <div className={`app-shell ${mode}-shell${shellVariant ? ` ${shellVariant}-shell` : ""}`}>
+      <RouteProgress />
       {mode === "portal" ? <PortalPreferenceEffects /> : null}
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <aside id="portal-navigation" className={`sidebar${mobileOpen ? " open" : ""}${collapsed ? " collapsed" : ""}`}>

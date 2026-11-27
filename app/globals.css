@@ -5332,3 +5332,142 @@ th[aria-sort] .dt-sort-icon { color: var(--brand-purple); }
 :root[data-theme="dark"] .fdz-zone { border-color: #2a3042; background: rgba(255,255,255,.02); }
 :root[data-theme="dark"] .fdz-dragging { border-color: #6f3fb5; background: rgba(111,63,181,.08); }
 :root[data-theme="dark"] .fdz-file-row { background: #1e2233; border-color: #2a3042; }
+
+/* ── Route progress bar ── */
+.route-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 9999;
+  pointer-events: none;
+}
+.route-progress__bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--brand-purple), var(--brand-orange));
+  border-radius: 0 2px 2px 0;
+  transition: width 200ms ease;
+  box-shadow: 0 0 8px rgba(42, 22, 91, 0.4);
+}
+.route-progress--done .route-progress__bar {
+  opacity: 0;
+  transition: width 150ms ease, opacity 300ms 150ms ease;
+}
+
+/* ── Inline edit ── */
+.inline-edit-display {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  padding: 2px 4px;
+  margin: -2px -4px;
+  border-radius: 4px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 150ms;
+  min-width: 0;
+  text-align: left;
+}
+.inline-edit-display:hover {
+  background: var(--soft);
+}
+.inline-edit-pencil {
+  opacity: 0;
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: opacity 150ms;
+}
+.inline-edit-display:hover .inline-edit-pencil {
+  opacity: 1;
+}
+.inline-edit-empty {
+  color: var(--muted);
+  font-style: italic;
+  font-weight: 400;
+}
+.inline-edit-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.inline-edit-form input {
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--white);
+  border: 1.5px solid var(--brand-purple);
+  border-radius: 5px;
+  padding: 3px 8px;
+  min-width: 120px;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(42, 22, 91, 0.1);
+}
+.inline-edit-form input:disabled {
+  opacity: 0.6;
+}
+.inline-edit-save,
+.inline-edit-cancel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--white);
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 100ms, color 100ms;
+}
+.inline-edit-save:hover {
+  background: #148f83;
+  color: white;
+  border-color: #148f83;
+}
+.inline-edit-cancel:hover {
+  background: #e74c3c;
+  color: white;
+  border-color: #e74c3c;
+}
+
+/* ── Comparison period selector ── */
+.comparison-selector {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--white);
+  font-size: 13px;
+}
+.comparison-selector__icon {
+  color: var(--brand-purple);
+  flex-shrink: 0;
+}
+.comparison-selector__select {
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+  outline: none;
+  padding: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* ── Dark mode for new features ── */
+:root[data-theme="dark"] .inline-edit-display:hover { background: rgba(255,255,255,.06); }
+:root[data-theme="dark"] .inline-edit-form input { background: #1e2233; border-color: #6f3fb5; color: #e2e4ea; box-shadow: 0 0 0 3px rgba(111,63,181,.15); }
+:root[data-theme="dark"] .inline-edit-save,
+:root[data-theme="dark"] .inline-edit-cancel { background: #1e2233; border-color: #2a3042; color: #8b90a0; }
+:root[data-theme="dark"] .comparison-selector { background: #1e2233; border-color: #2a3042; }
+:root[data-theme="dark"] .comparison-selector__select { color: #e2e4ea; }
+:root[data-theme="dark"] .route-progress__bar { box-shadow: 0 0 8px rgba(111,63,181,.5); }
