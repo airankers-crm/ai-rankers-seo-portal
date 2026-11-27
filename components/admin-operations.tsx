@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, CheckCircle2, ChevronDown, ChevronRight, CircleAlert, Clock3, Database, Filter, Loader2, MessageSquareText, Search, Send, ShieldCheck, X } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, ChevronDown, ChevronRight, CircleAlert, Clock3, Database, Download, Filter, Loader2, MessageSquareText, Search, Send, ShieldCheck, X } from "lucide-react";
 import { AppShell } from "./app-shell";
+import { DataTable, type DataTableColumn } from "./data-table";
 
 export type AdminOperationRow = Record<string, string>;
 
@@ -167,7 +168,29 @@ export function AdminOperationsPage({ config }: { config: AdminOperationConfig }
             {config.filters?.map((filter) => <label className="ops-filter" key={filter.key}><Filter size={13} /><span className="sr-only">{filter.label}</span><select value={selectedFilters[filter.key] ?? "All"} onChange={(event) => setSelectedFilters((current) => ({ ...current, [filter.key]: event.target.value }))}><option value="All">{filter.label}: All</option>{filter.options.map((option) => <option key={option} value={option}>{option}</option>)}</select></label>)}
           </div>
 
-              {filteredRows.length ? <div className="table-scroll ops-table-scroll"><table className="client-table ops-table"><thead><tr>{config.columns.map((column) => <th key={column.key}>{column.label}</th>)}<th>Action</th></tr></thead><tbody>{filteredRows.map((row, index) => <tr key={`${row.id ?? row.name ?? "row"}-${index}`}>{config.columns.map((column) => <td data-label={column.label} key={column.key}>{row[column.key] ?? "—"}</td>)}<td data-label="Action">{config.rowAction && row.id ? config.rowAction.menu ? <details className="table-action-menu"><summary className="table-action table-action-menu-trigger">{config.rowAction.label}<ChevronDown size={13} /></summary><div className="table-action-menu-list">{config.rowAction.menu.map((item) => <a aria-label={item.label} href={`${config.rowAction?.hrefPrefix}${encodeURIComponent(row.id as string)}${item.hrefSuffix}`} key={item.label}>{item.label}<ArrowUpRight size={12} /></a>)}</div></details> : config.rowAction.drawer && config.detailPanel?.[row.id] ? <button className="table-action" type="button" onClick={() => setDrawerId(row.id as string)}>{config.rowAction.label} <ArrowUpRight size={12} style={{ verticalAlign: "-2px" }} /></button> : <a className="table-action" href={`${config.rowAction.hrefPrefix}${encodeURIComponent(row.id)}${config.rowAction.hrefSuffix ?? ""}`}>{config.rowAction.label} <ArrowUpRight size={12} style={{ verticalAlign: "-2px" }} /></a> : <span className="table-muted">Recorded</span>}</td></tr>)}</tbody></table></div> : <div className="ops-empty"><div className="ops-empty-mark"><Database size={19} /></div><div><h3>{query || Object.values(selectedFilters).some(Boolean) ? "No records match these filters" : config.emptyTitle}</h3><p>{query || Object.values(selectedFilters).some(Boolean) ? "Clear the search or filters to review the full workspace." : config.emptyDescription}</p></div></div>}
+              {filteredRows.length ? <DataTable<AdminOperationRow>
+                columns={[
+                  ...config.columns.map((column): DataTableColumn<AdminOperationRow> => ({ key: column.key, label: column.label, sortable: true })),
+                  { key: "__action" as keyof AdminOperationRow & string, label: "Action", sortable: false, render: (_v, row) => config.rowAction && row.id ? config.rowAction.menu ? <details className="table-action-menu"><summary className="table-action table-action-menu-trigger">{config.rowAction.label}<ChevronDown size={13} /></summary><div className="table-action-menu-list">{config.rowAction.menu.map((item) => <a aria-label={item.label} href={`${config.rowAction?.hrefPrefix}${encodeURIComponent(row.id as string)}${item.hrefSuffix}`} key={item.label}>{item.label}<ArrowUpRight size={12} /></a>)}</div></details> : config.rowAction.drawer && config.detailPanel?.[row.id] ? <button className="table-action" type="button" onClick={() => setDrawerId(row.id as string)}>{config.rowAction.label} <ArrowUpRight size={12} style={{ verticalAlign: "-2px" }} /></button> : <a className="table-action" href={`${config.rowAction.hrefPrefix}${encodeURIComponent(row.id)}${config.rowAction.hrefSuffix ?? ""}`}>{config.rowAction.label} <ArrowUpRight size={12} style={{ verticalAlign: "-2px" }} /></a> : <span className="table-muted">Recorded</span> },
+                ]}
+                rows={filteredRows}
+                rowKey="id"
+                selectable
+                bulkActions={[{ key: "export", label: "Export CSV", icon: Download }]}
+                onBulkAction={(action, ids) => {
+                  if (action === "export") {
+                    const exportRows = filteredRows.filter((r) => ids.includes(r.id ?? ""));
+                    const header = config.columns.map((c) => c.label).join(",");
+                    const body = exportRows.map((r) => config.columns.map((c) => `"${(r[c.key] ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+                    const blob = new Blob([header + "\n" + body], { type: "text/csv" });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a"); a.href = url; a.download = `${config.title.toLowerCase().replace(/\s+/g, "-")}-export.csv`; a.click(); URL.revokeObjectURL(url);
+                  }
+                }}
+                emptyTitle={config.emptyTitle}
+                emptyDescription={config.emptyDescription}
+                className="ops-data-table"
+              /> : <div className="ops-empty"><div className="ops-empty-mark"><Database size={19} /></div><div><h3>{query || Object.values(selectedFilters).some(Boolean) ? "No records match these filters" : config.emptyTitle}</h3><p>{query || Object.values(selectedFilters).some(Boolean) ? "Clear the search or filters to review the full workspace." : config.emptyDescription}</p></div></div>}
         </section>
 
         {drawerId && config.detailPanel?.[drawerId] ? <AdminOperationDrawer detail={config.detailPanel[drawerId]} onClose={() => setDrawerId(null)} /> : null}

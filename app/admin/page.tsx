@@ -10,7 +10,7 @@ export default async function AdminPage() {
   monthStart.setHours(0, 0, 0, 0);
   monthStart.setDate(1);
 
-  const [clients, publishedThisMonth] = await Promise.all([
+  const [clients, publishedThisMonth, recentActivity] = await Promise.all([
     prisma.client.findMany({
       orderBy: { businessName: "asc" },
       include: {
@@ -21,6 +21,14 @@ export default async function AdminPage() {
       },
     }),
     prisma.dashboardVersion.count({ where: { publishedAt: { gte: monthStart } } }),
+    prisma.auditLog.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 10,
+      include: {
+        actor: { select: { name: true } },
+        client: { select: { businessName: true } },
+      },
+    }),
   ]);
 
   const databaseClients = clients.map((client) => {
@@ -39,5 +47,15 @@ export default async function AdminPage() {
     };
   });
 
-  return <AdminDashboard databaseClients={databaseClients} summary={{ publishedThisMonth }} />;
+  const activityItems = recentActivity.map((log) => ({
+    id: log.id,
+    action: log.action,
+    entityType: log.entityType,
+    entityId: log.entityId,
+    actorName: log.actor?.name ?? "System",
+    clientName: log.client?.businessName ?? null,
+    createdAt: log.createdAt.toISOString(),
+  }));
+
+  return <AdminDashboard databaseClients={databaseClients} summary={{ publishedThisMonth }} activityItems={activityItems} />;
 }

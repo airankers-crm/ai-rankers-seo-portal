@@ -6,6 +6,9 @@ import { useMemo } from "react";
 import { demoClient, demoClients } from "@ai-rankers/core";
 import type { DemoClient } from "@ai-rankers/core";
 import { AppShell } from "./app-shell";
+import { AdminQuickActions } from "./admin-quick-actions";
+import { AdminClientHealth, deriveHealth, type ClientHealth } from "./admin-client-health";
+import { AdminActivityFeed, type ActivityItem } from "./admin-activity-feed";
 
 type AdminSummary = { publishedThisMonth: number };
 
@@ -50,11 +53,26 @@ function AdminWorkflow({ previewClient }: { previewClient: DemoClient }) {
   </section>;
 }
 
-export function AdminDashboard({ databaseClients, summary }: { databaseClients?: DemoClient[]; summary?: AdminSummary }) {
+export function AdminDashboard({ databaseClients, summary, activityItems = [] }: { databaseClients?: DemoClient[]; summary?: AdminSummary; activityItems?: ActivityItem[] }) {
   const clients = databaseClients ?? demoClients;
   const previewClient = clients[0] ?? demoClient;
   const liveSummary = summary ?? { publishedThisMonth: 0 };
   const draftCount = previewClient.draftCount ?? 0;
+
+  const healthClients: ClientHealth[] = clients.map((client) => {
+    const { health, healthReason } = deriveHealth(client);
+    return {
+      id: client.id,
+      businessName: client.businessName,
+      initials: client.initials,
+      status: client.status as "Active" | "Paused",
+      health,
+      healthReason,
+      draftCount: client.draftCount ?? 0,
+      lastPublished: client.lastPublished,
+      services: client.services,
+    };
+  });
 
   return (
     <AppShell mode="admin">
@@ -68,7 +86,14 @@ export function AdminDashboard({ databaseClients, summary }: { databaseClients?:
           <div className="heading-actions"><Link className="button" href="/admin/clients"><UsersRound size={14} /> View clients</Link><Link className="button primary" href="/admin/clients/new"><Plus size={14} /> Add client</Link></div>
         </div>
 
+        <AdminQuickActions />
+
         <AgencyPulse clients={clients} summary={liveSummary} />
+
+        <div className="admin-two-col">
+          <AdminClientHealth clients={healthClients} />
+          <AdminActivityFeed items={activityItems} />
+        </div>
 
         <AdminWorkflow previewClient={previewClient} />
 
