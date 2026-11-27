@@ -7,6 +7,22 @@ import { parseSafeHttpUrl } from "../../../../lib/security/urls";
 
 export const dynamic = "force-dynamic";
 
+export async function GET(request: Request) {
+  await requireAdminAccess();
+  const fields = new URL(request.url).searchParams.get("fields");
+
+  const clients = await prisma.client.findMany({
+    orderBy: { businessName: "asc" },
+    select: fields === "switcher"
+      ? { id: true, businessName: true, status: true }
+      : { id: true, businessName: true, slug: true, status: true, timezone: true },
+  });
+
+  return NextResponse.json(clients, {
+    headers: { "Cache-Control": "private, no-store" },
+  });
+}
+
 function slugify(value: string) {
   return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "client";
 }
