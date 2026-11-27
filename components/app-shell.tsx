@@ -8,6 +8,7 @@ import { SignOutButton } from "./sign-out-button";
 import { PortalLiveSync } from "./portal-live-sync";
 import { PortalPreferenceEffects } from "./portal-preference-effects";
 import { getPortalClientJson, invalidatePortalClientCache } from "../lib/portal-client-cache";
+import { ClientSwitcher } from "./client-switcher";
 import {
   BarChart3,
   Building2,
@@ -27,6 +28,10 @@ import {
   LineChart,
   X,
 } from "lucide-react";
+import { CommandPalette } from "./command-palette";
+import { ToastContainer } from "./toast";
+import { ThemeToggle } from "./theme-toggle";
+import { NotificationCenter } from "./notification-center";
 
 type AppShellProps = {
   children: React.ReactNode;
@@ -217,7 +222,7 @@ export function AppShell({ children, mode, clientName, brandMark, brandAccent, a
           <span className="brand-sub">SEO intelligence</span>
         </div>
 
-        <div className="nav-label">{mode === "admin" ? "CRM workspace" : "Client workspace"}</div>
+        {mode === "admin" ? <ClientSwitcher collapsed={collapsed} /> : <div className="nav-label">Client workspace</div>}
         <nav className="nav-list" aria-label="Primary navigation">
           {visibleNavGroups.map((group) => (
             <div className="nav-group" key={group.label || "primary"}>
@@ -262,6 +267,8 @@ export function AppShell({ children, mode, clientName, brandMark, brandAccent, a
           </div>
           <div className="top-actions">
             {mode === "portal" ? <PortalLiveSync /> : <span className="workspace-status"><span className="dot" /> Workspace ready</span>}
+            <NotificationCenter mode={mode} />
+            <ThemeToggle />
             <Link className="topbar-help" href={mode === "admin" ? "/admin/feedback" : "/portal/feedback"} aria-label={mode === "admin" ? (unreadFeedback > 0 ? `Open client feedback (${unreadFeedback} unread)` : "Open client feedback") : "Share feedback"} title={mode === "admin" ? "Client feedback" : "Share feedback"}><CircleHelp size={17} />{mode === "admin" && unreadFeedback > 0 ? <span className="topbar-notification-badge" aria-hidden="true">{unreadFeedback > 9 ? "9+" : unreadFeedback}</span> : null}</Link>
             <div className="topbar-account">
               <button className="topbar-account-trigger" type="button" aria-haspopup="menu" aria-expanded={accountOpen} onClick={() => setAccountOpen((current) => !current)}>
@@ -279,6 +286,8 @@ export function AppShell({ children, mode, clientName, brandMark, brandAccent, a
         </header>
         {children}
       </main>
+      <CommandPalette mode={mode} />
+      <ToastContainer />
     </div>
   );
 }
