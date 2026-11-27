@@ -1,8 +1,9 @@
 "use client";
 
-import { CalendarRange, CheckCircle2, FileSpreadsheet, FileUp, Loader2, ShieldCheck, Upload, X } from "lucide-react";
+import { CalendarRange, CheckCircle2, FileSpreadsheet, Loader2, ShieldCheck, Upload, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
+import { FileDropzone } from "./file-dropzone";
 
 type PreviewRow = {
   line: number;
@@ -59,7 +60,6 @@ export function CsvImportPanel({ clientId, screen = "all" }: { clientId: string;
   const [validationErrors, setValidationErrors] = useState<ValidationError[]>([]);
   const [summary, setSummary] = useState<ImportSummary | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
-  const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const reset = useCallback(() => {
@@ -145,21 +145,6 @@ export function CsvImportPanel({ clientId, screen = "all" }: { clientId: string;
     }
   }, [activeScreen, clientId, file, router]);
 
-  const handleDrop = useCallback((event: React.DragEvent) => {
-    event.preventDefault();
-    setIsDragging(false);
-    const droppedFile = event.dataTransfer.files[0];
-    if (droppedFile) void handleFile(droppedFile);
-  }, [handleFile]);
-
-  const handleDragOver = useCallback((event: React.DragEvent) => {
-    event.preventDefault();
-    setIsDragging(true);
-  }, []);
-
-  const handleDragLeave = useCallback(() => {
-    setIsDragging(false);
-  }, []);
 
   return (
     <section id="csv-import" className="card panel csv-import-panel csv-import-panel-premium">
@@ -190,17 +175,15 @@ export function CsvImportPanel({ clientId, screen = "all" }: { clientId: string;
       {/* Upload area */}
       {phase === "idle" || phase === "error" ? (
         <>
-          <div
-            className={`csv-import-dropzone${isDragging ? " is-dragging" : ""}`}
-            onDrop={handleDrop}
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-          >
-            <FileUp size={24} />
-            <p>Drag an Excel workbook here, or <button type="button" className="csv-import-browse" onClick={() => fileInputRef.current?.click()}>browse</button></p>
-            <span>Accepts .xlsx up to 2 MB · max 500 rows per import</span>
-            <input ref={fileInputRef} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden onChange={(event) => { const selectedFile = event.target.files?.[0]; if (selectedFile) void handleFile(selectedFile); }} />
-          </div>
+          <FileDropzone
+            accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            maxSizeBytes={2 * 1024 * 1024}
+            label="Drag an Excel workbook here, or browse"
+            hint="Accepts .xlsx up to 2 MB · max 500 rows per import"
+            onFiles={(files) => { if (files[0]) void handleFile(files[0]); }}
+            onError={(msg) => { setErrorMessage(msg); setPhase("error"); }}
+            className="csv-import-dropzone-wrap"
+          />
 
           {errorMessage && (
             <div className="csv-import-error">
