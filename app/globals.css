@@ -3361,6 +3361,12 @@ button:focus-visible, a:focus-visible { outline: 3px solid rgba(111,63,181,.28);
 .user-password-notice div { display: grid; gap: 3px; }
 .user-password-notice strong { font-size: 11px; }
 .user-password-notice span { color: var(--muted); font-size: 10px; line-height: 1.45; }
+.user-filter-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 14px 0 8px; }
+.user-search-wrap { position: relative; flex: 1 1 220px; min-width: 180px; }
+.user-search-wrap > svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.user-search-input { width: 100%; padding: 8px 12px 8px 34px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); font-size: 12px; font-family: inherit; color: inherit; transition: border-color .15s; }
+.user-search-input:focus { outline: none; border-color: var(--brand-purple); }
+.user-filter-select { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); font-size: 12px; font-family: inherit; color: inherit; cursor: pointer; }
 .user-feedback { min-height: 22px; margin: 6px 0 10px; }
 .user-list { display: grid; gap: 8px; }
 .user-row { display: grid; grid-template-columns: minmax(180px, 1.2fr) repeat(3, minmax(120px, .75fr)) minmax(160px, 1fr) auto; gap: 10px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); }
@@ -5462,3 +5468,37 @@ th[aria-sort] .dt-sort-icon { color: var(--brand-purple); }
   -webkit-appearance: none;
   appearance: none;
 }
+
+/* ── Confirm dialog ── */
+.confirm-dialog-backdrop {
+  position: fixed; inset: 0; z-index: 500;
+  display: grid; place-items: center;
+  background: rgba(15, 10, 30, .45);
+  animation: confirm-backdrop-in .15s ease both;
+}
+@keyframes confirm-backdrop-in { from { opacity: 0 } to { opacity: 1 } }
+.confirm-dialog {
+  position: relative;
+  width: min(420px, calc(100vw - 32px));
+  padding: 28px 24px 20px;
+  border-radius: 16px;
+  background: var(--white, #fff);
+  box-shadow: 0 20px 60px rgba(15, 10, 30, .18), 0 2px 8px rgba(15, 10, 30, .08);
+  animation: confirm-slide-in .2s ease both;
+}
+@keyframes confirm-slide-in { from { opacity: 0; transform: translateY(8px) scale(.97) } to { opacity: 1; transform: none } }
+.confirm-dialog__close {
+  position: absolute; top: 12px; right: 12px;
+  display: grid; width: 28px; height: 28px; place-items: center;
+  border: 0; border-radius: 8px; background: none;
+  color: var(--muted); cursor: pointer; transition: background .15s;
+}
+.confirm-dialog__close:hover { background: rgba(42, 22, 91, .06); }
+.confirm-dialog__body { text-align: center; }
+.confirm-dialog__icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: rgba(220, 60, 60, .08); color: #c53030; margin-bottom: 12px; }
+.confirm-dialog__title { margin: 0 0 6px; font-family: var(--font-display, "Manrope", sans-serif); font-size: 16px; font-weight: 700; }
+.confirm-dialog__desc { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+.confirm-dialog__actions { display: flex; gap: 10px; margin-top: 20px; justify-content: center; }
+.confirm-dialog__actions .button { min-width: 100px; }
+.button.primary.danger { background: #c53030; }
+.button.primary.danger:hover { background: #9b2c2c; }

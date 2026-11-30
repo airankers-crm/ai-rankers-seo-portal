@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   ChevronDown,
   Eye,
@@ -11,6 +12,7 @@ import {
   Shield,
   Layers,
 } from "lucide-react";
+import { ConfirmDialog } from "./confirm-dialog";
 
 export type PublishBarProps = {
   clientId: string;
@@ -33,14 +35,17 @@ const RESET_OPTIONS: { mode: ResetMode; label: string; icon: React.ReactNode; de
 ];
 
 export function PublishBar({ clientId, draftCount, onPreview }: PublishBarProps) {
+  const router = useRouter();
   const [publishing, setPublishing] = useState(false);
   const [resetting, setResetting] = useState<ResetMode | null>(null);
   const [resetOpen, setResetOpen] = useState(false);
   const [label, setLabel] = useState("");
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [confirmPublish, setConfirmPublish] = useState(false);
+  const [confirmReset, setConfirmReset] = useState<ResetMode | null>(null);
 
   async function handlePublish() {
-    if (!window.confirm(`Publish ${draftCount} draft change${draftCount !== 1 ? "s" : ""} to the client portal?`)) return;
+    setConfirmPublish(false);
     setPublishing(true);
     setMessage(null);
     try {
@@ -56,7 +61,7 @@ export function PublishBar({ clientId, draftCount, onPreview }: PublishBarProps)
       }
       setMessage({ type: "success", text: `Version ${body.version.version} published.` });
       setLabel("");
-      window.setTimeout(() => window.location.reload(), 800);
+      window.setTimeout(() => router.refresh(), 800);
     } catch {
       setMessage({ type: "error", text: "Network error. Try again." });
     } finally {
@@ -65,8 +70,7 @@ export function PublishBar({ clientId, draftCount, onPreview }: PublishBarProps)
   }
 
   async function handleReset(mode: ResetMode) {
-    const option = RESET_OPTIONS.find((o) => o.mode === mode);
-    if (!window.confirm(`${option?.label ?? mode}? This cannot be undone.`)) return;
+    setConfirmReset(null);
     setResetting(mode);
     setResetOpen(false);
     setMessage(null);
@@ -82,7 +86,7 @@ export function PublishBar({ clientId, draftCount, onPreview }: PublishBarProps)
         return;
       }
       setMessage({ type: "success", text: `Reset complete (${body.result.affected} items affected).` });
-      window.setTimeout(() => window.location.reload(), 800);
+      window.setTimeout(() => router.refresh(), 800);
     } catch {
       setMessage({ type: "error", text: "Network error. Try again." });
     } finally {
@@ -133,7 +137,7 @@ export function PublishBar({ clientId, draftCount, onPreview }: PublishBarProps)
                 <button
                   key={opt.mode}
                   className="publish-bar__reset-option"
-                  onClick={() => handleReset(opt.mode)}
+                  onClick={() => setConfirmReset(opt.mode)}
                   disabled={resetting != null}
                   type="button"
                 >
@@ -150,7 +154,7 @@ export function PublishBar({ clientId, draftCount, onPreview }: PublishBarProps)
 
         <button
           className="button primary"
-          onClick={handlePublish}
+          onClick={() => setConfirmPublish(true)}
           disabled={publishing || draftCount === 0}
           type="button"
         >
@@ -158,6 +162,8 @@ export function PublishBar({ clientId, draftCount, onPreview }: PublishBarProps)
           Publish changes{draftCount > 0 ? ` (${draftCount})` : ""}
         </button>
       </div>
+      <ConfirmDialog open={confirmPublish} title="Publish to client portal?" description={`Publish ${draftCount} draft change${draftCount !== 1 ? "s" : ""} to the client portal? Clients will see the updated data immediately.`} confirmLabel="Publish" onConfirm={() => void handlePublish()} onCancel={() => setConfirmPublish(false)} />
+      <ConfirmDialog open={confirmReset !== null} title={RESET_OPTIONS.find((o) => o.mode === confirmReset)?.label ?? "Reset"} description={`${RESET_OPTIONS.find((o) => o.mode === confirmReset)?.description ?? "This action"} — this cannot be undone.`} confirmLabel="Reset" variant="danger" onConfirm={() => { if (confirmReset) void handleReset(confirmReset); }} onCancel={() => setConfirmReset(null)} />
     </div>
   );
 }

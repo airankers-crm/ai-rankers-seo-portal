@@ -1,8 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { BarChart3, Building2, CheckCircle2, Clock3, Database, Globe2, Link2, MapPin, RefreshCw, Search, ShieldCheck, Unplug } from "lucide-react";
 import { AppShell } from "./app-shell";
+import { ConfirmDialog } from "./ui/confirm-dialog";
 
 type IntegrationRow = {
   id: string;
@@ -40,6 +42,7 @@ function statusClass(status: string, configuredResourceCount: number) {
 }
 
 export function GoogleIntegrationsAdmin({ clients, queryMessage, workspaceTimezone }: { clients: IntegrationRow[]; queryMessage?: string | null; workspaceTimezone: string }) {
+  const router = useRouter();
   const [clientRows, setClientRows] = useState(clients);
   const [selectedId, setSelectedId] = useState(clients[0]?.id ?? "");
   const selected = useMemo(() => clientRows.find((client) => client.id === selectedId) ?? null, [clientRows, selectedId]);
@@ -50,6 +53,7 @@ export function GoogleIntegrationsAdmin({ clients, queryMessage, workspaceTimezo
   const [gbpLocationId, setGbpLocationId] = useState(selected?.gbpLocationId ?? "");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(queryMessage ?? "");
+  const [confirmDisconnect, setConfirmDisconnect] = useState(false);
 
   function selectClient(clientId: string) {
     const next = clientRows.find((client) => client.id === clientId);
@@ -112,13 +116,14 @@ export function GoogleIntegrationsAdmin({ clients, queryMessage, workspaceTimezo
   }
 
   async function disconnect() {
-    if (!selected || !window.confirm(`Disconnect Google for ${selected.businessName}?`)) return;
+    if (!selected) return;
+    setConfirmDisconnect(false);
     setBusy(true);
     try {
       const response = await fetch(`/api/integrations/google/disconnect?clientId=${encodeURIComponent(selected.id)}`, { method: "DELETE" });
       const payload = await response.json() as { error?: string };
       if (!response.ok) throw new Error(payload.error ?? "Google could not be disconnected.");
-      window.location.reload();
+      router.refresh();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Google could not be disconnected.");
       setBusy(false);
@@ -146,7 +151,8 @@ export function GoogleIntegrationsAdmin({ clients, queryMessage, workspaceTimezo
         </div>
 
         {selected.status === "CONNECTED" ? <>
-          <div className="integration-action-bar"><div><strong>Connection actions</strong><span>Refresh resources or pull the latest provider data.</span></div><div className="integration-actions"><button className="button" type="button" onClick={discover} disabled={busy}><Search size={14} /> {busy ? "Loading" : "Discover resources"}</button><button className="button primary" type="button" onClick={syncNow} disabled={busy}><RefreshCw size={14} /> {busy ? "Syncing" : "Sync data now"}</button><button className="button integration-disconnect-button" type="button" onClick={disconnect} disabled={busy}><Unplug size={14} /> Disconnect</button></div></div>
+          <div className="integration-action-bar"><div><strong>Connection actions</strong><span>Refresh resources or pull the latest provider data.</span></div><div className="integration-actions"><button className="button" type="button" onClick={discover} disabled={busy}><Search size={14} /> {busy ? "Loading" : "Discover resources"}</button><button className="button primary" type="button" onClick={syncNow} disabled={busy}><RefreshCw size={14} /> {busy ? "Syncing" : "Sync data now"}</button><button className="button integration-disconnect-button" type="button" onClick={() => setConfirmDisconnect(true)} disabled={busy}><Unplug size={14} /> Disconnect</button></div></div>
+          <ConfirmDialog open={confirmDisconnect} title="Disconnect Google?" description={`This will remove the Google connection for ${selected.businessName}. Data already synced will remain.`} confirmLabel="Disconnect" variant="danger" onConfirm={() => void disconnect()} onCancel={() => setConfirmDisconnect(false)} />
 
           <div className="integration-resource-section">
             <div className="integration-section-heading"><div><p className="eyebrow">Resource mapping</p><h3>Choose reporting resources</h3><p>Map each Google source to the client workspace. These selections power reporting and sync.</p></div><span className="integration-selection-count"><CheckCircle2 size={14} /> {configuredResourceCount} of 4 configured</span></div>
