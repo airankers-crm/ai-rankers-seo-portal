@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowUpRight, CheckCircle2, ChevronDown, ChevronRight, CircleAlert, Clock3, Database, Download, Filter, Loader2, MessageSquareText, Search, Send, ShieldCheck, X } from "lucide-react";
 import { AppShell } from "./app-shell";
 import { DataTable, type DataTableColumn } from "./data-table";
+import { createTableCsv, type TableExportColumn } from "../lib/table-export";
 
 export type AdminOperationRow = Record<string, string>;
 
@@ -169,6 +170,7 @@ export function AdminOperationsPage({ config }: { config: AdminOperationConfig }
           </div>
 
               {filteredRows.length ? <DataTable<AdminOperationRow>
+                key={`${query}|${JSON.stringify(selectedFilters)}`}
                 columns={[
                   ...config.columns.map((column): DataTableColumn<AdminOperationRow> => ({ key: column.key, label: column.label, sortable: true })),
                   { key: "__action" as keyof AdminOperationRow & string, label: "Action", sortable: false, render: (_v, row) => config.rowAction && row.id ? config.rowAction.menu ? <details className="table-action-menu"><summary className="table-action table-action-menu-trigger">{config.rowAction.label}<ChevronDown size={13} /></summary><div className="table-action-menu-list">{config.rowAction.menu.map((item) => <a aria-label={item.label} href={`${config.rowAction?.hrefPrefix}${encodeURIComponent(row.id as string)}${item.hrefSuffix}`} key={item.label}>{item.label}<ArrowUpRight size={12} /></a>)}</div></details> : config.rowAction.drawer && config.detailPanel?.[row.id] ? <button className="table-action" type="button" onClick={() => setDrawerId(row.id as string)}>{config.rowAction.label} <ArrowUpRight size={12} style={{ verticalAlign: "-2px" }} /></button> : <a className="table-action" href={`${config.rowAction.hrefPrefix}${encodeURIComponent(row.id)}${config.rowAction.hrefSuffix ?? ""}`}>{config.rowAction.label} <ArrowUpRight size={12} style={{ verticalAlign: "-2px" }} /></a> : <span className="table-muted">Recorded</span> },
@@ -180,13 +182,17 @@ export function AdminOperationsPage({ config }: { config: AdminOperationConfig }
                 onBulkAction={(action, ids) => {
                   if (action === "export") {
                     const exportRows = filteredRows.filter((r) => ids.includes(r.id ?? ""));
-                    const header = config.columns.map((c) => c.label).join(",");
-                    const body = exportRows.map((r) => config.columns.map((c) => `"${(r[c.key] ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
-                    const blob = new Blob([header + "\n" + body], { type: "text/csv" });
+                    const exportColumns: TableExportColumn<AdminOperationRow>[] = config.columns.map((column) => ({
+                      key: column.key,
+                      label: column.label,
+                      getValue: (row) => row[column.key] ?? "",
+                    }));
+                    const blob = new Blob([createTableCsv(exportRows, exportColumns)], { type: "text/csv;charset=utf-8" });
                     const url = URL.createObjectURL(blob);
-                    const a = document.createElement("a"); a.href = url; a.download = `${config.title.toLowerCase().replace(/\s+/g, "-")}-export.csv`; a.click(); URL.revokeObjectURL(url);
+                    const a = document.createElement("a"); a.href = url; a.download = `${config.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-selected.csv`; a.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
                   }
                 }}
+                fileName={`${config.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-export`}
                 emptyTitle={config.emptyTitle}
                 emptyDescription={config.emptyDescription}
                 className="ops-data-table"

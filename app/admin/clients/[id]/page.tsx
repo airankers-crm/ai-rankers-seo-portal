@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Building2, CheckCircle2, FileText, Globe2, UsersRound } from "lucide-react";
+import { ArrowLeft, Building2, UsersRound } from "lucide-react";
 import { prisma } from "@ai-rankers/db";
 import { AppShell } from "../../../../components/app-shell";
 import { ClientSettingsForm } from "../../../../components/client-settings-form";
@@ -11,7 +11,7 @@ import { ClientSectionEditor } from "../../../../components/client-section-edito
 import { ClientPublishControls } from "../../../../components/client-publish-controls";
 import { ClientDetailSummary } from "../../../../components/client-detail-summary";
 import { ClientDataSourceToggle } from "../../../../components/client-data-source-toggle";
-import { ClientBusinessProfileStep, ClientReviewStep, ClientSourceChecklist, ClientSourceToolbar, getClientSetupStep } from "../../../../components/client-setup-wizard";
+import { ClientBusinessProfileStep, ClientReviewStep, ClientSetupWizard, ClientSourceChecklist, ClientSourceToolbar, getClientSetupStep } from "../../../../components/client-setup-wizard";
 import { requireAdminAccess } from "../../../../lib/auth/access";
 import { getWorkspaceSettings } from "../../../../lib/admin-settings";
 import { getClientPortalReadiness } from "../../../../lib/client-readiness";
@@ -130,7 +130,7 @@ export default async function ClientWorkspacePage({ params, searchParams }: { pa
           </div>
         </div>
 
-        <div className="client-setup-content">{stepContent}</div>
+        <ClientSetupWizard clientId={client.id} currentStep={currentStep}>{stepContent}</ClientSetupWizard>
       </div>
     </AppShell>
   );

@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Download, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Download } from "lucide-react";
+import { TableExportActions, TablePagination } from "./ui/table-tools";
+import type { TableExportColumn } from "../lib/table-export";
 
 export type DataTableColumn<T extends Record<string, unknown>> = {
   key: keyof T & string;
@@ -28,6 +30,7 @@ type DataTableProps<T extends Record<string, unknown>> = {
   stickyHeader?: boolean;
   compact?: boolean;
   className?: string;
+  fileName?: string;
 };
 
 function compareValues(a: unknown, b: unknown, dir: SortDirection): number {
@@ -56,6 +59,7 @@ export function DataTable<T extends Record<string, unknown>>({
   stickyHeader = false,
   compact = false,
   className = "",
+  fileName = "table-export",
 }: DataTableProps<T>) {
   const [sortKey, setSortKey] = useState<string | null>(null);
   const [sortDir, setSortDir] = useState<SortDirection>("asc");
@@ -122,6 +126,9 @@ export function DataTable<T extends Record<string, unknown>>({
 
   const startRow = safePage * pageSize + 1;
   const endRow = Math.min((safePage + 1) * pageSize, sortedRows.length);
+  const exportColumns: TableExportColumn<T>[] = columns
+    .filter((column) => !column.key.startsWith("__"))
+    .map((column) => ({ key: column.key, label: column.label, getValue: (row) => row[column.key] }));
 
   if (rows.length === 0) {
     return (
@@ -134,6 +141,10 @@ export function DataTable<T extends Record<string, unknown>>({
 
   return (
     <div className={`dt-wrapper${compact ? " dt-compact" : ""} ${className}`.trim()}>
+      <div className="dt-toolbar">
+        <span className="dt-toolbar-summary">{sortedRows.length} {sortedRows.length === 1 ? "record" : "records"}</span>
+        <TableExportActions rows={sortedRows} columns={exportColumns} fileName={fileName} label="table" />
+      </div>
       {selectable && selectedIds.size > 0 && (
         <div className="dt-bulk-bar">
           <span className="dt-bulk-count">{selectedIds.size} selected</span>
@@ -229,47 +240,18 @@ export function DataTable<T extends Record<string, unknown>>({
         </table>
       </div>
 
-      <div className="dt-footer">
-        <div className="dt-page-size">
-          <label>
-            Rows per page
-            <select
-              value={pageSize}
-              onChange={(e) => handlePageSize(Number(e.target.value))}
-            >
-              {pageSizeOptions.map((opt) => (
-                <option key={opt} value={opt}>{opt}</option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <span className="dt-range">
-          {startRow}–{endRow} of {sortedRows.length}
-        </span>
-        <div className="dt-nav">
-          <button
-            className="dt-nav-btn"
-            type="button"
-            disabled={safePage === 0}
-            onClick={() => setCurrentPage((p) => p - 1)}
-            aria-label="Previous page"
-          >
-            <ChevronLeft size={15} />
-          </button>
-          <span className="dt-page-indicator">
-            {safePage + 1} / {totalPages}
-          </span>
-          <button
-            className="dt-nav-btn"
-            type="button"
-            disabled={safePage >= totalPages - 1}
-            onClick={() => setCurrentPage((p) => p + 1)}
-            aria-label="Next page"
-          >
-            <ChevronRight size={15} />
-          </button>
-        </div>
-      </div>
+      <TablePagination
+        label="Table"
+        pageIndex={safePage}
+        pageSize={pageSize}
+        pageCount={totalPages}
+        totalRows={sortedRows.length}
+        startRow={startRow}
+        endRow={endRow}
+        pageSizeOptions={pageSizeOptions}
+        setPageIndex={setCurrentPage}
+        setPageSize={handlePageSize}
+      />
     </div>
   );
 }

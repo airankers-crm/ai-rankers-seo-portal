@@ -4,6 +4,8 @@ import { useMemo, useState, type MouseEvent } from "react";
 import { ArrowDownRight, ArrowUpRight, BarChart3, CheckCircle2, Compass, MapPin, MessageSquareText, Phone, RotateCcw, Search, SlidersHorizontal, Star, TrendingUp } from "lucide-react";
 import { AppShell } from "./app-shell";
 import { DateRangePicker, getDefaultDateRange, type DateRangeSelection } from "./date-range-picker";
+import { TableExportActions, TablePagination, useTablePagination } from "./ui/table-tools";
+import type { TableExportColumn } from "../lib/table-export";
 
 export type GbpMetric = {
   key: string;
@@ -177,6 +179,15 @@ export function GbpPerformanceDashboard({ clientName, brandMark, brandAccent, me
       : "Google Business Profile not connected";
   const zeroTableRow: GbpPeriodRow = { periodStart: "empty", periodLabel: "No published data", calls: null, views: null, clicks: null, directions: null, reviews: null };
   const tableRows = visibleRows.length ? visibleRows : query ? [] : [zeroTableRow];
+  const tablePagination = useTablePagination(tableRows, `${query}|${displayFilter}|${dateRange.start.toISOString()}|${dateRange.end.toISOString()}`);
+  const tableExportColumns: TableExportColumn<GbpPeriodRow>[] = [
+    { key: "periodLabel", label: "Period", getValue: (row) => row.periodLabel },
+    { key: "views", label: "Profile views", getValue: (row) => row.views },
+    { key: "calls", label: "Call clicks", getValue: (row) => row.calls },
+    { key: "clicks", label: "Website clicks", getValue: (row) => row.clicks },
+    { key: "directions", label: "Direction requests", getValue: (row) => row.directions },
+    { key: "reviews", label: "Reviews received", getValue: (row) => row.reviews },
+  ];
   const totalFor = (key: keyof Pick<GbpPeriodRow, "views" | "calls" | "clicks" | "directions" | "reviews">) => {
     const values = visibleRows.map((row) => row[key]).filter((value): value is number => value !== null);
     return values.length ? values.reduce((total, value) => total + value, 0) : null;
@@ -244,7 +255,7 @@ export function GbpPerformanceDashboard({ clientName, brandMark, brandAccent, me
       <section className="card panel seo-table-panel" aria-labelledby="gbp-table-title">
         <div className="panel-heading"><div><h2 id="gbp-table-title">Results by month</h2></div></div>
         <div className="seo-table-toolbar"><span className="panel-meta">{visibleRows.length} periods{query ? " · filtered" : ""}</span></div>
-        <div className="seo-table-wrap"><table className="seo-table gbp-results-table"><thead><tr><th>Month</th><th>Profile views</th><th>Call clicks</th><th>Website clicks</th><th>Direction requests</th><th>Reviews received</th></tr></thead><tbody>{tableRows.length ? tableRows.map((row, index) => <tr key={row.periodStart} className={index === tableRows.length - 1 ? "is-latest" : undefined}><td><strong>{row.periodLabel}</strong><span>{row.periodLabel === "No published data" ? "Awaiting first sync" : index === tableRows.length - 1 ? "Latest available period" : "Historical period"}</span></td><td>{formatMetric(row.views)}</td><td>{formatMetric(row.calls)}</td><td>{formatMetric(row.clicks)}</td><td>{formatMetric(row.directions)}</td><td>{formatMetric(row.reviews)}</td></tr>) : <tr><td colSpan={6}>No periods match this search.</td></tr>}</tbody><tfoot><tr><td><strong>Total ({visibleRows.length} months)</strong></td><td>{formatMetric(totalFor("views"))}</td><td>{formatMetric(totalFor("calls"))}</td><td>{formatMetric(totalFor("clicks"))}</td><td>{formatMetric(totalFor("directions"))}</td><td>{formatMetric(totalFor("reviews"))}</td></tr></tfoot></table></div>
+        <div className="seo-table-wrap"><table className="seo-table gbp-results-table"><thead><tr><th>Month</th><th>Profile views</th><th>Call clicks</th><th>Website clicks</th><th>Direction requests</th><th>Reviews received</th></tr></thead><tbody>{tableRows.length ? tablePagination.pageRows.map((row) => { const isLatest = row.periodStart === visibleRows[visibleRows.length - 1]?.periodStart; return <tr key={row.periodStart} className={isLatest ? "is-latest" : undefined}><td><strong>{row.periodLabel}</strong><span>{row.periodLabel === "No published data" ? "Awaiting first sync" : isLatest ? "Latest available period" : "Historical period"}</span></td><td>{formatMetric(row.views)}</td><td>{formatMetric(row.calls)}</td><td>{formatMetric(row.clicks)}</td><td>{formatMetric(row.directions)}</td><td>{formatMetric(row.reviews)}</td></tr>; }) : <tr><td colSpan={6}>No periods match this search.</td></tr>}</tbody><tfoot><tr><td><strong>Total ({visibleRows.length} months)</strong></td><td>{formatMetric(totalFor("views"))}</td><td>{formatMetric(totalFor("calls"))}</td><td>{formatMetric(totalFor("clicks"))}</td><td>{formatMetric(totalFor("directions"))}</td><td>{formatMetric(totalFor("reviews"))}</td></tr></tfoot></table></div><div className="seo-table-controls"><TableExportActions rows={visibleRows} columns={tableExportColumns} fileName="google-business-profile-performance" label="GBP performance data" /><TablePagination label="GBP performance" {...tablePagination} /></div>
         <div className="seo-table-foot"><span><TrendingUp size={13} /> Positive movement is based on the selected metric’s previous period.</span><span>— indicates no published result yet.</span></div>
       </section>
       </>

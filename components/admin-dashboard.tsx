@@ -9,6 +9,8 @@ import { AppShell } from "./app-shell";
 import { AdminQuickActions } from "./admin-quick-actions";
 import { AdminClientHealth, deriveHealth, type ClientHealth } from "./admin-client-health";
 import { AdminActivityFeed, type ActivityItem } from "./admin-activity-feed";
+import { TableExportActions, TablePagination, useTablePagination } from "./ui/table-tools";
+import type { TableExportColumn } from "../lib/table-export";
 
 type AdminSummary = { publishedThisMonth: number };
 
@@ -58,6 +60,15 @@ export function AdminDashboard({ databaseClients, summary, activityItems = [] }:
   const previewClient = clients[0] ?? demoClient;
   const liveSummary = summary ?? { publishedThisMonth: 0 };
   const draftCount = previewClient.draftCount ?? 0;
+  const clientPagination = useTablePagination(clients);
+  const clientExportColumns: TableExportColumn<DemoClient>[] = [
+    { key: "businessName", label: "Client", getValue: (client) => client.businessName },
+    { key: "services", label: "Portal coverage", getValue: (client) => client.services.join(", ") },
+    { key: "publishedMetrics", label: "Published metrics", getValue: (client) => client.publishedMetrics ?? 0 },
+    { key: "lastPublished", label: "Last published", getValue: (client) => client.lastPublished },
+    { key: "status", label: "Status", getValue: (client) => client.status },
+    { key: "draftCount", label: "Draft count", getValue: (client) => client.draftCount ?? 0 },
+  ];
 
   const healthClients: ClientHealth[] = clients.map((client) => {
     const { health, healthReason } = deriveHealth(client);
@@ -98,8 +109,9 @@ export function AdminDashboard({ databaseClients, summary, activityItems = [] }:
         <AdminWorkflow previewClient={previewClient} />
 
         <section className="card panel" id="clients">
-          <div className="panel-heading"><div><h2>Client workspaces</h2><p>Every client has isolated reporting services, portal access, and publishing state.</p></div><div className="panel-heading-actions"><Link className="button" href="/admin/clients">View all clients <ArrowUpRight size={12} /></Link><Link className="button" href="/admin/users"><UsersRound size={14} /> Manage users</Link></div></div>
-          <div className="table-scroll"><table className="client-table"><thead><tr><th>Client</th><th>Portal coverage</th><th>Content</th><th>Last published</th><th>State</th><th /></tr></thead><tbody>{clients.map((client) => <tr key={client.id}><td><div className="client-name"><span className="client-logo">{client.initials}</span><span><strong>{client.businessName}</strong><small>{client.portalUsers ?? 0} portal users</small></span></div></td><td>{client.services.length ? client.services.map((service) => <span className="service-tag" key={service}>{service}</span>) : <span className="table-muted">Not configured</span>}</td><td><strong className="table-number">{client.publishedMetrics ?? 0}</strong><span className="table-muted"> published metrics</span></td><td>{client.lastPublished}</td><td><span className={`status ${client.status === "Paused" ? "progress" : client.draftCount ? "progress" : "complete"}`}>{client.status === "Paused" ? "Paused" : client.draftCount ? `${client.draftCount} to review` : "Ready"}</span></td><td><Link className="table-action" href={`/admin/clients/${client.id}`}>Manage client <ArrowUpRight size={12} style={{ verticalAlign: "-2px" }} /></Link></td></tr>)}</tbody></table></div>
+          <div className="panel-heading"><div><h2>Client workspaces</h2><p>Every client has isolated reporting services, portal access, and publishing state.</p></div><div className="panel-heading-actions"><TableExportActions rows={clients} columns={clientExportColumns} fileName="client-workspaces" label="client workspace data" /><Link className="button" href="/admin/clients">View all clients <ArrowUpRight size={12} /></Link><Link className="button" href="/admin/users"><UsersRound size={14} /> Manage users</Link></div></div>
+          <div className="table-scroll"><table className="client-table"><thead><tr><th>Client</th><th>Portal coverage</th><th>Content</th><th>Last published</th><th>State</th><th /></tr></thead><tbody>{clientPagination.pageRows.map((client) => <tr key={client.id}><td><div className="client-name"><span className="client-logo">{client.initials}</span><span><strong>{client.businessName}</strong><small>{client.portalUsers ?? 0} portal users</small></span></div></td><td>{client.services.length ? client.services.map((service) => <span className="service-tag" key={service}>{service}</span>) : <span className="table-muted">Not configured</span>}</td><td><strong className="table-number">{client.publishedMetrics ?? 0}</strong><span className="table-muted"> published metrics</span></td><td>{client.lastPublished}</td><td><span className={`status ${client.status === "Paused" ? "progress" : client.draftCount ? "progress" : "complete"}`}>{client.status === "Paused" ? "Paused" : client.draftCount ? `${client.draftCount} to review` : "Ready"}</span></td><td><Link className="table-action" href={`/admin/clients/${client.id}`}>Manage client <ArrowUpRight size={12} style={{ verticalAlign: "-2px" }} /></Link></td></tr>)}</tbody></table></div>
+          <TablePagination label="Client workspaces" {...clientPagination} />
         </section>
 
         <div className="dashboard-grid" id="builder">

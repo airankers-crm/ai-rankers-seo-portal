@@ -5,6 +5,8 @@ import { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, BarChart3, Eye, MousePointerClick, Target, UsersRound } from "lucide-react";
 import { AppShell } from "./app-shell";
 import { DateRangePicker, getDefaultDateRange, type DateRangeSelection } from "./date-range-picker";
+import { TableExportActions, TablePagination, useTablePagination } from "./ui/table-tools";
+import type { TableExportColumn } from "../lib/table-export";
 
 export type AnalyticsPageRow = {
   path: string;
@@ -46,6 +48,15 @@ export function AnalyticsPagesDetails({ clientName, brandMark, brandAccent, rows
   }, [dateRange.end, dateRange.start, rows]);
   const totals = useMemo(() => pageRows.reduce((result, row) => ({ views: result.views + row.views, users: result.users + row.users, sessions: result.sessions + row.sessions, keyEvents: result.keyEvents + row.keyEvents }), { views: 0, users: 0, sessions: 0, keyEvents: 0 }), [pageRows]);
   const hasPageData = pageRows.length > 0;
+  const pagination = useTablePagination(pageRows, `${dateRange.start.toISOString()}|${dateRange.end.toISOString()}`);
+  const exportColumns: TableExportColumn<(typeof pageRows)[number]>[] = [
+    { key: "path", label: "Page path", getValue: (row) => row.path },
+    { key: "views", label: "Views", getValue: (row) => row.views },
+    { key: "users", label: "Active users", getValue: (row) => row.users },
+    { key: "sessions", label: "Sessions", getValue: (row) => row.sessions },
+    { key: "keyEvents", label: "Key events", getValue: (row) => row.keyEvents },
+    { key: "engagementRate", label: "Engagement rate", getValue: (row) => row.engagementRate },
+  ];
 
   return <AppShell mode="portal" clientName={clientName} brandMark={brandMark} brandAccent={brandAccent} activeNav="Analytics">
     <div className="content analytics-pages-page" aria-label="Top page performance">
@@ -56,7 +67,7 @@ export function AnalyticsPagesDetails({ clientName, brandMark, brandAccent, rows
 
       <section className="analytics-pages-summary" aria-label="Page performance summary"><article><span><Eye size={16} /> Page views</span><strong>{compact(totals.views)}</strong></article><article><span><UsersRound size={16} /> Active users</span><strong>{compact(totals.users)}</strong></article><article><span><MousePointerClick size={16} /> Sessions</span><strong>{compact(totals.sessions)}</strong></article><article><span><Target size={16} /> Key events</span><strong>{compact(totals.keyEvents)}</strong></article></section>
 
-      <section className="card analytics-pages-table-card"><div className="analytics-pages-table-heading"><div><p className="eyebrow">Page performance</p><h2>Views by page</h2></div><span>{hasPageData ? `${pageRows.length} page${pageRows.length === 1 ? "" : "s"} in this period` : "No page rows published"}</span></div>{hasPageData ? <div className="analytics-pages-table-wrap"><table className="analytics-pages-table"><thead><tr><th>Page path</th><th>Views</th><th>Active users</th><th>Sessions</th><th>Key events</th><th>Engagement rate</th></tr></thead><tbody>{pageRows.map((row) => <tr key={row.path}><td><strong>{row.path}</strong></td><td>{row.views.toLocaleString()}</td><td>{row.users.toLocaleString()}</td><td>{row.sessions.toLocaleString()}</td><td>{row.keyEvents.toLocaleString()}</td><td>{row.engagementRate.toFixed(1)}%</td></tr>)}</tbody></table></div> : <div className="analytics-pages-empty"><BarChart3 size={22} /><div><strong>Page-level analytics are ready for connection</strong><p>Page rows will appear after the GA4 page-path report is synced and published. No sample page paths are shown as live client data.</p><Link className="button" href="/portal/feedback">Request page analytics</Link></div></div>}<p className="analytics-pages-note"><BarChart3 size={14} /> Date and comparison choices are retained; page rows will update automatically when verified GA4 page data is available.</p></section>
+      <section className="card analytics-pages-table-card"><div className="analytics-pages-table-heading"><div><p className="eyebrow">Page performance</p><h2>Views by page</h2></div><div className="analytics-pages-table-actions">{hasPageData ? <><span>{pageRows.length} page{pageRows.length === 1 ? "" : "s"} in this period</span><TableExportActions rows={pageRows} columns={exportColumns} fileName="page-performance" label="page performance data" /></> : <span>No page rows published</span>}</div></div>{hasPageData ? <><div className="analytics-pages-table-wrap"><table className="analytics-pages-table"><thead><tr><th>Page path</th><th>Views</th><th>Active users</th><th>Sessions</th><th>Key events</th><th>Engagement rate</th></tr></thead><tbody>{pagination.pageRows.map((row) => <tr key={row.path}><td><strong>{row.path}</strong></td><td>{row.views.toLocaleString()}</td><td>{row.users.toLocaleString()}</td><td>{row.sessions.toLocaleString()}</td><td>{row.keyEvents.toLocaleString()}</td><td>{row.engagementRate.toFixed(1)}%</td></tr>)}</tbody></table></div><TablePagination label="Page performance" {...pagination} /></> : <div className="analytics-pages-empty"><BarChart3 size={22} /><div><strong>Page-level analytics are ready for connection</strong><p>Page rows will appear after the GA4 page-path report is synced and published. No sample page paths are shown as live client data.</p><Link className="button" href="/portal/feedback">Request page analytics</Link></div></div>}<p className="analytics-pages-note"><BarChart3 size={14} /> Date and comparison choices are retained; page rows will update automatically when verified GA4 page data is available.</p></section>
       <Link className="analytics-pages-back-link" href="/portal/analytics"><ArrowLeft size={14} /> Back to analytics overview <ArrowRight size={14} /></Link>
     </div>
   </AppShell>;

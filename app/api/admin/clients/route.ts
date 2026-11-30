@@ -47,7 +47,7 @@ export async function POST(request: Request) {
   const recentClients = await prisma.auditLog.count({ where: { actorId: access.user.id, action: "CLIENT_CREATED", createdAt: { gte: new Date(Date.now() - 60_000) } } });
   if (recentClients >= 10) return NextResponse.json({ error: "Please wait before creating more client workspaces." }, { status: 429, headers: { "Retry-After": "60" } });
 
-  const body = await request.json().catch(() => null) as { businessName?: string; websiteUrl?: string; contactEmail?: string } | null;
+  const body = await request.json().catch(() => null) as { businessName?: string; websiteUrl?: string; contactEmail?: string; salesAgentId?: string } | null;
   const businessName = body?.businessName?.trim();
   if (!businessName) return NextResponse.json({ error: "Business name is required." }, { status: 400 });
   if (businessName.length < 2) return NextResponse.json({ error: "Business name must be at least 2 characters." }, { status: 400 });
@@ -64,6 +64,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Primary contact email must be valid." }, { status: 400 });
   }
 
+  const salesAgentId = body?.salesAgentId?.trim() || access.user.id;
+  const salesAgent = await prisma.user.findFirst({
+    where: { id: salesAgentId, role: { in: ["SUPER_ADMIN", "ADMIN"] }, status: "ACTIVE" },
+    select: { id: true },
+  });
+  if (!salesAgent) return NextResponse.json({ error: "Choose an active sales owner." }, { status: 400 });
+
   const baseSlug = slugify(businessName);
   const slug = await getUniqueSlug(baseSlug);
   const workspaceSettings = await getWorkspaceSettings();
@@ -75,6 +82,7 @@ export async function POST(request: Request) {
         slug,
         websiteUrl,
         contactEmail,
+        salesAgentId: salesAgent.id,
         timezone: workspaceSettings.defaultTimezone,
         sections: {
           create: [
@@ -88,6 +96,7 @@ export async function POST(request: Request) {
             actorId: access.user.id,
             action: "CLIENT_CREATED",
             entityType: "Client",
+            after: { salesAgentId: salesAgent.id },
           },
         },
       },

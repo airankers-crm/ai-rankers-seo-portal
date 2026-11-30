@@ -12,8 +12,6 @@ export const CLIENT_SETUP_STEPS = [
   { id: "invite", label: "Invite client", shortLabel: "Invite" },
 ] as const;
 
-// These remain valid direct source-screen routes from Manage portal, but are
-// intentionally not part of the guided setup stepper.
 const HIDDEN_SOURCE_STEPS = [
   { id: "analytics", label: "Analytics", shortLabel: "Analytics" },
   { id: "gbp", label: "Google Business Profile", shortLabel: "GBP" },

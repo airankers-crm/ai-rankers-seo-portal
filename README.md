@@ -18,6 +18,8 @@ The repository is a pnpm workspace with a PostgreSQL/Neon database layer and Neo
 - `/admin` — workspace overview and client list
 - `/admin/clients` — client management
 - `/admin/clients/[id]` — client workspace settings, goals, members, and invitations
+- `/admin/sales-intake` — sales handoff intake and review
+- `/admin/sales-intake/attribution` — sales owners, submitted clients, and workspace status
 - `/admin/users` — role and access management
 - `/admin/goals` — goal operations
 - `/admin/reports` — report operations

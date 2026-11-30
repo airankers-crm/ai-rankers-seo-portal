@@ -200,6 +200,7 @@ model User {
   client              Client?            @relation(fields: [clientId], references: [id])
   allClients          Boolean            @default(false)
   assignedClients     ClientAdmin[]
+  attributedClients   Client[]           @relation("ClientSalesAgent")
   sentInvitations     ClientInvitation[] @relation("InvitationSender")
   createdGoals        Goal[]             @relation("GoalCreator")
   goalAnnotations     GoalAnnotation[]   @relation("GoalAnnotationCreator")
@@ -232,6 +233,7 @@ model Client {
   addressCountry            String                     @default("US")
   serviceAreaState          String?
   serviceAreaCities         String?
+  salesAgentId              String?
   businessHours             String?
   timezone                  String                     @default("America/New_York")
   hasWebsiteSeo             Boolean                    @default(true)
@@ -241,6 +243,7 @@ model Client {
   dataMode                  PortalDataMode             @default(MANAGED)
   users                     User[]
   admins                    ClientAdmin[]
+  salesAgent                User?                      @relation("ClientSalesAgent", fields: [salesAgentId], references: [id], onDelete: SetNull)
   invitations               ClientInvitation[]
   sections                  Section[]
   metrics                   Metric[]
@@ -256,6 +259,8 @@ model Client {
   googleOAuthStates         GoogleOAuthState[]
   createdAt                 DateTime                   @default(now())
   updatedAt                 DateTime                   @updatedAt
+
+  @@index([salesAgentId])
 }
 
 model ClientAdmin {

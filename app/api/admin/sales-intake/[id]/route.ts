@@ -75,6 +75,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         businessPhone: submission.businessPhone,
         businessHours: submission.businessHours,
         serviceArea: submission.serviceArea,
+        salesAgentId: submission.salesOwnerId,
         addressLine1: submission.addressLine1,
         addressLine2: submission.addressLine2,
         addressCity: submission.addressCity,

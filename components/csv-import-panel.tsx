@@ -4,6 +4,8 @@ import { CalendarRange, CheckCircle2, FileSpreadsheet, Loader2, ShieldCheck, Upl
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
 import { FileDropzone } from "./file-dropzone";
+import { TableExportActions, TablePagination, useTablePagination } from "./ui/table-tools";
+import type { TableExportColumn } from "../lib/table-export";
 
 type PreviewRow = {
   line: number;
@@ -61,6 +63,15 @@ export function CsvImportPanel({ clientId, screen = "all" }: { clientId: string;
   const [summary, setSummary] = useState<ImportSummary | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const previewPagination = useTablePagination(preview, `${file?.name ?? ""}|${preview.length}`);
+  const previewExportColumns: TableExportColumn<PreviewRow>[] = [
+    { key: "line", label: "Source line", getValue: (row) => row.line },
+    { key: "metricKey", label: "Metric field", getValue: (row) => row.metricKey },
+    { key: "periodStart", label: "Period start", getValue: (row) => row.periodStart },
+    { key: "periodEnd", label: "Period end", getValue: (row) => row.periodEnd },
+    { key: "value", label: "Value", getValue: (row) => row.value },
+    { key: "source", label: "Source", getValue: (row) => row.source },
+  ];
 
   const reset = useCallback(() => {
     setPhase("idle");
@@ -208,6 +219,7 @@ export function CsvImportPanel({ clientId, screen = "all" }: { clientId: string;
           <div className="csv-import-preview-heading">
             <strong>{preview.length} row{preview.length !== 1 ? "s" : ""} ready to review</strong>
             <span>{screenCopy.label} · {file?.name}</span>
+            <TableExportActions rows={preview} columns={previewExportColumns} fileName="import-preview" label="import preview data" />
           </div>
           <div className="csv-import-table-wrap">
             <table className="csv-import-table">
@@ -220,7 +232,7 @@ export function CsvImportPanel({ clientId, screen = "all" }: { clientId: string;
                 </tr>
               </thead>
               <tbody>
-                {preview.slice(0, 20).map((row) => (
+                {previewPagination.pageRows.map((row) => (
                   <tr key={`${row.line}-${row.metricKey}`}>
                     <td><code>{row.metricKey}</code></td>
                     <td>{row.periodStart} → {row.periodEnd}</td>
@@ -228,12 +240,10 @@ export function CsvImportPanel({ clientId, screen = "all" }: { clientId: string;
                     <td><span className="csv-import-source-badge">{row.source}</span></td>
                   </tr>
                 ))}
-                {preview.length > 20 && (
-                  <tr><td colSpan={4} className="csv-import-more">…and {preview.length - 20} more rows</td></tr>
-                )}
               </tbody>
             </table>
           </div>
+          <TablePagination label="Import preview" {...previewPagination} />
           <div className="csv-import-actions">
             <button type="button" className="button primary" onClick={handleImport}>
               <CheckCircle2 size={14} /> Confirm import

@@ -2,6 +2,7 @@
 
 import { CheckCircle2, ClipboardList, Copy, ExternalLink, FileText, Globe2, Loader2, Mail, MapPin, Phone, Send, ShieldCheck, UserRound } from "lucide-react";
 import { FormEvent, useMemo, useState } from "react";
+import Link from "next/link";
 import { AppShell } from "./app-shell";
 import { BusinessHoursEditor } from "./business-hours-editor";
 import { ServiceAreaEditor } from "./service-area-editor";
@@ -201,6 +202,7 @@ export function SalesIntakePage({ initialSubmissions, defaultTimezone, salesAgen
   return <AppShell mode="admin" activeNav="Sales intake">
     <div className="content sales-intake-page">
       <div className="sales-intake-hero"><div className="sales-intake-hero-copy"><span className="sales-intake-hero-mark"><ClipboardList size={20} /></span><div><p className="eyebrow">Sales workspace</p><h1>Start a client intake</h1><p>Capture the business context once, route it for review, and create a secure client invitation only after approval.</p><div className="sales-intake-hero-chips"><span><ShieldCheck size={12} /> Internal workflow</span><span><CheckCircle2 size={12} /> Admin-reviewed</span><span><Send size={12} /> Invitation after approval</span></div></div></div><div className="sales-intake-hero-stage"><span>Submission status</span><strong>Pending review</strong><small>New forms stay private until an admin approves them.</small></div></div>
+      <nav className="sales-intake-subnav" aria-label="Sales workspace"><Link href="/admin/sales-intake" aria-current="page">Client intake</Link><Link href="/admin/sales-intake/attribution">Sales attribution</Link></nav>
 
       <div className="sales-intake-layout">
         {submittedIntake ? <section className="card sales-intake-submitted-card" aria-labelledby="sales-intake-submitted-title">

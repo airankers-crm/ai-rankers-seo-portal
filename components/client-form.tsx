@@ -9,8 +9,11 @@ type FormErrors = {
   businessName?: string;
   websiteUrl?: string;
   contactEmail?: string;
+  salesAgentId?: string;
   form?: string;
 };
+
+type SalesAgentOption = { id: string; name: string; email: string };
 
 function initialsFor(value: string) {
   const parts = value.trim().split(/\s+/).filter(Boolean);
@@ -27,11 +30,12 @@ function isSafeWebsiteUrl(value: string) {
   }
 }
 
-export function ClientForm() {
+export function ClientForm({ salesAgents, defaultSalesAgentId }: { salesAgents: SalesAgentOption[]; defaultSalesAgentId: string }) {
   const router = useRouter();
   const [businessName, setBusinessName] = useState("");
   const [websiteUrl, setWebsiteUrl] = useState("");
   const [contactEmail, setContactEmail] = useState("");
+  const [salesAgentId, setSalesAgentId] = useState(defaultSalesAgentId);
   const [errors, setErrors] = useState<FormErrors>({});
   const [pending, setPending] = useState(false);
   const previewInitials = useMemo(() => initialsFor(businessName), [businessName]);
@@ -46,6 +50,7 @@ export function ClientForm() {
     const normalizedWebsite = websiteUrl.trim();
     const normalizedEmail = contactEmail.trim();
 
+    if (!salesAgentId) nextErrors.salesAgentId = "Choose a sales owner.";
     if (!normalizedName) nextErrors.businessName = "Enter the business name.";
     else if (normalizedName.length < 2) nextErrors.businessName = "Use at least 2 characters.";
     else if (normalizedName.length > 120) nextErrors.businessName = "Keep the business name under 120 characters.";
@@ -67,7 +72,7 @@ export function ClientForm() {
       const response = await fetch("/api/admin/clients", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ businessName: businessName.trim(), websiteUrl: websiteUrl.trim(), contactEmail: contactEmail.trim() }),
+        body: JSON.stringify({ businessName: businessName.trim(), websiteUrl: websiteUrl.trim(), contactEmail: contactEmail.trim(), salesAgentId }),
       });
       const body = await response.json().catch(() => null) as { error?: string; id?: string } | null;
       if (!response.ok || !body?.id) {
@@ -122,6 +127,14 @@ export function ClientForm() {
                 <div className={`new-client-input ${errors.contactEmail ? "has-error" : ""}`}><Mail size={16} aria-hidden="true" /><input id="new-client-contact-email" type="email" value={contactEmail} onChange={(event) => { setContactEmail(event.target.value); clearError("contactEmail"); }} placeholder="client@example.com" autoComplete="email" aria-invalid={Boolean(errors.contactEmail)} aria-describedby={errors.contactEmail ? "new-client-contact-email-error" : "new-client-contact-email-help"} /></div>
                 {errors.contactEmail ? <small className="new-client-field-error" id="new-client-contact-email-error" role="alert">{errors.contactEmail}</small> : <small id="new-client-contact-email-help">You can add or change this later before sending an invite.</small>}
               </div>
+            </div>
+            <div className="new-client-field">
+              <label htmlFor="new-client-sales-agent">Sales owner <span>Required</span></label>
+              <select id="new-client-sales-agent" value={salesAgentId} onChange={(event) => { setSalesAgentId(event.target.value); clearError("salesAgentId"); }} aria-invalid={Boolean(errors.salesAgentId)} aria-describedby={errors.salesAgentId ? "new-client-sales-agent-error" : "new-client-sales-agent-help"}>
+                <option value="">Choose a sales owner</option>
+                {salesAgents.map((agent) => <option key={agent.id} value={agent.id}>{agent.name} · {agent.email}</option>)}
+              </select>
+              {errors.salesAgentId ? <small className="new-client-field-error" id="new-client-sales-agent-error" role="alert">{errors.salesAgentId}</small> : <small id="new-client-sales-agent-help">The assigned sales user will appear on the Sales attribution screen.</small>}
             </div>
 
             {errors.form ? <p className="new-client-form-error" role="alert">{errors.form}</p> : null}
