@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuth, isAuthConfigured, requiresProductionAuth } from "./lib/auth/server";
 import { isSameOriginRequest } from "./lib/security/origin";
+import { checkRateLimit } from "./lib/security/rate-limit";
 
 const publicRoutes = [
   "/",
@@ -35,6 +36,18 @@ export default function proxy(request: NextRequest) {
   // Otherwise Next/Image receives the login redirect instead of the asset.
   if (!pathname.startsWith("/api/") && /\.[^/]+$/.test(pathname)) {
     return NextResponse.next();
+  }
+
+  // Rate-limit auth endpoints (login, signup, password reset) tightly.
+  if (pathname.startsWith("/api/auth/")) {
+    const limited = checkRateLimit(request, { key: "auth", windowMs: 60_000, max: 15 });
+    if (limited) return limited;
+  }
+
+  // Rate-limit all other API mutations.
+  if (pathname.startsWith("/api/") && stateChangingMethods.has(request.method)) {
+    const limited = checkRateLimit(request, { key: "api-write", windowMs: 60_000, max: 60 });
+    if (limited) return limited;
   }
 
   // Auth provider callbacks own their own request validation. All application
