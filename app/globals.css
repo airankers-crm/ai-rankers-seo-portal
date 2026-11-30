@@ -1555,7 +1555,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid rgba(111,63,181,.28);
 .notification-bell { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border: none; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; transition: background .15s, color .15s; }
 .notification-bell:hover { background: var(--soft); color: var(--ink); }
 .notification-badge { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; display: grid; place-items: center; padding: 0 4px; border-radius: 8px; background: #e53e3e; color: #fff; font-size: 10px; font-weight: 700; line-height: 1; }
-.notification-panel { position: absolute; top: calc(100% + 8px); right: 0; z-index: 200; width: min(380px, calc(100vw - 32px)); max-height: 440px; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; background: var(--white); box-shadow: var(--shadow), 0 8px 32px rgba(0,0,0,.08); animation: notif-enter .18s var(--ease-standard) both; overflow: hidden; }
+.notification-backdrop { position: fixed; inset: 0; z-index: 199; background: rgba(15,10,30,.08); animation: notif-backdrop-in .15s ease both; }
+@keyframes notif-backdrop-in { from { opacity: 0 } to { opacity: 1 } }
+.notification-panel { position: absolute; top: calc(100% + 8px); right: -8px; z-index: 200; width: min(380px, calc(100vw - 32px)); max-height: 440px; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; background: var(--white); box-shadow: var(--shadow), 0 8px 32px rgba(0,0,0,.08); animation: notif-enter .18s var(--ease-standard) both; overflow: hidden; }
 .notification-panel__header { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
 .notification-panel__header > strong { flex: 1; font-family: "Manrope", sans-serif; font-size: 15px; font-weight: 700; color: var(--ink); }
 .notification-panel__mark-read { border: none; background: none; color: var(--brand-purple); font-size: 12px; font-weight: 600; cursor: pointer; padding: 4px 8px; border-radius: 6px; transition: background .15s; }
@@ -2917,8 +2919,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid rgba(111,63,181,.28);
 .auth-form label { display: grid; gap: 8px; color: var(--ink); font-size: 11px; font-weight: 800; letter-spacing: .01em; line-height: 1.2; }
 .auth-form input:not([type="checkbox"]) { width: 100%; min-height: 46px; padding: 0 13px; border: 1px solid #d9dce7; border-radius: 10px; outline: 0; color: var(--ink); background: rgba(255,255,255,.88); box-shadow: inset 0 1px 0 rgba(255,255,255,.8); font-size: 13px; transition: border-color .2s var(--ease-standard), box-shadow .2s var(--ease-standard), background-color .2s var(--ease-standard), transform .2s var(--ease-standard); }
 .auth-input-wrap { position: relative; }
-.auth-input-wrap > svg { position: absolute; z-index: 1; top: 50%; left: 13px; color: #77698e; transform: translateY(-50%); pointer-events: none; }
-.auth-form .auth-input-wrap input { padding-left: 42px; }
+.auth-input-wrap > svg { position: absolute; z-index: 1; top: 50%; left: 16px; color: #77698e; transform: translateY(-50%); pointer-events: none; }
+.auth-form .auth-input-wrap input { padding-left: 44px; }
 
 /* Client overview redesign */
 .overview-dashboard { max-width: 1480px; padding-top: 28px; }

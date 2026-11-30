@@ -116,6 +116,7 @@ export function NotificationCenter({ mode }: { mode: "portal" | "admin" }) {
         )}
       </button>
 
+      {open && <div className="notification-backdrop" onClick={() => setOpen(false)} />}
       {open && (
         <div ref={panelRef} className="notification-panel" role="dialog" aria-label="Notifications">
           <div className="notification-panel__header">
