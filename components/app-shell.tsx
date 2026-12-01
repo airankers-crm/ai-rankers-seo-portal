@@ -32,6 +32,7 @@ import { CommandPalette } from "./command-palette";
 import { ToastContainer } from "./toast";
 import { NotificationCenter } from "./notification-center";
 import { RouteProgress } from "./route-progress";
+import { ThemeToggle } from "./theme-toggle";
 
 type AppShellProps = {
   children: React.ReactNode;
@@ -247,6 +248,7 @@ export function AppShell({ children, mode, clientName, brandMark, brandAccent, a
         </nav>
 
         <div className="sidebar-bottom">
+          <ThemeToggle collapsed={collapsed} />
           <div className="profile">
             <div className="avatar" style={mode === "portal" ? { backgroundColor: brandAccent } : undefined}>{mode === "admin" ? "SC" : brandMark ?? clientInitials}</div>
             <div className="profile-copy">
