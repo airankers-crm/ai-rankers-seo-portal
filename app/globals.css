@@ -6772,3 +6772,248 @@ th[aria-sort] .dt-sort-icon { color: var(--brand-purple); }
 .client-intake-page .client-intake-footer i {
   color: var(--subtle);
 }
+
+/* Final Admin QA guardrails: keep the setup shell and operational drawers on
+ * the same surface tokens as the rest of the Admin portal. */
+.app-shell .client-workspace-hero-note {
+  border-color: var(--line);
+  background: var(--surface-alt);
+  box-shadow: var(--shadow-elevated);
+}
+
+.app-shell .client-setup-intro {
+  border-color: var(--brand-purple-soft);
+  background: var(--surface);
+}
+
+.app-shell .setup-progress-label {
+  border-color: var(--brand-purple-soft);
+  color: var(--brand-purple-bright);
+  background: var(--surface-alt);
+}
+
+.app-shell .client-setup-stepper {
+  border-color: var(--line);
+  background: var(--surface-alt);
+}
+
+.app-shell .client-setup-stepper > span {
+  color: var(--muted);
+}
+
+.app-shell .client-setup-stepper > span.current > a {
+  color: var(--brand-purple-bright);
+  background: var(--brand-purple-soft);
+}
+
+.app-shell .client-setup-stepper > span.complete > a {
+  color: var(--teal);
+}
+
+.app-shell .client-setup-stepper > span > i {
+  background: var(--line);
+}
+
+.app-shell .client-setup-stepper > span.complete > i {
+  background: var(--teal-soft);
+}
+
+.app-shell .setup-guidance {
+  border-left-color: var(--orange);
+  background: var(--orange-soft);
+}
+
+.app-shell .setup-source-card {
+  border-color: var(--teal-soft);
+  background: var(--teal-soft-bg);
+}
+
+.app-shell .setup-source-icon {
+  color: var(--teal);
+  background: var(--teal-soft);
+}
+
+.app-shell .source-screen-toolbar {
+  border-color: var(--line);
+  background: var(--surface);
+}
+
+.app-shell .client-section-controls input:not([type="checkbox"]),
+.app-shell .gbp-presentation-grid input,
+.app-shell .gbp-presentation-grid textarea {
+  border-color: var(--line);
+  color: var(--ink);
+  background: var(--surface-input);
+}
+
+.app-shell .gbp-presentation-editor {
+  border-color: var(--brand-purple-soft);
+  background: var(--surface-raised);
+}
+
+.app-shell .csv-import-scope {
+  border-color: var(--line);
+  background: var(--surface-alt);
+}
+
+.app-shell .csv-import-scope-icon,
+.app-shell .csv-import-scope-badge {
+  color: var(--brand-purple-bright);
+  background: var(--brand-purple-soft);
+}
+
+.app-shell .csv-import-scope strong,
+.app-shell .csv-import-template-copy strong {
+  color: var(--ink);
+}
+
+.app-shell .csv-import-template,
+.app-shell .csv-import-panel-premium .csv-import-preview {
+  border-color: var(--line);
+  background: var(--surface);
+}
+
+.app-shell .csv-import-panel-premium .csv-import-dropzone {
+  border-color: var(--line);
+  background: var(--surface-alt);
+}
+
+.app-shell .publish-action-row {
+  border-color: var(--orange-soft);
+  background: var(--surface-alt);
+}
+
+.app-shell .publish-action-row input {
+  border-color: var(--line);
+  color: var(--ink);
+  background: var(--surface-input);
+}
+
+.app-shell .version-row .table-action {
+  color: var(--brand-purple-bright);
+}
+
+.admin-operation-drawer {
+  border-left-color: var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-elevated);
+}
+
+.admin-operation-drawer-header {
+  border-bottom-color: var(--line);
+  background: var(--surface-alt);
+}
+
+.admin-operation-drawer-mark {
+  border-color: var(--line);
+  color: var(--brand-purple-bright);
+  background: var(--brand-purple-soft);
+  box-shadow: none;
+}
+
+.admin-operation-drawer-header h2,
+.admin-operation-drawer-section-heading strong,
+.admin-operation-drawer-subheading strong,
+.admin-operation-drawer-form-heading label {
+  color: var(--ink);
+}
+
+.admin-operation-drawer-close {
+  border-color: var(--line);
+  color: var(--muted);
+  background: var(--surface);
+}
+
+.admin-operation-drawer-close:hover {
+  border-color: var(--brand-purple-bright);
+  color: var(--brand-purple-bright);
+  background: var(--surface-alt);
+}
+
+.admin-operation-drawer-body {
+  scrollbar-color: var(--line) transparent;
+}
+
+.admin-operation-drawer-status.progress {
+  color: var(--warning);
+  background: var(--warning-soft);
+}
+
+.admin-operation-drawer-status.urgent {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.admin-operation-drawer-message,
+.admin-operation-drawer-reply,
+.admin-operation-drawer-details,
+.admin-operation-drawer-context {
+  border-color: var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.admin-operation-drawer-section-icon {
+  color: var(--warning);
+  background: var(--warning-soft);
+}
+
+.admin-operation-drawer-section-icon.teal {
+  color: var(--teal);
+  background: var(--teal-soft);
+}
+
+.admin-operation-drawer-section-heading small,
+.admin-operation-drawer-subheading small {
+  color: var(--muted);
+}
+
+.admin-operation-drawer-section-label,
+.admin-operation-drawer-thread-count {
+  border-color: var(--line);
+  color: var(--muted);
+  background: var(--surface-alt);
+}
+
+.admin-operation-drawer-message-copy {
+  border-color: var(--line);
+  background: var(--surface-alt);
+}
+
+.admin-operation-drawer-message p,
+.admin-operation-drawer-thread article p {
+  color: var(--ink);
+}
+
+.admin-operation-drawer-context summary {
+  color: var(--muted);
+}
+
+.admin-operation-drawer-context summary strong {
+  color: var(--ink);
+}
+
+.admin-operation-drawer-context pre {
+  border-top-color: var(--line);
+  color: var(--muted);
+  background: var(--surface-alt);
+}
+
+.admin-operation-drawer-thread article {
+  border-color: var(--teal-soft);
+  background: var(--teal-soft-bg);
+}
+
+.admin-operation-drawer-form {
+  border-top-color: var(--line);
+}
+
+.admin-operation-drawer-form textarea {
+  border-color: var(--line);
+  color: var(--ink);
+  background: var(--surface-input);
+}
+
+.admin-operation-drawer-form textarea::placeholder {
+  color: var(--subtle);
+}
