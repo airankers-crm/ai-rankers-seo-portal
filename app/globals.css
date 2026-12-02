@@ -6289,3 +6289,99 @@ th[aria-sort] .dt-sort-icon { color: var(--brand-purple); }
 .portal-shell .analytics-status-banner.pending strong {
   color: var(--warning);
 }
+
+/* Public sales/client-intake theme layer. The premium intake styles are declared
+ * later than the shared dark rules, so these final tokens keep the form cohesive. */
+.client-intake-page {
+  --client-intake-nav-surface: rgba(255, 255, 255, .76);
+  --client-intake-card-surface: linear-gradient(145deg, #fff 0%, #fff 64%, #fbf9ff 100%);
+  --client-intake-badge-surface: rgba(244, 252, 249, .82);
+  --client-intake-action-surface: linear-gradient(90deg, #fbf9ff, #f5fcfa);
+  --client-intake-border: rgba(218, 209, 238, .95);
+  --client-intake-divider: #e9e4f2;
+  --client-intake-closed-border: #e4e8ef;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .client-intake-page {
+    --client-intake-nav-surface: var(--surface-alt);
+    --client-intake-card-surface: var(--surface);
+    --client-intake-badge-surface: var(--teal-soft-bg);
+    --client-intake-action-surface: var(--surface-alt);
+    --client-intake-border: var(--line);
+    --client-intake-divider: var(--line);
+    --client-intake-closed-border: var(--line);
+  }
+}
+
+:root[data-theme="dark"] .client-intake-page {
+  --client-intake-nav-surface: var(--surface-alt);
+  --client-intake-card-surface: var(--surface);
+  --client-intake-badge-surface: var(--teal-soft-bg);
+  --client-intake-action-surface: var(--surface-alt);
+  --client-intake-border: var(--line);
+  --client-intake-divider: var(--line);
+  --client-intake-closed-border: var(--line);
+}
+
+.client-intake-page .client-intake-logo img {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .client-intake-page .client-intake-logo img,
+  :root[data-theme="dark"] .client-intake-page .client-intake-logo img {
+    filter: brightness(0) invert(1) brightness(.88);
+  }
+}
+
+.client-intake-page .client-intake-heading-badge {
+  border-color: var(--client-intake-border);
+  background: var(--client-intake-badge-surface);
+  box-shadow: none;
+}
+
+.client-intake-page .client-intake-form-nav {
+  border-color: var(--client-intake-border);
+  background: var(--client-intake-nav-surface);
+  box-shadow: var(--shadow-elevated);
+}
+
+.client-intake-page .client-intake-form-nav a:hover {
+  border-color: var(--brand-purple-bright);
+  background: var(--surface-raised);
+}
+
+.client-intake-page .client-intake-form-card {
+  border-color: var(--client-intake-border) !important;
+  background: var(--client-intake-card-surface) !important;
+}
+
+.client-intake-page .client-intake-form .sales-intake-divider {
+  background: linear-gradient(90deg, transparent, var(--client-intake-divider) 14%, var(--client-intake-divider) 86%, transparent);
+}
+
+.client-intake-page .client-intake-form .business-hours-day,
+.client-intake-page .client-intake-form .business-hours-day.is-closed {
+  border-color: var(--client-intake-closed-border);
+}
+
+.client-intake-page .client-intake-form-actions {
+  border-color: var(--client-intake-border);
+  background: var(--client-intake-action-surface);
+}
+
+.client-intake-page .client-intake-success-shell {
+  border-color: var(--line);
+  background: var(--surface) !important;
+  box-shadow: var(--shadow-elevated);
+}
+
+.client-intake-page .client-intake-success-steps {
+  border-color: var(--line);
+  background: var(--surface-alt);
+}
+
+.client-intake-page .client-intake-footer i {
+  color: var(--subtle);
+}
