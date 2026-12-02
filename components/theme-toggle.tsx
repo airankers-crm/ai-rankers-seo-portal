@@ -22,11 +22,15 @@ function apply(theme: Theme) {
 
 export function ThemeToggle({ collapsed }: { collapsed?: boolean }) {
   const [theme, setTheme] = useState<Theme>("system");
-  const [mounted, setMounted] = useState(false);
+  const [systemPrefersDark, setSystemPrefersDark] = useState(false);
 
   useEffect(() => {
-    setTheme(getStored());
-    setMounted(true);
+    const syncId = window.setTimeout(() => {
+      setTheme(getStored());
+      setSystemPrefersDark(window.matchMedia("(prefers-color-scheme: dark)").matches);
+    }, 0);
+
+    return () => window.clearTimeout(syncId);
   }, []);
 
   function cycle() {
@@ -36,12 +40,10 @@ export function ThemeToggle({ collapsed }: { collapsed?: boolean }) {
     try { localStorage.setItem("theme", next); } catch {}
   }
 
-  if (!mounted) return null;
-
-  const isDark = theme === "dark" || (theme === "system" && typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  const isDark = theme === "dark" || (theme === "system" && systemPrefersDark);
 
   return (
-    <button className="nav-item theme-toggle" type="button" onClick={cycle} title={`Theme: ${theme}`}>
+    <button className="nav-item theme-toggle" type="button" onClick={cycle} title={`Theme: ${theme}`} aria-label={`Theme: ${theme}`}>
       {isDark ? <Moon size={16} /> : <Sun size={16} />}
       {!collapsed && <span className="nav-item-label">{theme === "system" ? "System theme" : theme === "dark" ? "Dark theme" : "Light theme"}</span>}
     </button>

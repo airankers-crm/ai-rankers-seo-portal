@@ -265,9 +265,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid rgba(111,63,181,.28);
 .date-range-trigger { display: inline-flex; align-items: center; gap: 7px; min-height: 35px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink); background: var(--surface-alt); font-size: 11px; font-weight: 700; box-shadow: 0 1px 1px rgba(18,36,63,.03); }
 .date-range-trigger svg:first-child { color: var(--navy); }
 .date-range-trigger svg:last-child { color: var(--muted); transition: transform .18s var(--ease-standard); }
-.date-range-trigger.open { border-color: #b8c9dc; background: white; box-shadow: 0 0 0 3px rgba(29,115,211,.09); }
+.date-range-trigger.open { border-color: var(--brand-purple-bright); background: var(--surface); box-shadow: 0 0 0 3px var(--brand-purple-soft); }
 .date-range-trigger.open svg:last-child { transform: rotate(180deg); }
-.date-range-popover { position: absolute; top: calc(100% + 10px); left: 0; width: min(790px, calc(100vw - 32px)); overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: white; box-shadow: 0 22px 54px rgba(18,36,63,.18); }
+.date-range-popover { position: absolute; top: calc(100% + 10px); left: 0; width: min(790px, calc(100vw - 32px)); overflow: hidden; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--surface); box-shadow: var(--shadow-elevated); }
 .date-range-popover-presets { width: min(300px, calc(100vw - 32px)); }
 .date-range-preset-panel { display: grid; gap: 14px; padding: 17px; }
 .date-range-popover-heading { display: grid; gap: 3px; }
@@ -277,8 +277,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid rgba(111,63,181,.28);
 .date-range-custom-header > div { display: grid; gap: 2px; }
 .date-range-custom-header strong { color: var(--navy); font-family: "Manrope", sans-serif; font-size: 13px; }
 .date-range-custom-header span { color: var(--muted); font-size: 10px; }
-.date-range-back { display: inline-flex; align-items: center; gap: 3px; min-height: 29px; padding: 0 8px; border: 1px solid var(--line); border-radius: 7px; color: var(--navy); background: white; font-size: 10px; font-weight: 800; cursor: pointer; }
-.date-range-back:hover { border-color: #b9c9db; background: #f4f8fc; }
+.date-range-back { display: inline-flex; align-items: center; gap: 3px; min-height: 29px; padding: 0 8px; border: 1px solid var(--line); border-radius: 7px; color: var(--navy); background: var(--surface-alt); font-size: 10px; font-weight: 800; cursor: pointer; }
+.date-range-back:hover { border-color: var(--brand-purple-bright); background: var(--surface-input); }
 .date-range-custom-layout { display: grid; grid-template-columns: minmax(500px, 1fr) 255px; }
 .date-range-calendar-panel { min-width: 0; padding: 20px 21px 19px; }
 .date-range-calendar-nav { display: flex; align-items: center; gap: 3px; margin-bottom: 11px; }
@@ -299,20 +299,21 @@ button:focus-visible, a:focus-visible { outline: 3px solid rgba(111,63,181,.28);
 .calendar-day.is-start { border-radius: 5px 0 0 5px; }
 .calendar-day.is-end { border-radius: 0 5px 5px 0; }
 .calendar-day.is-start.is-end { border-radius: 5px; }
-.date-range-options { display: grid; align-content: start; gap: 14px; max-height: 440px; overflow-y: auto; padding: 22px 18px 17px; border-left: 1px solid #e7ebf0; background: var(--surface); }
+.date-range-options { display: grid; align-content: start; gap: 14px; max-height: 440px; overflow-y: auto; padding: 22px 18px 17px; border-left: 1px solid var(--line); background: var(--surface-alt); }
 .date-range-field { display: grid; gap: 7px; min-width: 0; }
 .date-range-field > span:first-child { color: var(--navy); font-size: 11px; font-weight: 800; }
-.date-range-field select, .date-range-field input { width: 100%; height: 39px; min-width: 0; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; outline: 0; color: var(--ink); background: white; font-size: 11px; }
+.date-range-field select, .date-range-field input { width: 100%; height: 39px; min-width: 0; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; outline: 0; color: var(--ink); background: var(--surface-input); color-scheme: light dark; font-size: 11px; }
 .date-range-field select:focus, .date-range-field input:focus { border-color: #1d73d3; box-shadow: 0 0 0 3px rgba(29,115,211,.1); }
 .select-wrap { position: relative; display: block; }
 .select-wrap select { appearance: none; padding-right: 28px; }
 .select-wrap svg { position: absolute; top: 12px; right: 9px; pointer-events: none; color: var(--muted); }
 .date-range-preset-list { display: grid; max-height: 286px; overflow-y: auto; padding: 3px; border: 1px solid var(--line); border-radius: 7px; scrollbar-width: thin; }
-.date-range-preset-list button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 31px; padding: 0 9px; border: 0; border-radius: 4px; color: var(--ink); background: transparent; font-size: 10px; text-align: left; cursor: pointer; }
-.date-range-preset-list button:hover, .date-range-preset-list button.active { color: #0b64b7; background: #e9f2ff; font-weight: 800; }
+.date-range-preset-list button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 31px; padding: 0 9px; border: 0; border-radius: 6px; appearance: none; color: var(--ink); background: transparent; font-size: 10px; text-align: left; cursor: pointer; }
+.date-range-preset-list button > span { padding: 0; border-radius: 0; color: inherit; background: transparent; font-size: inherit; font-weight: inherit; }
+.date-range-preset-list button:hover, .date-range-preset-list button:focus-visible, .date-range-preset-list button.active { color: var(--accent-blue); background: var(--accent-blue-soft); font-weight: 800; outline: 0; }
 .date-range-preset-panel .date-range-preset-list { max-height: none; padding: 0; overflow: visible; border: 0; gap: 2px; }
 .date-range-preset-panel .date-range-preset-list button { min-height: 33px; padding: 0 10px; font-size: 11px; }
-.date-range-preset-panel .date-range-preset-list button svg { flex: 0 0 auto; color: #0b64b7; }
+.date-range-preset-panel .date-range-preset-list button svg { flex: 0 0 auto; color: var(--accent-blue); }
 .date-range-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .date-range-error { margin: -4px 0 0; color: #a23d27; font-size: 10px; line-height: 1.4; }
 .date-range-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; padding-top: 3px; }
@@ -4636,7 +4637,7 @@ html[data-portal-motion="reduced"] .portal-shell *::after { scroll-behavior: aut
 .analytics-realtime-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
 .analytics-realtime-summary > div { padding: 10px; border: 1px solid #e3e8f0; border-radius: 8px; background: var(--surface-alt); }
 .analytics-realtime-summary span, .analytics-realtime-minute-heading span { color: var(--muted); font-size: 8px; font-weight: 800; letter-spacing: .04em; }
-.analytics-realtime-summary strong { display: block; margin-top: 3px; color: #0f1b3d; font-family: "Manrope", sans-serif; font-size: 24px; letter-spacing: -.04em; }
+.analytics-realtime-summary strong { display: block; margin-top: 3px; color: var(--navy); font-family: "Manrope", sans-serif; font-size: 24px; letter-spacing: -.04em; }
 .analytics-realtime-minute-heading { display: flex; justify-content: space-between; gap: 8px; margin-top: 13px; }
 .analytics-realtime-minute-heading small { color: #8a95a8; font-size: 8px; }
 .analytics-realtime-minute-bars { display: flex; align-items: end; gap: 3px; height: 34px; margin: 6px 0 12px; padding: 0 2px; border-bottom: 1px solid #e7ebf2; }
@@ -4645,13 +4646,13 @@ html[data-portal-motion="reduced"] .portal-shell *::after { scroll-behavior: aut
 .analytics-realtime-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .analytics-realtime-list-card { min-width: 0; padding: 8px 9px; border: 1px solid #e3e8f0; border-radius: 8px; background: var(--surface); }
 .analytics-realtime-list-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px; }
-.analytics-realtime-list-heading span { display: inline-flex; align-items: center; min-width: 0; gap: 4px; overflow: hidden; color: #1e2b48; font-size: 9px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.analytics-realtime-list-heading span { display: inline-flex; align-items: center; min-width: 0; gap: 4px; overflow: hidden; color: var(--navy); font-size: 9px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
 .analytics-realtime-list-heading span svg { flex: 0 0 auto; color: #2167d9; }
 .analytics-realtime-list-heading small { color: #8a95a8; font-size: 7px; font-weight: 800; white-space: nowrap; }
 .analytics-realtime-list { display: grid; gap: 4px; }
 .analytics-realtime-list p { display: flex; justify-content: space-between; gap: 8px; margin: 0; color: var(--muted); font-size: 9px; }
 .analytics-realtime-list p span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.analytics-realtime-list p strong { color: #1e2b48; font-size: 9px; }
+.analytics-realtime-list p strong { color: var(--navy); font-size: 9px; }
 .analytics-realtime-list-empty { margin: 0; color: #8a95a8; font-size: 8px; }
 .analytics-realtime-loading, .analytics-realtime-empty { display: flex; align-items: center; gap: 8px; min-height: 150px; color: #6f7d92; font-size: 10px; }
 .analytics-realtime-loading svg { color: #2167d9; animation: analytics-realtime-spin 1.1s linear infinite; }
@@ -6035,6 +6036,7 @@ th[aria-sort] .dt-sort-icon { color: var(--brand-purple); }
   --portal-soft-surface: #fbfdfd;
   --portal-border: #dce5ef;
   --portal-heading: #1e2b48;
+  --portal-number: var(--navy);
   --portal-muted: #5f6d83;
   --portal-teal-surface: #e8f7f4;
   --portal-blue-surface: #f5f7ff;
@@ -6050,6 +6052,7 @@ th[aria-sort] .dt-sort-icon { color: var(--brand-purple); }
     --portal-soft-surface: var(--surface-alt);
     --portal-border: var(--line);
     --portal-heading: var(--ink);
+    --portal-number: #ffffff;
     --portal-muted: var(--muted);
     --portal-teal-surface: var(--teal-soft-bg);
     --portal-blue-surface: var(--accent-blue-soft);
@@ -6065,6 +6068,7 @@ th[aria-sort] .dt-sort-icon { color: var(--brand-purple); }
   --portal-soft-surface: var(--surface-alt);
   --portal-border: var(--line);
   --portal-heading: var(--ink);
+  --portal-number: #ffffff;
   --portal-muted: var(--muted);
   --portal-teal-surface: var(--teal-soft-bg);
   --portal-blue-surface: var(--accent-blue-soft);
@@ -6207,6 +6211,26 @@ th[aria-sort] .dt-sort-icon { color: var(--brand-purple); }
 .portal-shell .analytics-reference-updated,
 .portal-shell .analytics-reference-realtime-row span {
   color: var(--portal-muted);
+}
+
+.portal-shell .analytics-realtime-summary > div,
+.portal-shell .analytics-realtime-list-card {
+  border-color: var(--portal-border);
+  background: var(--portal-soft-surface);
+}
+
+.portal-shell .analytics-realtime-summary strong,
+.portal-shell .analytics-realtime-list p strong {
+  color: var(--portal-number);
+}
+
+.portal-shell .analytics-realtime-minute-heading small,
+.portal-shell .analytics-realtime-list-heading small {
+  color: var(--portal-muted);
+}
+
+.portal-shell .analytics-realtime-minute-bars {
+  border-bottom-color: var(--portal-border);
 }
 
 .portal-shell .analytics-reference-results-table th,
@@ -6369,6 +6393,369 @@ th[aria-sort] .dt-sort-icon { color: var(--brand-purple); }
 .client-intake-page .client-intake-form-actions {
   border-color: var(--client-intake-border);
   background: var(--client-intake-action-surface);
+}
+
+/* Final portal QA guardrails: keep the analytics detail views on the shared
+ * theme tokens and give the dense filter rows a stable tablet layout. */
+.portal-shell .analytics-connection-hero {
+  border-color: var(--teal);
+  background: var(--portal-teal-surface);
+}
+
+.portal-shell .analytics-connection-hero-copy strong,
+.portal-shell .analytics-detail-fact strong,
+.portal-shell .analytics-details-card-heading h2,
+.portal-shell .analytics-next-steps strong,
+.portal-shell .analytics-details-empty strong {
+  color: var(--portal-heading);
+}
+
+.portal-shell .analytics-connection-hero-copy p,
+.portal-shell .analytics-connection-hero-actions > span,
+.portal-shell .analytics-detail-fact span:not(.analytics-detail-fact-icon),
+.portal-shell .analytics-details-footer {
+  color: var(--portal-muted);
+}
+
+.portal-shell .analytics-detail-facts {
+  border-color: var(--portal-border);
+  background: var(--portal-soft-surface);
+}
+
+.portal-shell .analytics-detail-fact {
+  border-color: var(--portal-border);
+  background: var(--portal-control-surface);
+}
+
+.portal-shell .analytics-connection-hero.is-ready {
+  border-color: var(--teal);
+  background: var(--portal-teal-surface);
+}
+
+.portal-shell .analytics-connection-hero.is-partial {
+  border-color: var(--accent-blue);
+  background: var(--portal-blue-surface);
+}
+
+.portal-shell .analytics-connection-hero.is-partial .analytics-connection-check {
+  background: var(--accent-blue);
+}
+
+.portal-shell .analytics-connection-hero.is-partial .analytics-connection-hero-copy strong,
+.portal-shell .analytics-connection-hero.is-partial .analytics-connection-hero-copy p {
+  color: var(--accent-blue);
+}
+
+.portal-shell .analytics-connection-hero.is-waiting {
+  border-color: var(--warning);
+  background: var(--portal-warning-surface);
+}
+
+.portal-shell .analytics-connection-hero.is-waiting .analytics-connection-check {
+  background: var(--warning);
+}
+
+.portal-shell .analytics-connection-hero.is-waiting .analytics-connection-hero-copy strong,
+.portal-shell .analytics-connection-hero.is-waiting .analytics-connection-hero-copy p {
+  color: var(--warning);
+}
+
+.portal-shell .analytics-readiness-status.ready {
+  color: var(--teal);
+  background: var(--portal-teal-surface);
+}
+
+.portal-shell .analytics-readiness-status.syncing {
+  color: var(--accent-blue);
+  background: var(--portal-blue-surface);
+}
+
+.portal-shell .analytics-readiness-status.attention {
+  color: var(--warning);
+  background: var(--portal-warning-surface);
+}
+
+.portal-shell .analytics-details-note,
+.portal-shell .analytics-pages-note {
+  color: var(--portal-muted);
+  background: var(--portal-blue-surface);
+}
+
+.portal-shell .analytics-details-note svg,
+.portal-shell .analytics-pages-note svg {
+  color: var(--accent-blue);
+}
+
+.portal-shell .analytics-next-steps li > span {
+  color: var(--accent-blue);
+  background: var(--portal-blue-surface);
+}
+
+.portal-shell .analytics-details-empty,
+.portal-shell .analytics-pages-empty {
+  border-color: var(--portal-border);
+  color: var(--portal-muted);
+  background: var(--portal-soft-surface);
+}
+
+.portal-shell .analytics-details-empty > svg,
+.portal-shell .analytics-pages-empty > svg {
+  color: var(--accent-blue);
+}
+
+.portal-shell .analytics-pages-back,
+.portal-shell .analytics-pages-back-link {
+  color: var(--brand-purple);
+}
+
+.portal-shell .analytics-pages-heading h1,
+.portal-shell .analytics-pages-summary article strong,
+.portal-shell .analytics-pages-table-heading h2,
+.portal-shell .analytics-pages-table td strong {
+  color: var(--portal-heading);
+}
+
+.portal-shell .analytics-pages-heading p:not(.eyebrow),
+.portal-shell .analytics-pages-filter-label,
+.portal-shell .analytics-pages-table th,
+.portal-shell .analytics-pages-table td {
+  color: var(--portal-muted);
+}
+
+.portal-shell .analytics-pages-preview,
+.portal-shell .analytics-pages-preview.is-ready {
+  color: var(--teal);
+  background: var(--portal-teal-surface);
+}
+
+.portal-shell .analytics-pages-preview.is-waiting {
+  color: var(--warning);
+  background: var(--portal-warning-surface);
+}
+
+.portal-shell .analytics-pages-filters,
+.portal-shell .analytics-pages-summary article {
+  border-color: var(--portal-border);
+  background: var(--portal-soft-surface);
+}
+
+.portal-shell .analytics-pages-filter select,
+.portal-shell .analytics-pages-date input {
+  border-color: var(--portal-border);
+  color: var(--ink);
+  background: var(--portal-control-surface);
+}
+
+.portal-shell .analytics-pages-filter svg {
+  color: var(--portal-muted);
+}
+
+.portal-shell .analytics-pages-table th,
+.portal-shell .analytics-pages-table td {
+  border-color: var(--portal-border);
+}
+
+.portal-shell .analytics-realtime-panel-heading p,
+.portal-shell .analytics-realtime-minute-heading small,
+.portal-shell .analytics-realtime-list-heading small,
+.portal-shell .analytics-realtime-list-empty,
+.portal-shell .analytics-realtime-loading,
+.portal-shell .analytics-realtime-empty {
+  color: var(--portal-muted);
+}
+
+.portal-shell .analytics-realtime-status {
+  color: var(--teal);
+  background: var(--portal-teal-surface);
+}
+
+.portal-shell .analytics-realtime-status.is-loading {
+  color: var(--accent-blue);
+  background: var(--portal-blue-surface);
+}
+
+.portal-shell .analytics-realtime-status.is-empty,
+.portal-shell .analytics-realtime-status.is-error {
+  color: var(--warning);
+  background: var(--portal-warning-surface);
+}
+
+.portal-shell .analytics-realtime-summary > div,
+.portal-shell .analytics-realtime-list-card {
+  border-color: var(--portal-border);
+  background: var(--portal-soft-surface);
+}
+
+.portal-shell .analytics-realtime-summary strong,
+.portal-shell .analytics-realtime-list-heading span,
+.portal-shell .analytics-realtime-list p strong,
+.portal-shell .analytics-realtime-empty strong {
+  color: var(--portal-heading);
+}
+
+.portal-shell .analytics-realtime-minute-bars {
+  border-bottom-color: var(--portal-border);
+}
+
+.portal-shell .analytics-realtime-empty button {
+  border-color: var(--portal-border);
+  color: var(--accent-blue);
+  background: var(--portal-control-surface);
+}
+
+.portal-shell .analytics-realtime-no-activity,
+.portal-shell .analytics-realtime-warning {
+  color: var(--warning);
+}
+
+.portal-shell .website-seo-kpi-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 4px 6px;
+}
+
+.portal-shell .website-seo-kpi-label {
+  grid-row: 1 / span 2;
+  align-items: flex-start;
+  white-space: normal;
+  line-height: 1.25;
+}
+
+.portal-shell .website-seo-period-badge {
+  grid-column: 2;
+  grid-row: 1;
+  margin-left: 0;
+}
+
+.portal-shell .website-seo-kpi .source-badge {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+}
+
+.portal-shell .overview-filter-controls {
+  grid-template-columns: repeat(2, minmax(125px, 1fr)) minmax(180px, 1.2fr) minmax(170px, 1.1fr) auto;
+}
+
+.portal-shell .comparison-selector,
+.portal-shell .comparison-selector__select {
+  min-width: 0;
+}
+
+.portal-shell .comparison-selector__select {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 901px) and (max-width: 1280px) {
+  .portal-shell .overview-filter-bar,
+  .portal-shell .gbp-filter-bar,
+  .portal-shell .website-seo-filter-bar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .portal-shell .overview-filter-title,
+  .portal-shell .gbp-filter-heading,
+  .portal-shell .website-seo-filter-title {
+    padding: 0 0 7px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .portal-shell .overview-filter-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .portal-shell .overview-search-field,
+  .portal-shell .overview-reset-button {
+    grid-column: 1 / -1;
+  }
+
+  .portal-shell .overview-reset-button {
+    justify-self: start;
+  }
+
+  .portal-shell .gbp-filter-controls,
+  .portal-shell .website-seo-filter-controls {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    width: 100%;
+  }
+
+  .portal-shell .gbp-filter-control,
+  .portal-shell .website-seo-filter-controls > label {
+    min-width: 0;
+  }
+
+  .portal-shell .gbp-filter-search {
+    grid-column: span 2;
+  }
+
+  .portal-shell .gbp-filter-reset,
+  .portal-shell .website-seo-reset {
+    justify-self: start;
+  }
+
+  .portal-shell .website-seo-search {
+    min-width: 0 !important;
+  }
+}
+
+.auth-theme-control {
+  position: absolute;
+  z-index: 6;
+  top: clamp(14px, 3vw, 30px);
+  right: clamp(14px, 3vw, 32px);
+}
+
+.auth-theme-control .theme-toggle {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  box-shadow: 0 8px 22px rgba(39, 28, 76, .1);
+  font-size: 11px;
+  font-weight: 800;
+  backdrop-filter: blur(12px);
+}
+
+.auth-theme-control .theme-toggle:hover,
+.auth-theme-control .theme-toggle:focus-visible {
+  border-color: var(--brand-purple-bright);
+  color: var(--brand-purple);
+  background: var(--surface);
+  outline: 0;
+  transform: translateY(-1px);
+}
+
+.auth-theme-control .theme-toggle > svg {
+  color: currentColor;
+}
+
+@media (max-width: 760px) {
+  .auth-theme-control {
+    top: 14px;
+    right: 14px;
+  }
+
+  .auth-theme-control .theme-toggle .nav-item-label {
+    display: none;
+  }
+
+  .auth-theme-control .theme-toggle {
+    width: 38px;
+    min-height: 38px;
+    justify-content: center;
+    padding: 0;
+  }
 }
 
 .client-intake-page .client-intake-success-shell {

@@ -7,6 +7,7 @@ import { FormEvent, useState } from "react";
 import { AlertCircle, Check, Eye, EyeOff, Loader2, LockKeyhole, Mail, ShieldCheck, UserRound } from "lucide-react";
 import { createAuthClient } from "@neon/auth/next";
 import { BinaryOrbitsBackground } from "./binary-orbits-background";
+import { ThemeToggle } from "./theme-toggle";
 
 const authClient = createAuthClient();
 
@@ -148,6 +149,9 @@ export function AuthForm({
 
   return (
     <main className={`auth-page auth-page-${audience}`}>
+      <div className="auth-theme-control" aria-label="Theme preferences">
+        <ThemeToggle />
+      </div>
       {redirecting && (
         <div className="auth-redirect-overlay" role="status" aria-label="Signing in">
           <div className="auth-redirect-skeleton">
