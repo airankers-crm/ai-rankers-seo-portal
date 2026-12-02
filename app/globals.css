@@ -38,6 +38,7 @@
   --shadow: 0 14px 40px rgba(24, 34, 53, 0.07);
   --shadow-elevated: 0 8px 22px rgba(18, 36, 63, .08);
 }
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --navy: #c8d4e8;
@@ -6024,4 +6025,267 @@ th[aria-sort] .dt-sort-icon { color: var(--brand-purple); }
   ::-webkit-scrollbar-track { background: var(--soft); }
   ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
   ::-webkit-scrollbar-thumb:hover { background: var(--subtle); }
+}
+
+/* Keep portal-specific light surfaces from overriding the shared dark theme. */
+.portal-shell {
+  --portal-control-surface: #ffffff;
+  --portal-nav-surface: rgba(248, 250, 252, .92);
+  --portal-active-surface: #ffffff;
+  --portal-soft-surface: #fbfdfd;
+  --portal-border: #dce5ef;
+  --portal-heading: #1e2b48;
+  --portal-muted: #5f6d83;
+  --portal-teal-surface: #e8f7f4;
+  --portal-blue-surface: #f5f7ff;
+  --portal-purple-surface: #f1ebff;
+  --portal-warning-surface: #fffaf3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .portal-shell {
+    --portal-control-surface: var(--surface-input);
+    --portal-nav-surface: var(--surface-alt);
+    --portal-active-surface: var(--surface-raised);
+    --portal-soft-surface: var(--surface-alt);
+    --portal-border: var(--line);
+    --portal-heading: var(--ink);
+    --portal-muted: var(--muted);
+    --portal-teal-surface: var(--teal-soft-bg);
+    --portal-blue-surface: var(--accent-blue-soft);
+    --portal-purple-surface: var(--purple-soft-bg);
+    --portal-warning-surface: var(--warning-soft);
+  }
+}
+
+:root[data-theme="dark"] .portal-shell {
+  --portal-control-surface: var(--surface-input);
+  --portal-nav-surface: var(--surface-alt);
+  --portal-active-surface: var(--surface-raised);
+  --portal-soft-surface: var(--surface-alt);
+  --portal-border: var(--line);
+  --portal-heading: var(--ink);
+  --portal-muted: var(--muted);
+  --portal-teal-surface: var(--teal-soft-bg);
+  --portal-blue-surface: var(--accent-blue-soft);
+  --portal-purple-surface: var(--purple-soft-bg);
+  --portal-warning-surface: var(--warning-soft);
+}
+
+.portal-shell .portal-section-nav,
+.portal-shell .client-portal-tabs,
+.portal-shell .portal-settings-section-nav {
+  border-color: var(--portal-border);
+  background: var(--portal-nav-surface);
+  box-shadow: none;
+}
+
+.portal-shell .portal-section-nav a:hover,
+.portal-shell .portal-section-nav a:focus-visible,
+.portal-shell .client-portal-tabs a:hover,
+.portal-shell .client-portal-tabs a.active,
+.portal-shell .portal-settings-section-nav a:hover,
+.portal-shell .portal-settings-section-nav a:focus-visible {
+  color: var(--portal-heading);
+  background: var(--portal-active-surface);
+}
+
+.portal-shell .website-seo-filter-controls select,
+.portal-shell .website-seo-filter-controls .date-range-trigger,
+.portal-shell .website-seo-filter-select,
+.portal-shell .website-seo-search,
+.portal-shell .gbp-filter-control select,
+.portal-shell .gbp-filter-search,
+.portal-shell .analytics-filter-controls select,
+.portal-shell .analytics-reference-period,
+.portal-shell .analytics-reference-compare,
+.portal-shell .analytics-reference-custom-fields input {
+  border-color: var(--portal-border);
+  color: var(--ink);
+  background: var(--portal-control-surface);
+}
+
+.portal-shell .website-seo-filter-menu,
+.portal-shell .analytics-reference-filter-list {
+  border-color: var(--portal-border);
+  background: var(--portal-soft-surface);
+  box-shadow: var(--shadow-elevated);
+}
+
+.portal-shell .website-seo-chart-tabs button.active,
+.portal-shell .gbp-trend-tabs button.active {
+  color: var(--portal-heading);
+  background: var(--portal-active-surface);
+}
+
+.portal-shell .website-seo-grid-line,
+.portal-shell .gbp-chart-grid-line,
+.portal-shell .analytics-reference-grid-line {
+  stroke: var(--line);
+}
+
+.portal-shell .website-seo-chart-point,
+.portal-shell .gbp-chart-point,
+.portal-shell .analytics-reference-point {
+  fill: var(--surface);
+}
+
+.portal-shell .website-seo-visibility-row,
+.portal-shell .gbp-report-summary,
+.portal-shell .gbp-chart-wrap,
+.portal-shell .gbp-empty-state,
+.portal-shell .seo-donut-wrap,
+.portal-shell .seo-context-note {
+  border-color: var(--portal-border);
+  background: var(--portal-soft-surface);
+}
+
+.portal-shell .seo-donut::before,
+.portal-shell .gbp-empty-points span {
+  background: var(--portal-control-surface);
+}
+
+.portal-shell .website-seo-table-wrap,
+.portal-shell .analytics-reference-table-wrap {
+  border-color: var(--portal-border);
+}
+
+.portal-shell .website-seo-table th,
+.portal-shell .analytics-reference-results-table th,
+.portal-shell .seo-table th {
+  border-color: var(--portal-border);
+  color: var(--portal-muted);
+  background: var(--portal-soft-surface);
+}
+
+.portal-shell .website-seo-table td,
+.portal-shell .seo-table td,
+.portal-shell .analytics-reference-results-table td {
+  border-color: var(--portal-border);
+  color: var(--ink);
+}
+
+.portal-shell .website-seo-table tbody tr:hover,
+.portal-shell .seo-table tbody tr:hover {
+  background: var(--portal-soft-surface);
+}
+
+.portal-shell .website-seo-table tbody tr.is-latest td,
+.portal-shell .gbp-dashboard .gbp-results-table tbody tr.is-latest td,
+.portal-shell .analytics-reference-results-table tr.is-latest td {
+  color: var(--ink);
+  background: var(--portal-teal-surface);
+}
+
+.portal-shell .analytics-reference-results-table tr.is-latest td:first-child strong {
+  color: var(--teal);
+}
+
+.portal-shell .analytics-reference-card,
+.portal-shell .analytics-reference-kpi,
+.portal-shell .portal-settings-intro,
+.portal-shell .portal-settings-card,
+.portal-shell .portal-settings-integration-head {
+  border-color: var(--portal-border);
+}
+
+.portal-shell .analytics-reference-heading h1,
+.portal-shell .analytics-reference-card h2,
+.portal-shell .analytics-reference-kpi > b,
+.portal-shell .analytics-reference-label,
+.portal-shell .analytics-reference-realtime-number,
+.portal-shell .analytics-reference-realtime-row strong,
+.portal-shell .analytics-reference-table-card p,
+.portal-shell .analytics-reference-table-card strong,
+.portal-shell .analytics-reference-conversion-row strong,
+.portal-shell .analytics-reference-conversion-row b,
+.portal-shell .analytics-reference-health p {
+  color: var(--portal-heading);
+}
+
+.portal-shell .analytics-reference-heading p,
+.portal-shell .analytics-reference-updated,
+.portal-shell .analytics-reference-realtime-row span {
+  color: var(--portal-muted);
+}
+
+.portal-shell .analytics-reference-results-table th,
+.portal-shell .analytics-reference-results-table td,
+.portal-shell .analytics-reference-realtime-row,
+.portal-shell .analytics-reference-table-card p,
+.portal-shell .analytics-reference-conversion-row,
+.portal-shell .analytics-reference-health p {
+  border-color: var(--portal-border);
+}
+
+.portal-shell .portal-settings-integration-head {
+  background: var(--portal-soft-surface);
+}
+
+.portal-shell .portal-settings-provider-icon {
+  background: var(--portal-teal-surface);
+}
+
+.portal-shell .feedback-category,
+.portal-shell .feedback-request-choice,
+.portal-shell .feedback-page-field input,
+.portal-shell .feedback-page-field textarea,
+.portal-shell .feedback-message-field textarea,
+.portal-shell .feedback-upload-icon,
+.portal-shell .conversation-item {
+  border-color: var(--portal-border);
+  color: var(--ink);
+  background: var(--portal-control-surface);
+}
+
+.portal-shell .feedback-category:hover,
+.portal-shell .feedback-category.active,
+.portal-shell .feedback-support-item.blue,
+.portal-shell .feedback-conversation-message {
+  border-color: var(--portal-border);
+  background: var(--portal-blue-surface);
+}
+
+.portal-shell .feedback-client-thread-empty {
+  border-color: var(--warning);
+  color: var(--warning);
+  background: var(--portal-warning-surface);
+}
+
+.portal-shell .feedback-upload {
+  border-color: var(--brand-purple-bright);
+  background: var(--portal-purple-surface);
+}
+
+.portal-shell .feedback-support-item strong,
+.portal-shell .feedback-conversation-message > span {
+  color: var(--portal-heading);
+}
+
+.portal-shell .report-filter-summary,
+.portal-shell .report-coverage-pill {
+  color: var(--brand-purple);
+  background: var(--portal-purple-surface);
+}
+
+.portal-shell .overview-status-banner,
+.portal-shell .analytics-status-banner {
+  border-color: var(--teal);
+  background: var(--portal-teal-surface);
+}
+
+.portal-shell .analytics-status-banner.partial,
+.portal-shell .analytics-status-banner.pending {
+  border-color: var(--warning);
+  background: var(--portal-warning-surface);
+}
+
+.portal-shell .overview-status-banner strong,
+.portal-shell .analytics-status-banner strong {
+  color: var(--teal);
+}
+
+.portal-shell .analytics-status-banner.partial strong,
+.portal-shell .analytics-status-banner.pending strong {
+  color: var(--warning);
 }

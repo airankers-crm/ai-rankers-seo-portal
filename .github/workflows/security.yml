@@ -61,3 +61,18 @@ jobs:
 
       - name: Build application
         run: pnpm build
+
+  deploy-staging:
+    name: Deploy to staging
+    needs: validate
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Deploy to Vercel staging
+        uses: amondnet/vercel-action@v25
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          vercel-args: --env DATABASE_URL=${{ secrets.STAGING_DATABASE_URL }}
