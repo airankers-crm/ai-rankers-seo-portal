@@ -82,6 +82,21 @@ export function AuthForm({
   const emailInvalid = emailTouched && email.length > 0 && !/^\S+@\S+\.\S+$/.test(email);
   const passwordInvalid = passwordTouched && password.length > 0 && password.length < 8;
 
+  function getPasswordStrength(pw: string): { level: number; label: string } {
+    if (!pw) return { level: 0, label: "" };
+    let score = 0;
+    if (pw.length >= 8) score++;
+    if (pw.length >= 12) score++;
+    if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score++;
+    if (/\d/.test(pw)) score++;
+    if (/[^a-zA-Z0-9]/.test(pw)) score++;
+    if (score <= 1) return { level: 1, label: "Weak" };
+    if (score <= 2) return { level: 2, label: "Fair" };
+    if (score <= 3) return { level: 3, label: "Good" };
+    return { level: 4, label: "Strong" };
+  }
+  const passwordStrength = !isSignIn ? getPasswordStrength(password) : null;
+
   async function resolveDestination() {
     const response = await fetch(`/api/auth/redirect?redirectTo=${encodeURIComponent(redirectTo)}`, {
       cache: "no-store",
@@ -162,6 +177,18 @@ export function AuthForm({
           </div>
 
           <form onSubmit={submit} className="auth-form">
+            <button className="button auth-social-btn" type="button" onClick={async () => {
+              setPending(true); setError("");
+              try {
+                await authClient.signIn.social({ provider: "google", callbackURL: redirectTo });
+              } catch { setError("Google sign-in is not configured yet. Use email and password."); setPending(false); }
+            }} disabled={pending}>
+              <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#34A853" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59A14.5 14.5 0 019.5 24c0-1.59.28-3.14.76-4.59l-7.98-6.19A23.9 23.9 0 000 24c0 3.77.9 7.35 2.56 10.78l7.97-6.19z"/><path fill="#EA4335" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+              Continue with Google
+            </button>
+
+            <div className="auth-divider"><span>or</span></div>
+
             {!isSignIn && (
               <label>
                 Full name
@@ -192,6 +219,16 @@ export function AuthForm({
               </div>
               {capsLockOn ? <p className="auth-field-hint warning" id="auth-password-caps">Caps Lock is on.</p> : null}
               {passwordInvalid ? <p className="auth-field-error" id="auth-password-error"><AlertCircle size={12} /> Use at least 8 characters.</p> : null}
+              {!isSignIn && password.length > 0 && passwordStrength && (
+                <div className="auth-password-strength" aria-label={`Password strength: ${passwordStrength.label}`}>
+                  <div className="auth-password-strength-bar">
+                    {[1, 2, 3, 4].map((seg) => (
+                      <span key={seg} className={`auth-password-strength-seg${seg <= passwordStrength.level ? ` active level-${passwordStrength.level}` : ""}`} />
+                    ))}
+                  </div>
+                  <span className={`auth-password-strength-label level-${passwordStrength.level}`}>{passwordStrength.label}</span>
+                </div>
+              )}
             </div>
             {isSignIn && (
               <label className="auth-remember">

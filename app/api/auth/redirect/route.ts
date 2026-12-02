@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@ai-rankers/db";
 import { getCurrentAppUser, isAdminRole } from "../../../../lib/auth/access";
 import { isAuthConfigured } from "../../../../lib/auth/server";
 
@@ -25,6 +26,8 @@ export async function GET(request: NextRequest) {
   if (user.status === "DISABLED") {
     return NextResponse.json({ error: "This account has been disabled." }, { status: 403 });
   }
+
+  void prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } }).catch(() => {});
 
   const requestedPath = safeInternalPath(request.nextUrl.searchParams.get("redirectTo"));
   const isAdmin = isAdminRole(user.role);

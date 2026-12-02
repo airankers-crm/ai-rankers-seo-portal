@@ -6,6 +6,7 @@ import {
   BarChart3,
   Building2,
   ClipboardList,
+  Clock,
   FileText,
   LayoutDashboard,
   LineChart,
@@ -53,6 +54,21 @@ const adminCommands: CommandItem[] = [
   { id: "a-import", label: "Import data", section: "Actions", href: "/admin/clients", icon: Upload, keywords: "csv upload metrics" },
 ];
 
+const RECENT_KEY = "cmd-recent";
+const MAX_RECENT = 5;
+
+function getRecentIds(): string[] {
+  try { const v = localStorage.getItem(RECENT_KEY); return v ? JSON.parse(v) : []; } catch { return []; }
+}
+
+function saveRecent(id: string) {
+  try {
+    const ids = getRecentIds().filter((r) => r !== id);
+    ids.unshift(id);
+    localStorage.setItem(RECENT_KEY, JSON.stringify(ids.slice(0, MAX_RECENT)));
+  } catch {}
+}
+
 export function CommandPalette({ mode }: { mode: "portal" | "admin" }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -64,7 +80,16 @@ export function CommandPalette({ mode }: { mode: "portal" | "admin" }) {
   const commands = mode === "admin" ? adminCommands : portalCommands;
 
   const filtered = useMemo(() => {
-    if (!query.trim()) return commands;
+    if (!query.trim()) {
+      const recentIds = getRecentIds();
+      const recentItems = recentIds.map((id) => commands.find((c) => c.id === id)).filter(Boolean) as CommandItem[];
+      if (recentItems.length > 0) {
+        const recentSet = new Set(recentIds);
+        const rest = commands.filter((c) => !recentSet.has(c.id));
+        return [...recentItems.map((c) => ({ ...c, section: "Recent" })), ...rest];
+      }
+      return commands;
+    }
     const q = query.toLowerCase();
     return commands.filter(
       (cmd) =>
@@ -85,7 +110,8 @@ export function CommandPalette({ mode }: { mode: "portal" | "admin" }) {
   }, [filtered]);
 
   const navigate = useCallback(
-    (href: string) => {
+    (href: string, id?: string) => {
+      if (id) saveRecent(id);
       setOpen(false);
       setQuery("");
       router.push(href);
@@ -127,7 +153,7 @@ export function CommandPalette({ mode }: { mode: "portal" | "admin" }) {
       scrollToSelected(Math.max(selectedIndex - 1, 0));
     } else if (e.key === "Enter" && filtered[selectedIndex]) {
       e.preventDefault();
-      navigate(filtered[selectedIndex].href);
+      navigate(filtered[selectedIndex].href, filtered[selectedIndex].id);
     } else if (e.key === "Escape") {
       setOpen(false);
     }
@@ -190,7 +216,7 @@ export function CommandPalette({ mode }: { mode: "portal" | "admin" }) {
                     data-cmd-item
                     className={`cmd-item${idx === selectedIndex ? " cmd-item--active" : ""}`}
                     type="button"
-                    onClick={() => navigate(item.href)}
+                    onClick={() => navigate(item.href, item.id)}
                     onMouseEnter={() => setSelectedIndex(idx)}
                   >
                     <Icon size={16} />
