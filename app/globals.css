@@ -7017,3 +7017,169 @@ th[aria-sort] .dt-sort-icon { color: var(--brand-purple); }
 .admin-operation-drawer-form textarea::placeholder {
   color: var(--subtle);
 }
+
+/* Nested Admin client setup surfaces: keep readiness, data-source choices,
+ * inline edits, and the result editor on the same themed surface system. */
+.app-shell .workspace-summary-card {
+  border-color: var(--brand-purple-soft);
+  background: var(--surface);
+}
+
+.app-shell .workspace-summary-status {
+  border-color: var(--line);
+  background: var(--surface-alt);
+}
+
+.app-shell .workspace-summary-card .detail-row:hover {
+  background: var(--surface-alt);
+}
+
+.app-shell .settings-readiness-panel {
+  border-color: var(--teal-soft);
+  background: var(--surface);
+}
+
+.app-shell .settings-readiness-item {
+  border-color: var(--line);
+  background: var(--surface-alt);
+}
+
+.app-shell .settings-readiness-item.missing {
+  border-color: var(--orange-soft);
+  background: var(--warning-soft);
+}
+
+.app-shell .settings-readiness-badge.pending,
+.app-shell .settings-required-note {
+  color: var(--warning);
+  background: var(--warning-soft);
+}
+
+.app-shell .settings-recommended {
+  border-top-color: var(--line);
+}
+
+.app-shell .settings-grid input,
+.app-shell .settings-grid select,
+.app-shell .settings-grid input[aria-invalid="true"] {
+  border-color: var(--line);
+  color: var(--ink);
+  background: var(--surface-input);
+}
+
+.app-shell .client-data-source-card {
+  border-color: var(--brand-purple-soft);
+  background: var(--surface);
+}
+
+.app-shell .client-data-source-toggle button {
+  border-color: var(--line);
+  color: var(--muted);
+  background: var(--surface-alt);
+}
+
+.app-shell .client-data-source-toggle button:hover:not(:disabled) {
+  border-color: var(--brand-purple-bright);
+  box-shadow: none;
+}
+
+.app-shell .client-data-source-toggle button.active {
+  border-color: var(--brand-purple-bright);
+  color: var(--brand-purple-bright);
+  background: var(--brand-purple-soft);
+  box-shadow: none;
+}
+
+.app-shell .result-add-panel,
+.app-shell .result-edit-panel {
+  border-color: var(--brand-purple-soft);
+  background: var(--surface);
+  box-shadow: var(--shadow-elevated);
+}
+
+.app-shell .result-edit-panel-head,
+.app-shell .result-edit-section-heading {
+  border-color: var(--line);
+}
+
+.app-shell .result-period-picker,
+.app-shell .result-edit-section {
+  border-color: var(--line);
+  background: var(--surface-alt);
+}
+
+.app-shell .result-period-list button {
+  border-color: var(--line);
+  color: var(--muted);
+  background: var(--surface-input);
+}
+
+.app-shell .result-period-list button:hover {
+  border-color: var(--brand-purple-bright);
+}
+
+.app-shell .result-period-list button.active {
+  border-color: var(--brand-purple-bright);
+  color: var(--ink);
+  background: var(--accent-blue-soft);
+  box-shadow: none;
+}
+
+.app-shell .result-edit-section-heading > span {
+  color: var(--accent-blue);
+  background: var(--accent-blue-soft);
+}
+
+.app-shell .result-add-controls select,
+.app-shell .result-edit-form input,
+.app-shell .result-edit-form textarea {
+  border-color: var(--line);
+  color: var(--ink);
+  background: var(--surface-input);
+}
+
+.app-shell .result-readonly {
+  border-color: var(--line);
+  color: var(--muted);
+  background: var(--surface-input);
+}
+
+.app-shell .result-publish-toggle {
+  border-color: var(--line);
+  background: var(--surface-alt);
+}
+
+.app-shell .result-edit-panel .icon-button {
+  border-color: var(--line);
+  color: var(--muted);
+  background: var(--surface-alt);
+}
+
+.app-shell .results-editor-tabs {
+  background: var(--surface-alt);
+}
+
+.app-shell .results-editor-tabs button span,
+.app-shell .results-editor-tabs button.active {
+  background: var(--surface);
+}
+
+.app-shell .result-metric-card-foot {
+  border-top-color: var(--line);
+}
+
+.app-shell .inline-edit-display:hover {
+  background: var(--surface-alt);
+}
+
+.app-shell .inline-edit-form input {
+  border-color: var(--brand-purple-bright);
+  color: var(--ink);
+  background: var(--surface-input);
+}
+
+.app-shell .inline-edit-save,
+.app-shell .inline-edit-cancel {
+  border-color: var(--line);
+  background: var(--surface-alt);
+}
