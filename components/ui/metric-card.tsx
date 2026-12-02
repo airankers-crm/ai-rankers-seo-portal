@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import { TrendingUp } from "lucide-react";
 import type { ChangeResult, ResolvedValue } from "@ai-rankers/core";
 import { calculateChange } from "@ai-rankers/core";
@@ -61,7 +62,7 @@ function formatValue(
   return formatted;
 }
 
-export function MetricCard({
+export const MetricCard = memo(function MetricCard({
   name,
   currentValue,
   previousValue,
@@ -123,4 +124,4 @@ export function MetricCard({
       )}
     </article>
   );
-}
+});

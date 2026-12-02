@@ -46,7 +46,7 @@ function dateLabel(value: string) {
 
 export function AdminReportOperations({ clients, reports: startingReports }: { clients: ClientOption[]; reports: AdminReportRow[] }) {
   const [reports, setReports] = useState(startingReports);
-  const [clientId, setClientId] = useState(clients[0]?.id ?? "");
+  const [clientId, setClientId] = useState("");
   const [title, setTitle] = useState("");
   const [type, setType] = useState(reportTypes[0]);
   const [periodLabel, setPeriodLabel] = useState("");

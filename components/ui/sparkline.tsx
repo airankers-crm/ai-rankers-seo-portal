@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import {
   Area,
   AreaChart,
@@ -8,7 +9,7 @@ import {
 
 export type SparklinePoint = { value: number };
 
-export function Sparkline({
+export const Sparkline = memo(function Sparkline({
   data,
   color = "#f26b38",
   height = 40,
@@ -51,4 +52,4 @@ export function Sparkline({
       </ResponsiveContainer>
     </div>
   );
-}
+});

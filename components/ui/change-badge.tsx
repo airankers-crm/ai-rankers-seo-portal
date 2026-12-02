@@ -1,10 +1,11 @@
 "use client";
 
+import { memo } from "react";
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 import type { ChangeResult } from "@ai-rankers/core";
 import { formatChange, changeColor } from "@ai-rankers/core";
 
-export function ChangeBadge({
+export const ChangeBadge = memo(function ChangeBadge({
   result,
   higherIsBetter = true,
 }: {
@@ -29,4 +30,4 @@ export function ChangeBadge({
       {icon} {text}
     </span>
   );
-}
+});
