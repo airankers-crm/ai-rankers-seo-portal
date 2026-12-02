@@ -1378,8 +1378,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid rgba(111,63,181,.28);
 .service-area-editor { display: grid; grid-template-columns: minmax(150px, .38fr) minmax(0, 1fr); gap: 10px; margin-top: 7px; }
 .service-area-editor label { display: grid; gap: 6px; color: var(--ink); font-size: 10px; font-weight: 800; }
 .service-area-editor label > span { color: var(--muted); font-size: 9px; font-weight: 600; }
-.service-area-editor select { width: 100%; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; outline: 0; color: var(--ink); background: white; font-size: 11px; }
-.service-area-editor select:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(242,107,56,.12); }
+.service-area-editor select, .service-area-state-field input { width: 100%; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; outline: 0; color: var(--ink); background: var(--surface); font-size: 11px; }
+.service-area-editor select:focus, .service-area-state-field input:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(242,107,56,.12); }
 .service-area-city-entry { display: flex; gap: 7px; }
 .service-area-city-entry input { width: 100%; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; outline: 0; color: var(--ink); background: white; font-size: 11px; }
 .service-area-city-entry input:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(242,107,56,.12); }
@@ -5355,7 +5355,7 @@ html[data-portal-motion="reduced"] .portal-shell *::after { scroll-behavior: aut
 .client-intake-form .service-area-editor { gap: 12px; margin-top: 8px; }
 .client-intake-form .service-area-editor label { gap: 7px; font-size: 11px; }
 .client-intake-form .service-area-editor label > span { font-size: 10px; }
-.client-intake-form .service-area-editor select, .client-intake-form .service-area-city-entry input { min-height: 48px; border-radius: 11px; font-size: 12px; }
+.client-intake-form .service-area-editor select, .client-intake-form .service-area-state-field input, .client-intake-form .service-area-city-entry input { min-height: 48px; border-radius: 11px; font-size: 12px; }
 .client-intake-form .service-area-city-entry .button { min-height: 48px; border-radius: 11px; font-size: 11px; }
 .client-intake-form .service-area-city-field > small { font-size: 10px; }
 .client-intake-form .service-area-city-chips span { min-height: 29px; font-size: 10px; }

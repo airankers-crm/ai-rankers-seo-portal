@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
 import { parseSafeHttpUrl } from "../../../lib/security/urls";
-import { formatBusinessHours, formatServiceArea, GOOGLE_ACCESS_OPTIONS, isBusinessHoursMode, normalizeBusinessHoursSchedule, normalizeServiceAreaCities, REPORTING_PACKAGE_OPTIONS, validateSalesIntake, type SalesIntakeFormValues } from "../../../lib/sales-intake";
+import { formatBusinessHours, formatServiceArea, GOOGLE_ACCESS_OPTIONS, isBusinessHoursMode, normalizeBusinessHoursSchedule, normalizeRegionValue, normalizeServiceAreaCities, REPORTING_PACKAGE_OPTIONS, validateSalesIntake, type SalesIntakeFormValues } from "../../../lib/sales-intake";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +19,8 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null) as Partial<SalesIntakeFormValues> | null;
   const businessHoursMode = isBusinessHoursMode(body?.businessHoursMode) ? body.businessHoursMode : "SCHEDULE";
   const businessHoursSchedule = normalizeBusinessHoursSchedule(body?.businessHoursSchedule);
-  const serviceAreaState = clean(body?.serviceAreaState, 2).toUpperCase();
+  const addressCountry = clean(body?.addressCountry, 2).toUpperCase();
+  const serviceAreaState = normalizeRegionValue(addressCountry, clean(body?.serviceAreaState, 120));
   const serviceAreaCities = normalizeServiceAreaCities(body?.serviceAreaCities);
   const values: SalesIntakeFormValues = {
     businessName: clean(body?.businessName, 120),
@@ -35,10 +36,10 @@ export async function POST(request: Request) {
     addressLine1: clean(body?.addressLine1, 160),
     addressLine2: clean(body?.addressLine2, 160),
     addressCity: clean(body?.addressCity, 80),
-    addressState: clean(body?.addressState, 2).toUpperCase(),
-    addressPostalCode: clean(body?.addressPostalCode, 10),
-    addressCountry: "US",
-    serviceArea: formatServiceArea(serviceAreaState, serviceAreaCities),
+    addressState: normalizeRegionValue(addressCountry, clean(body?.addressState, 120)),
+    addressPostalCode: clean(body?.addressPostalCode, 20),
+    addressCountry,
+    serviceArea: formatServiceArea(serviceAreaState, serviceAreaCities, addressCountry),
     serviceAreaState,
     serviceAreaCities,
     timezone: clean(body?.timezone, 80),

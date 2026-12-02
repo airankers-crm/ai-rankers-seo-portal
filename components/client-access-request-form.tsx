@@ -6,7 +6,7 @@ import { FormEvent, useState } from "react";
 import { CheckCircle2, Globe2, Loader2, Mail, MapPin, Phone, Send, ShieldCheck, UserRound } from "lucide-react";
 import { BusinessHoursEditor } from "./business-hours-editor";
 import { ServiceAreaEditor } from "./service-area-editor";
-import { createDefaultBusinessHoursSchedule, formatBusinessHours, formatServiceArea, GOOGLE_ACCESS_OPTIONS, REPORTING_PACKAGE_OPTIONS, SALES_TEAM_OPTIONS, US_STATE_OPTIONS, validateSalesIntake, type BusinessHoursMode, type BusinessHoursSchedule, type SalesIntakeErrors, type SalesIntakeFormValues } from "../lib/sales-intake";
+import { COUNTRY_OPTIONS, createDefaultBusinessHoursSchedule, formatBusinessHours, formatServiceArea, getPostalCodePlaceholder, getRegionLabel, getRegionOptions, getRegionPlaceholder, GOOGLE_ACCESS_OPTIONS, REPORTING_PACKAGE_OPTIONS, SALES_TEAM_OPTIONS, validateSalesIntake, type BusinessHoursMode, type BusinessHoursSchedule, type SalesIntakeErrors, type SalesIntakeFormValues } from "../lib/sales-intake";
 
 const TIMEZONE_OPTIONS = [
   "America/Los_Angeles",
@@ -55,6 +55,15 @@ export function ClientAccessRequestForm() {
   const [submitted, setSubmitted] = useState(false);
 
   const packageDefinition = REPORTING_PACKAGE_OPTIONS.find((option) => option.value === values.reportingPackage) ?? REPORTING_PACKAGE_OPTIONS[0];
+  const regionOptions = getRegionOptions(values.addressCountry);
+  const regionLabel = getRegionLabel(values.addressCountry);
+  const regionPlaceholder = getRegionPlaceholder(values.addressCountry);
+  const postalCodePlaceholder = getPostalCodePlaceholder(values.addressCountry);
+
+  function updateCountry(country: string) {
+    setValues((current) => ({ ...current, addressCountry: country, addressState: "", serviceArea: "", serviceAreaState: "", serviceAreaCities: [] }));
+    setErrors((current) => ({ ...current, addressCountry: undefined, addressState: undefined, addressPostalCode: undefined, serviceArea: undefined, serviceAreaState: undefined, serviceAreaCities: undefined, form: undefined }));
+  }
 
   function updateBusinessHours(mode: BusinessHoursMode, schedule: BusinessHoursSchedule) {
     setValues((current) => ({ ...current, businessHoursMode: mode, businessHoursSchedule: schedule, businessHours: formatBusinessHours(mode, schedule) }));
@@ -62,7 +71,7 @@ export function ClientAccessRequestForm() {
   }
 
   function updateServiceArea(state: string, cities: string[]) {
-    setValues((current) => ({ ...current, serviceAreaState: state, serviceAreaCities: cities, serviceArea: formatServiceArea(state, cities) }));
+    setValues((current) => ({ ...current, serviceAreaState: state, serviceAreaCities: cities, serviceArea: formatServiceArea(state, cities, current.addressCountry) }));
     setErrors((current) => ({ ...current, serviceArea: undefined, serviceAreaState: undefined, serviceAreaCities: undefined, form: undefined }));
   }
 
@@ -194,24 +203,28 @@ export function ClientAccessRequestForm() {
                 </label>
                 <label className="sales-intake-field-wide">Address line 1 <span>{packageDefinition.gbp ? "Required for GBP" : "Optional"}</span>
                   <div className={`sales-intake-input ${errors.addressLine1 ? "has-error" : ""}`}><MapPin size={16} /><input value={values.addressLine1} onChange={(event) => update("addressLine1", event.target.value)} placeholder="123 Main Street" autoComplete="street-address" /></div>
-                  {errors.addressLine1 ? <small className="sales-intake-error">{errors.addressLine1}</small> : <small>Use the physical business address in the United States.</small>}
+                  {errors.addressLine1 ? <small className="sales-intake-error">{errors.addressLine1}</small> : <small>Use the official physical business address in the selected country.</small>}
                 </label>
                 <label>Address line 2 <span>Optional</span>
                   <div className="sales-intake-input"><MapPin size={16} /><input value={values.addressLine2} onChange={(event) => update("addressLine2", event.target.value)} placeholder="Suite 200" autoComplete="address-line2" /></div>
+                </label>
+                <label>Country <span>{packageDefinition.gbp ? "Required for GBP" : "Optional"}</span>
+                  <select className={errors.addressCountry ? "has-error" : ""} value={values.addressCountry} onChange={(event) => updateCountry(event.target.value)}><option value="">Choose a country</option>{COUNTRY_OPTIONS.map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select>
+                  {errors.addressCountry ? <small className="sales-intake-error">{errors.addressCountry}</small> : null}
                 </label>
                 <label>City <span>{packageDefinition.gbp ? "Required for GBP" : "Optional"}</span>
                   <div className={`sales-intake-input ${errors.addressCity ? "has-error" : ""}`}><MapPin size={16} /><input value={values.addressCity} onChange={(event) => update("addressCity", event.target.value)} placeholder="Seattle" autoComplete="address-level2" /></div>
                   {errors.addressCity ? <small className="sales-intake-error">{errors.addressCity}</small> : null}
                 </label>
-                <label>State <span>{packageDefinition.gbp ? "Required for GBP" : "Optional"}</span>
-                  <select className={errors.addressState ? "has-error" : ""} value={values.addressState} onChange={(event) => update("addressState", event.target.value)}><option value="">Choose a state</option>{US_STATE_OPTIONS.map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select>
+                <label>{regionLabel} <span>{packageDefinition.gbp ? "Required for GBP" : "Optional"}</span>
+                  {regionOptions.length ? <select className={errors.addressState ? "has-error" : ""} value={values.addressState} onChange={(event) => update("addressState", event.target.value)}><option value="">{regionPlaceholder}</option>{regionOptions.map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select> : <div className={`sales-intake-input ${errors.addressState ? "has-error" : ""}`}><input value={values.addressState} onChange={(event) => update("addressState", event.target.value)} placeholder={regionPlaceholder} autoComplete="address-level1" /></div>}
                   {errors.addressState ? <small className="sales-intake-error">{errors.addressState}</small> : null}
                 </label>
-                <label>ZIP code <span>{packageDefinition.gbp ? "Required for GBP" : "Optional"}</span>
-                  <div className={`sales-intake-input ${errors.addressPostalCode ? "has-error" : ""}`}><input inputMode="numeric" value={values.addressPostalCode} onChange={(event) => update("addressPostalCode", event.target.value)} placeholder="98101" autoComplete="postal-code" /></div>
+                <label>ZIP / postal code <span>{packageDefinition.gbp ? "Required for GBP" : "Optional"}</span>
+                  <div className={`sales-intake-input ${errors.addressPostalCode ? "has-error" : ""}`}><input inputMode={values.addressCountry === "US" ? "numeric" : "text"} value={values.addressPostalCode} onChange={(event) => update("addressPostalCode", event.target.value)} placeholder={postalCodePlaceholder} autoComplete="postal-code" /></div>
                   {errors.addressPostalCode ? <small className="sales-intake-error">{errors.addressPostalCode}</small> : null}
                 </label>
-                <div className="sales-intake-field-wide"><label>Service area <span>{packageDefinition.gbp ? "Required for GBP" : "Optional"}</span></label><ServiceAreaEditor state={values.serviceAreaState} cities={values.serviceAreaCities} stateError={errors.serviceAreaState} citiesError={errors.serviceAreaCities} onStateChange={(state) => updateServiceArea(state, values.serviceAreaCities)} onCitiesChange={(cities) => updateServiceArea(values.serviceAreaState, cities)} /></div>
+                <div className="sales-intake-field-wide"><label>Service area <span>{packageDefinition.gbp ? "Required for GBP" : "Optional"}</span></label><ServiceAreaEditor country={values.addressCountry} state={values.serviceAreaState} cities={values.serviceAreaCities} stateError={errors.serviceAreaState} citiesError={errors.serviceAreaCities} onStateChange={(state) => updateServiceArea(state, values.serviceAreaCities)} onCitiesChange={(cities) => updateServiceArea(values.serviceAreaState, cities)} /></div>
                 <label>Reporting timezone <span>Required</span>
                   <select className={errors.timezone ? "has-error" : ""} value={values.timezone} onChange={(event) => update("timezone", event.target.value)}>{TIMEZONE_OPTIONS.map((timezone) => <option key={timezone}>{timezone}</option>)}</select>
                   {errors.timezone ? <small className="sales-intake-error">{errors.timezone}</small> : null}
