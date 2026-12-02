@@ -960,7 +960,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid rgba(111,63,181,.28);
 .table-action-menu-trigger { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: transparent; cursor: pointer; }
 .table-action-menu-trigger:focus-visible { outline: 2px solid var(--brand-purple); outline-offset: 3px; border-radius: 4px; }
 .table-action-menu[open] .table-action-menu-trigger { color: var(--brand-purple); }
-.table-action-menu-list { position: absolute; z-index: 30; top: calc(100% + 8px); right: 0; display: grid; min-width: 174px; padding: 6px; border: 1px solid #ded4ee; border-radius: 10px; background: rgba(255,255,255,.98); box-shadow: 0 14px 30px rgba(27,18,55,.16); }
+.table-action-menu-list { position: absolute; z-index: 30; top: calc(100% + 8px); right: 0; display: grid; min-width: 174px; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--surface) 98%, transparent); box-shadow: var(--shadow-elevated); }
 .table-action-menu-list a { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 10px; border-radius: 7px; color: var(--ink); font-size: 10px; font-weight: 800; white-space: nowrap; }
 .table-action-menu-list a svg { color: var(--brand-purple); }
 .table-action-menu-list a:hover, .table-action-menu-list a:focus-visible { color: var(--brand-purple); background: var(--brand-purple-soft); outline: 0; }
@@ -981,6 +981,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid rgba(111,63,181,.28);
 .ops-filter select { cursor: pointer; }
 .ops-table-scroll { container-type: inline-size; container-name: ops-table-scroll; margin-top: 16px; }
 .ops-table .dt-scroll { overflow: visible; }
+.ops-data-table .dt-scroll:has(.table-action-menu[open]) { padding-bottom: 146px; }
+.ops-data-table .table-action-menu[open] { z-index: 31; }
 .ops-table { min-width: 760px; }
 .ops-table .table-action { border: 0; padding: 0; background: transparent; cursor: pointer; }
 .ops-empty { display: flex; align-items: flex-start; gap: 12px; padding: 28px 4px 12px; }
@@ -1353,16 +1355,16 @@ button:focus-visible, a:focus-visible { outline: 3px solid rgba(111,63,181,.28);
 
 .business-hours-editor { display: grid; gap: 9px; margin-top: 7px; }
 .business-hours-mode { display: flex; flex-wrap: wrap; gap: 6px; }
-.business-hours-mode button { min-height: 31px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); background: white; font-size: 10px; font-weight: 800; cursor: pointer; }
+.business-hours-mode button { min-height: 31px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); background: var(--surface); font-size: 10px; font-weight: 800; cursor: pointer; }
 .business-hours-mode button:hover, .business-hours-mode button.active { border-color: #c9b8ec; color: var(--brand-purple); background: var(--brand-purple-soft); }
 .business-hours-days { display: grid; gap: 6px; }
 .business-hours-day { display: grid; grid-template-columns: 118px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 45px; padding: 6px 9px; border: 1px solid #e4e8ef; border-radius: 9px; background: var(--surface-alt); }
-.business-hours-day.is-open { border-color: #d7eae5; background: #f8fdfb; }
+.business-hours-day.is-open { border-color: color-mix(in srgb, var(--teal) 28%, var(--line)); background: var(--teal-soft-bg); }
 .business-hours-day-toggle { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 10px; font-weight: 800; }
 .business-hours-day-toggle input { accent-color: var(--teal); }
 .business-hours-time-fields { display: flex; align-items: center; gap: 7px; }
 .business-hours-time-fields label { display: grid; grid-template-columns: auto minmax(95px, 1fr); align-items: center; gap: 6px; color: var(--muted); font-size: 9px; font-weight: 700; }
-.business-hours-time-fields input { min-height: 31px; padding: 0 7px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink); background: white; font-size: 10px; }
+.business-hours-time-fields input { min-height: 31px; padding: 0 7px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink); background: var(--surface); font-size: 10px; }
 .business-hours-time-fields input:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(242,107,56,.12); outline: 0; }
 .business-hours-closed { color: #9ba5b4; font-size: 10px; font-weight: 700; }
 .business-hours-mode-note { padding: 11px 12px; border: 1px solid var(--teal-soft); border-radius: 9px; color: var(--teal); background: var(--teal-soft-bg); font-size: 10px; font-weight: 700; }
@@ -5322,7 +5324,7 @@ html[data-portal-motion="reduced"] .portal-shell *::after { scroll-behavior: aut
 .client-intake-form .business-hours-days { gap: 8px; }
 .client-intake-form .business-hours-day { grid-template-columns: 138px minmax(0, 1fr); min-height: 56px; padding: 8px 12px; border-radius: 12px; }
 .client-intake-form .business-hours-day-toggle { display: grid; grid-template-columns: minmax(0, 1fr) 102px; gap: 9px; align-items: center; font-size: 11px; }
-.client-intake-form .business-hours-day-toggle select { min-height: 37px; padding: 0 8px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: white; font-size: 11px; }
+.client-intake-form .business-hours-day-toggle select { min-height: 37px; padding: 0 8px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: var(--surface); font-size: 11px; }
 .client-intake-form .business-hours-day-toggle select:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(242,107,56,.12); outline: 0; }
 .client-intake-form .business-hours-time-fields { gap: 9px; }
 .client-intake-form .business-hours-time-fields label { grid-template-columns: auto minmax(100px, 1fr); gap: 7px; font-size: 10px; }
