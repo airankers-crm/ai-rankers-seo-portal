@@ -11,6 +11,7 @@ const periods = [
   { start: new Date("2026-09-01T00:00:00.000Z"), end: new Date("2026-09-30T23:59:59.999Z") },
   { start: new Date("2026-10-01T00:00:00.000Z"), end: new Date("2026-10-31T23:59:59.999Z") },
   { start: new Date("2026-11-01T00:00:00.000Z"), end: new Date("2026-11-30T23:59:59.999Z") },
+  { start: new Date("2026-12-01T00:00:00.000Z"), end: new Date("2026-12-31T23:59:59.999Z") },
 ];
 
 async function main() {
@@ -67,10 +68,14 @@ async function main() {
   });
 
   const metrics = [
-    { key: "ga4-organic-sessions", name: "Organic traffic", description: "Sessions attributed to organic search in the selected reporting window.", sectionId: website.id, source: "GA4" as const, values: [5120, 5940, 6380, 7010, 7118, 8426] },
-    { key: "gsc-impressions", name: "Search impressions", description: "Search results impressions recorded by Google Search Console.", sectionId: overview.id, source: "GSC" as const, values: [80000, 90000, 96000, 102000, 100000, 124800] },
-    { key: "kw-top10", name: "Keywords in top 10", description: "Tracked keywords currently appearing within the first ten organic results.", sectionId: website.id, source: "DATAFORSEO" as const, values: [42, 46, 51, 56, 60, 68] },
-    { key: "gbp-calls", name: "GBP calls generated", description: "Calls attributed to the connected Google Business Profile source.", sectionId: gbp.id, source: "GBP" as const, values: [81, 88, 94, 107, 130, 142] },
+    { key: "ga4-organic-sessions", name: "Organic traffic", description: "Sessions attributed to organic search in the selected reporting window.", sectionId: website.id, source: "GA4" as const, values: [5120, 5940, 6380, 7010, 7118, 8426, 8750] },
+    { key: "gsc-impressions", name: "Search impressions", description: "Search results impressions recorded by Google Search Console.", sectionId: overview.id, source: "GSC" as const, values: [80000, 90000, 96000, 102000, 100000, 124800, 131200] },
+    { key: "kw-top10", name: "Keywords in top 10", description: "Tracked keywords currently appearing within the first ten organic results.", sectionId: website.id, source: "DATAFORSEO" as const, values: [42, 46, 51, 56, 60, 68, 72] },
+    { key: "gbp-calls", name: "Call clicks", description: "Calls attributed to the connected Google Business Profile source.", sectionId: gbp.id, source: "GBP" as const, values: [81, 88, 94, 107, 130, 164, 176] },
+    { key: "gbp-views", name: "Profile views", description: "Search and Maps profile views recorded by Google Business Profile.", sectionId: gbp.id, source: "GBP" as const, values: [178, 205, 195, 225, 245, 277, 296] },
+    { key: "gbp-website-clicks", name: "Website clicks", description: "Website actions attributed to the Google Business Profile listing.", sectionId: gbp.id, source: "GBP" as const, values: [12, 18, 16, 15, 18, 27, 29] },
+    { key: "gbp-directions", name: "Direction requests", description: "Requests for directions from the Google Business Profile listing.", sectionId: gbp.id, source: "GBP" as const, values: [4, 5, 5, 6, 6, 8, 9] },
+    { key: "gbp-reviews", name: "Reviews received", description: "New reviews received during the reporting period.", sectionId: gbp.id, source: "GBP" as const, values: [1, 1, 1, 1, 1, 1, 2] },
   ];
 
   for (const [index, definition] of metrics.entries()) {

@@ -4381,6 +4381,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid rgba(111,63,181,.28);
 .analytics-reference-heading p { margin: 6px 0 0; color: #5f6d84; font-size: 14px; }
 .analytics-reference-accent { display: inline-block; width: 4px; height: 38px; margin-right: 10px; vertical-align: middle; border-radius: 99px; background: #f26b38; }
 .analytics-reference-heading-actions { display: flex; align-items: center; gap: 18px; padding-top: 5px; }
+.analytics-reference-heading-actions .date-range-picker { z-index: 30; }
 .analytics-reference-heading-links { display: flex; align-items: center; gap: 10px; }
 .analytics-reference-heading-links a { color: #2167d9; font-size: 10px; font-weight: 800; text-decoration: none; }
 .analytics-reference-heading-links a:hover { text-decoration: underline; }

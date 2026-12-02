@@ -140,6 +140,15 @@ function rowsForDisplay(rows: GbpPeriodRow[], display: GbpDisplayKey) {
   return [...grouped.values()].sort((left, right) => left.periodStart.localeCompare(right.periodStart));
 }
 
+function rowOverlapsDateRange(row: GbpPeriodRow, start: Date, end: Date) {
+  const rowDate = new Date(row.periodStart);
+  const rowStart = Date.UTC(rowDate.getUTCFullYear(), rowDate.getUTCMonth(), 1);
+  const rowEnd = Date.UTC(rowDate.getUTCFullYear(), rowDate.getUTCMonth() + 1, 0);
+  const rangeStart = Date.UTC(start.getFullYear(), start.getMonth(), 1);
+  const rangeEnd = Date.UTC(end.getFullYear(), end.getMonth() + 1, 0);
+  return rowEnd >= rangeStart && rowStart <= rangeEnd;
+}
+
 export function GbpPerformanceDashboard({ clientName, brandMark, brandAccent, metrics, rows, presentation = defaultGbpPresentation, connectionStatus = "not-connected", dataUpdatedAt = null, showDataUpdatedAt = false, isDraftPreview = false, isSectionPublished = true }: { clientName: string; brandMark: string; brandAccent: string; metrics: GbpMetric[]; rows: GbpPeriodRow[]; presentation?: GbpPresentationSettings; connectionStatus?: GbpConnectionStatus; dataUpdatedAt?: string | null; showDataUpdatedAt?: boolean; isDraftPreview?: boolean; isSectionPublished?: boolean }) {
   const [query, setQuery] = useState("");
   const [metricFilter, setMetricFilter] = useState<"all" | GbpMetricKey>("all");
@@ -150,26 +159,32 @@ export function GbpPerformanceDashboard({ clientName, brandMark, brandAccent, me
   const [hoveredPoint, setHoveredPoint] = useState<{ label: string; value: number; x: number; y: number } | null>(null);
   const displayMetrics = metrics.length ? metrics : metricPresentation.map((item) => ({ key: item.key, label: item.label, value: null, previousValue: null, source: "GBP", description: "Waiting for the first Google Business Profile sync." }));
   const displayRows = useMemo(() => {
-    const start = Date.UTC(dateRange.start.getFullYear(), dateRange.start.getMonth(), dateRange.start.getDate());
-    const end = Date.UTC(dateRange.end.getFullYear(), dateRange.end.getMonth(), dateRange.end.getDate());
-    return rowsForDisplay(rows, displayFilter).filter((row) => { const date = new Date(row.periodStart); const day = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()); return day >= start && day <= end; });
+    return rowsForDisplay(rows, displayFilter).filter((row) => rowOverlapsDateRange(row, dateRange.start, dateRange.end));
   }, [dateRange.end, dateRange.start, displayFilter, rows]);
   const visibleRows = useMemo(() => {
     const normalized = query.trim().toLowerCase();
     return displayRows.filter((row) => !normalized || row.periodLabel.toLowerCase().includes(normalized));
   }, [displayRows, query]);
 
-  const activeMetric = currentMetric(displayMetrics, activeMetricKey);
+  const selectedMetrics = useMemo(() => {
+    const latestRow = displayRows.at(-1);
+    const previousRow = displayRows.at(-2);
+    return displayMetrics.map((metric) => ({
+      ...metric,
+      value: latestRow ? latestRow[metric.key as GbpMetricKey] ?? null : null,
+      previousValue: previousRow ? previousRow[metric.key as GbpMetricKey] ?? null : null,
+    }));
+  }, [displayMetrics, displayRows]);
+  const activeMetric = currentMetric(selectedMetrics, activeMetricKey);
   const activeMetricLabel = activeMetric ? displayMetricLabel(activeMetric.key, activeMetric.label) : "Profile activity";
   const activeChartTitle = activeMetricKey === "views" ? presentation.chartTitle : `${activeMetricLabel} over time`;
-  const hasChannelBreakdown = displayMetrics.some((metric) => /(^|-)search($|-)|(^|-)maps($|-)/i.test(metric.key));
-  const visibleMetrics = metricFilter === "all" ? displayMetrics : displayMetrics.filter((metric) => metric.key === metricFilter);
-  const callsChange = trend(currentMetric(displayMetrics, "calls") ?? { key: "calls", label: "Calls", value: null, previousValue: null, source: "GBP", description: "" });
-  const clicksChange = trend(currentMetric(displayMetrics, "clicks") ?? { key: "clicks", label: "Website clicks", value: null, previousValue: null, source: "GBP", description: "" });
+  const hasChannelBreakdown = selectedMetrics.some((metric) => /(^|-)search($|-)|(^|-)maps($|-)/i.test(metric.key));
+  const visibleMetrics = metricFilter === "all" ? selectedMetrics : selectedMetrics.filter((metric) => metric.key === metricFilter);
+  const callsChange = trend(currentMetric(selectedMetrics, "calls") ?? { key: "calls", label: "Calls", value: null, previousValue: null, source: "GBP", description: "" });
+  const clicksChange = trend(currentMetric(selectedMetrics, "clicks") ?? { key: "clicks", label: "Website clicks", value: null, previousValue: null, source: "GBP", description: "" });
   const insightTokens = { callsChange: callsChange === null ? "not available" : `${callsChange >= 0 ? "+" : ""}${callsChange.toFixed(0)}%`, websiteTrend: clicksChange === null ? "not available" : clicksChange >= 0 ? "trending upward" : "trending downward" };
   const trendData = visibleRows.filter((row) => row[activeMetricKey] !== null).map((row) => ({ label: row.periodLabel, value: row[activeMetricKey] as number }));
-  const emptyTrendData = Array.from({ length: 13 }, (_, index) => ({ label: index === 0 ? visibleRows[0]?.periodLabel ?? "Start" : index === 12 ? visibleRows.at(-1)?.periodLabel ?? "Now" : `Point ${index + 1}`, value: 0 }));
-  const displayTrendData = trendData.length > 1 ? trendData : trendData.length === 1 ? [{ ...trendData[0] }, { label: "Now", value: trendData[0].value }] : emptyTrendData;
+  const displayTrendData = trendData.length > 1 ? trendData : trendData.length === 1 ? [{ ...trendData[0] }, { label: "Now", value: trendData[0].value }] : [];
   const latestAvailableRow = displayRows.at(-1);
   const hasPublishedData = displayRows.length > 0;
   const connectionLabel = connectionStatus === "connected"
@@ -202,6 +217,7 @@ export function GbpPerformanceDashboard({ clientName, brandMark, brandAccent, me
   }
 
   const handleChartMove = (event: MouseEvent<HTMLDivElement>) => {
+    if (!displayTrendData.length) return;
     const bounds = event.currentTarget.getBoundingClientRect();
     const relativeX = Math.min(Math.max(event.clientX - bounds.left, 0), bounds.width);
     const chartX = (relativeX / Math.max(bounds.width, 1)) * 640;
@@ -225,7 +241,7 @@ export function GbpPerformanceDashboard({ clientName, brandMark, brandAccent, me
       </div>
 
       <section className="gbp-filter-bar" aria-label="Filter Google Business Profile report">
-        <div className="gbp-filter-heading"><span className="gbp-filter-icon"><SlidersHorizontal size={15} /></span><div><strong>{presentation.filterLabel}</strong><span>Choose a metric or search reporting periods.</span></div></div>
+        <div className="gbp-filter-heading"><span className="gbp-filter-icon"><SlidersHorizontal size={15} /></span><div><strong>{presentation.filterLabel}</strong><span>Choose a date range, metric, or search reporting periods.</span></div></div>
         <div className="gbp-filter-controls">
           <label className="gbp-filter-control gbp-date-filter"><span>Date range</span><DateRangePicker value={dateRange} onApply={setDateRange} /></label>
           <label className="gbp-filter-control"><span>Metric</span><select aria-label="Metric" value={metricFilter} onChange={(event) => { const value = event.target.value as "all" | GbpMetricKey; setMetricFilter(value); if (value !== "all") setActiveMetricKey(value); }}>{<option value="all">All metrics</option>}{displayMetrics.map((metric) => <option key={metric.key} value={metric.key}>{displayMetricLabel(metric.key, metric.label)}</option>)}</select></label>
@@ -245,17 +261,17 @@ export function GbpPerformanceDashboard({ clientName, brandMark, brandAccent, me
       <div className="gbp-analysis-grid">
       <section className="card panel gbp-trend-panel" aria-labelledby="gbp-trend-title">
         <div className="panel-heading"><div><h2 id="gbp-trend-title">{activeChartTitle}</h2></div><span className="panel-meta">{trendData.length} periods</span></div>
-        <div className="gbp-trend-tabs" role="tablist" aria-label="GBP trend metrics">{displayMetrics.map((metric) => <button key={metric.key} type="button" role="tab" aria-selected={activeMetricKey === metric.key} className={activeMetricKey === metric.key ? "active" : ""} onClick={() => setActiveMetricKey(metric.key as GbpMetricKey)}>{displayMetricLabel(metric.key, metric.label)}</button>)}</div>
-        <div className="gbp-chart-wrap" role="img" aria-label={`${activeMetricLabel} trend chart`} onMouseMove={handleChartMove} onMouseLeave={() => setHoveredPoint(null)}><svg viewBox="0 0 640 190" preserveAspectRatio="none"><defs><linearGradient id="gbpTrendFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#148f83" stopOpacity=".25" /><stop offset="100%" stopColor="#148f83" stopOpacity=".02" /></linearGradient></defs><line x1="18" x2="622" y1="40" y2="40" className="gbp-chart-grid-line" /><line x1="18" x2="622" y1="95" y2="95" className="gbp-chart-grid-line" /><line x1="18" x2="622" y1="172" y2="172" className="gbp-chart-grid-line" /><path d={`${chartPath(displayTrendData)} L622 172 L18 172 Z`} fill="url(#gbpTrendFill)" /><path d={chartPath(displayTrendData)} className="gbp-chart-line" fill="none" />{displayTrendData.map((point, index) => { const { x, y } = chartPoint(displayTrendData, index); return <g key={`${point.label}-${index}`} tabIndex={0} onMouseEnter={() => setHoveredPoint({ label: point.label, value: point.value, x, y })} onFocus={() => setHoveredPoint({ label: point.label, value: point.value, x, y })} onBlur={() => setHoveredPoint(null)}><title>{`${point.label}: ${point.value.toLocaleString()}`}</title><circle cx={x} cy={y} r="8" className="gbp-chart-point-hit" /><circle cx={x} cy={y} r="4.5" className="gbp-chart-point" /></g>})}</svg><div className="gbp-chart-labels"><span>{displayTrendData[0]?.label}</span><strong>{activeMetricLabel}</strong><span>{displayTrendData.at(-1)?.label}</span></div>{hoveredPoint ? <div className="gbp-chart-tooltip" style={{ left: `${(hoveredPoint.x / 640) * 100}%`, top: `${(hoveredPoint.y / 190) * 100}%` }}><strong>{hoveredPoint.label}</strong><span>{activeMetricLabel}: {hoveredPoint.value.toLocaleString()}</span></div> : null}</div>
+        <div className="gbp-trend-tabs" role="tablist" aria-label="GBP trend metrics">{selectedMetrics.map((metric) => <button key={metric.key} type="button" role="tab" aria-selected={activeMetricKey === metric.key} className={activeMetricKey === metric.key ? "active" : ""} onClick={() => setActiveMetricKey(metric.key as GbpMetricKey)}>{displayMetricLabel(metric.key, metric.label)}</button>)}</div>
+        <div className="gbp-chart-wrap" role="img" aria-label={`${activeMetricLabel} trend chart`} onMouseMove={handleChartMove} onMouseLeave={() => setHoveredPoint(null)}>{displayTrendData.length ? <><svg viewBox="0 0 640 190" preserveAspectRatio="none"><defs><linearGradient id="gbpTrendFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#148f83" stopOpacity=".25" /><stop offset="100%" stopColor="#148f83" stopOpacity=".02" /></linearGradient></defs><line x1="18" x2="622" y1="40" y2="40" className="gbp-chart-grid-line" /><line x1="18" x2="622" y1="95" y2="95" className="gbp-chart-grid-line" /><line x1="18" x2="622" y1="172" y2="172" className="gbp-chart-grid-line" /><path d={`${chartPath(displayTrendData)} L622 172 L18 172 Z`} fill="url(#gbpTrendFill)" /><path d={chartPath(displayTrendData)} className="gbp-chart-line" fill="none" />{displayTrendData.map((point, index) => { const { x, y } = chartPoint(displayTrendData, index); return <g key={`${point.label}-${index}`} tabIndex={0} onMouseEnter={() => setHoveredPoint({ label: point.label, value: point.value, x, y })} onFocus={() => setHoveredPoint({ label: point.label, value: point.value, x, y })} onBlur={() => setHoveredPoint(null)}><title>{`${point.label}: ${point.value.toLocaleString()}`}</title><circle cx={x} cy={y} r="8" className="gbp-chart-point-hit" /><circle cx={x} cy={y} r="4.5" className="gbp-chart-point" /></g>})}</svg><div className="gbp-chart-labels"><span>{displayTrendData[0]?.label}</span><strong>{activeMetricLabel}</strong><span>{displayTrendData.at(-1)?.label}</span></div>{hoveredPoint ? <div className="gbp-chart-tooltip" style={{ left: `${(hoveredPoint.x / 640) * 100}%`, top: `${(hoveredPoint.y / 190) * 100}%` }}><strong>{hoveredPoint.label}</strong><span>{activeMetricLabel}: {hoveredPoint.value.toLocaleString()}</span></div> : null}</> : <div className="gbp-chart-empty"><BarChart3 size={17} /><div><strong>No published data for this range</strong><p>Choose a wider period or publish monthly GBP results to populate this trend.</p></div></div>}</div>
       </section>
 
       <aside className="card gbp-key-insights" aria-labelledby="gbp-insights-title"><div className="gbp-key-insights-heading"><span className="gbp-insight-icon"><BarChart3 size={16} /></span><h2 id="gbp-insights-title">{presentation.insightTitle}</h2></div><p className="gbp-key-insight"><CheckCircle2 size={14} /> {renderInsight(presentation.insightOne, insightTokens)}</p><p className="gbp-key-insight"><CheckCircle2 size={14} /> {renderInsight(presentation.insightTwo, insightTokens)}</p><p className="gbp-key-insight-source">{presentation.insightSource}</p></aside>
       </div>
 
       <section className="card panel seo-table-panel" aria-labelledby="gbp-table-title">
-        <div className="panel-heading"><div><h2 id="gbp-table-title">Results by month</h2></div></div>
+        <div className="panel-heading"><div><h2 id="gbp-table-title">Results by month</h2></div><span className="panel-meta">{dateRange.label}</span></div>
         <div className="seo-table-toolbar"><span className="panel-meta">{visibleRows.length} periods{query ? " · filtered" : ""}</span></div>
-        <div className="seo-table-wrap"><table className="seo-table gbp-results-table"><thead><tr><th>Month</th><th>Profile views</th><th>Call clicks</th><th>Website clicks</th><th>Direction requests</th><th>Reviews received</th></tr></thead><tbody>{tableRows.length ? tablePagination.pageRows.map((row) => { const isLatest = row.periodStart === visibleRows[visibleRows.length - 1]?.periodStart; return <tr key={row.periodStart} className={isLatest ? "is-latest" : undefined}><td><strong>{row.periodLabel}</strong><span>{row.periodLabel === "No published data" ? "Awaiting first sync" : isLatest ? "Latest available period" : "Historical period"}</span></td><td>{formatMetric(row.views)}</td><td>{formatMetric(row.calls)}</td><td>{formatMetric(row.clicks)}</td><td>{formatMetric(row.directions)}</td><td>{formatMetric(row.reviews)}</td></tr>; }) : <tr><td colSpan={6}>No periods match this search.</td></tr>}</tbody><tfoot><tr><td><strong>Total ({visibleRows.length} months)</strong></td><td>{formatMetric(totalFor("views"))}</td><td>{formatMetric(totalFor("calls"))}</td><td>{formatMetric(totalFor("clicks"))}</td><td>{formatMetric(totalFor("directions"))}</td><td>{formatMetric(totalFor("reviews"))}</td></tr></tfoot></table></div><div className="seo-table-controls"><TableExportActions rows={visibleRows} columns={tableExportColumns} fileName="google-business-profile-performance" label="GBP performance data" /><TablePagination label="GBP performance" {...tablePagination} /></div>
+        <div className="seo-table-wrap"><table className="seo-table gbp-results-table"><thead><tr><th>Month</th><th>Profile views</th><th>Call clicks</th><th>Website clicks</th><th>Direction requests</th><th>Reviews received</th></tr></thead><tbody>{tableRows.length ? tablePagination.pageRows.map((row) => { const isLatest = row.periodStart === visibleRows[visibleRows.length - 1]?.periodStart; return <tr key={row.periodStart} className={isLatest ? "is-latest" : undefined}><td><strong>{row.periodLabel}</strong><span>{row.periodLabel === "No published data" ? "Awaiting first sync" : isLatest ? "Latest available period" : "Historical period"}</span></td><td>{formatMetric(row.views)}</td><td>{formatMetric(row.calls)}</td><td>{formatMetric(row.clicks)}</td><td>{formatMetric(row.directions)}</td><td>{formatMetric(row.reviews)}</td></tr>; }) : <tr><td colSpan={6}>No periods match this search.</td></tr>}</tbody><tfoot><tr><td><strong>Total ({visibleRows.length} {displayFilter === "monthly" ? "months" : "periods"})</strong></td><td>{formatMetric(totalFor("views"))}</td><td>{formatMetric(totalFor("calls"))}</td><td>{formatMetric(totalFor("clicks"))}</td><td>{formatMetric(totalFor("directions"))}</td><td>{formatMetric(totalFor("reviews"))}</td></tr></tfoot></table></div><div className="seo-table-controls"><TableExportActions rows={visibleRows} columns={tableExportColumns} fileName="google-business-profile-performance" label="GBP performance data" /><TablePagination label="GBP performance" {...tablePagination} /></div>
         <div className="seo-table-foot"><span><TrendingUp size={13} /> Positive movement is based on the selected metric’s previous period.</span><span>— indicates no published result yet.</span></div>
       </section>
       </>

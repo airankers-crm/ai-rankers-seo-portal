@@ -130,12 +130,13 @@ export function WebsiteSeoDashboard({ clientName, sectionName = "Website GSC", b
 
   const visibleRows = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
-    const rangeStart = Date.UTC(dateRange.start.getFullYear(), dateRange.start.getMonth(), dateRange.start.getDate());
-    const rangeEnd = Date.UTC(dateRange.end.getFullYear(), dateRange.end.getMonth(), dateRange.end.getDate());
+    const rangeStart = Date.UTC(dateRange.start.getFullYear(), dateRange.start.getMonth(), 1);
+    const rangeEnd = Date.UTC(dateRange.end.getFullYear(), dateRange.end.getMonth() + 1, 0);
     return rows.filter((row) => {
       const date = new Date(row.periodStart);
-      const periodDay = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
-      const inRange = periodDay >= rangeStart && periodDay <= rangeEnd;
+      const periodStart = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1);
+      const periodEnd = Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0);
+      const inRange = periodEnd >= rangeStart && periodStart <= rangeEnd;
       return inRange && (!normalizedQuery || row.periodLabel.toLowerCase().includes(normalizedQuery));
     });
   }, [dateRange.end, dateRange.start, query, rows]);

@@ -99,7 +99,7 @@ function calendarDays(month: Date) {
 }
 
 export function getDefaultDateRange(): DateRangeSelection {
-  const preset: Exclude<DateRangePreset, "Custom"> = "Last 1 month";
+  const preset: Exclude<DateRangePreset, "Custom"> = "Last 6 months";
   const { start, end } = getPresetRange(preset, new Date());
   return { label: preset, start, end, compare: "None" };
 }

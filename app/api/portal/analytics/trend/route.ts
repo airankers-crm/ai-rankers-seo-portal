@@ -26,7 +26,7 @@ type ManagedTrend = { points: ManagedTrendPoint[]; summary: Omit<ManagedTrendPoi
 
 async function readManagedTrend(clientId: string, window: GoogleSyncWindow): Promise<ManagedTrend> {
   const values = await prisma.metricValue.findMany({
-    where: { dataOrigin: "MANAGED", periodStart: { gte: window.start }, periodEnd: { lte: window.end }, metric: { clientId, source: "GA4" } },
+    where: { dataOrigin: "MANAGED", periodStart: { lte: window.end }, periodEnd: { gte: window.start }, metric: { clientId, source: "GA4" } },
     select: { periodStart: true, value: true, metric: { select: { key: true } } },
     orderBy: { periodStart: "asc" },
   });
