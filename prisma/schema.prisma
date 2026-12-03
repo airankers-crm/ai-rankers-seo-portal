@@ -186,6 +186,13 @@ enum ReportDeliveryStatus {
   FAILED
 }
 
+enum NotificationType {
+  REPORT
+  SYNC
+  GOAL
+  MILESTONE
+}
+
 model User {
   id                  String             @id @default(cuid())
   authUserId          String?            @unique
@@ -214,6 +221,8 @@ model User {
   feedbackReplies     FeedbackReply[]    @relation("FeedbackReplyAuthor")
   googleOAuthStates   GoogleOAuthState[]
   reportReads         ReportRead[]
+  notifications       Notification[]    @relation("UserNotifications")
+  notificationReads   NotificationRead[]
 
   @@index([clientId])
 }
@@ -252,6 +261,7 @@ model Client {
   metrics                   Metric[]
   activities                Activity[]
   reports                   Report[]
+  notifications             Notification[]
   versions                  DashboardVersion[]
   goals                     Goal[]
   auditLogs                 AuditLog[]
@@ -576,6 +586,35 @@ model ReportRead {
 
   @@id([reportId, userId])
   @@index([userId, seenAt])
+}
+
+model Notification {
+  id          String           @id @default(cuid())
+  clientId    String?
+  userId      String?
+  type        NotificationType
+  title       String
+  body        String
+  dedupeKey   String?          @unique
+  createdAt   DateTime         @default(now())
+  client      Client?          @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  user        User?            @relation("UserNotifications", fields: [userId], references: [id], onDelete: Cascade)
+  reads       NotificationRead[]
+
+  @@index([clientId, createdAt])
+  @@index([userId, createdAt])
+  @@index([type, createdAt])
+}
+
+model NotificationRead {
+  notificationId String
+  userId         String
+  readAt         DateTime     @default(now())
+  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([notificationId, userId])
+  @@index([userId, readAt])
 }
 
 model WorkspaceSettings {

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@ai-rankers/db";
 import { requireAdminAccess } from "../../../../../../../../lib/auth/access";
+import { evaluateGoalAchievements } from "../../../../../../../../lib/notifications/service";
 
 export const dynamic = "force-dynamic";
 
@@ -51,6 +52,11 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   });
 
   if (!created) return NextResponse.json({ error: "Client workspace not found." }, { status: 404 });
+  try {
+    await evaluateGoalAchievements(clientId);
+  } catch (error) {
+    console.error("Goal achievement evaluation failed after a portal rollback.", { clientId, error });
+  }
   return NextResponse.json({ version: { id: created.id, version: created.version, label: created.label, publishedAt: created.publishedAt } });
 }
 

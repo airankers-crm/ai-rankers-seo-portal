@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Bell, CheckCircle2, FileText, RefreshCw, Sparkles, TrendingUp, X } from "lucide-react";
-import { getPortalClientJson } from "../lib/portal-client-cache";
+import { getPortalClientJson, invalidatePortalClientCache } from "../lib/portal-client-cache";
 
 type NotificationItem = {
   id: string;
@@ -42,23 +42,26 @@ export function NotificationCenter({ mode }: { mode: "portal" | "admin" }) {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const endpoint = mode === "admin" ? "/api/admin/notification-feed" : "/api/portal/notification-feed";
 
   useEffect(() => {
     let active = true;
-    const endpoint = mode === "admin" ? "/api/admin/notification-feed" : "/api/portal/notification-feed";
 
     async function load() {
       try {
         const data = await getPortalClientJson<{ items: NotificationItem[] }>(endpoint, { ttlMs: 30_000 });
         if (active) {
           setItems(data.items ?? []);
+          setLoadError(false);
           setLoaded(true);
         }
       } catch {
         if (active) {
-          setItems(generateDemoNotifications(mode));
+          setItems([]);
+          setLoadError(true);
           setLoaded(true);
         }
       }
@@ -67,7 +70,7 @@ export function NotificationCenter({ mode }: { mode: "portal" | "admin" }) {
     void load();
     const interval = window.setInterval(() => void load(), 60_000);
     return () => { active = false; window.clearInterval(interval); };
-  }, [mode]);
+  }, [endpoint]);
 
   useEffect(() => {
     if (!open) return;
@@ -87,13 +90,29 @@ export function NotificationCenter({ mode }: { mode: "portal" | "admin" }) {
     };
   }, [open]);
 
+  const persistRead = useCallback(async (payload: { id: string } | { all: true }) => {
+    const response = await fetch("/api/notifications/read", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      cache: "no-store",
+    });
+    if (!response.ok) throw new Error(`Notification update failed with ${response.status}.`);
+    invalidatePortalClientCache(endpoint);
+  }, [endpoint]);
+
   const markAllRead = useCallback(() => {
-    setItems((prev) => prev.map((item) => ({ ...item, read: true })));
-  }, []);
+    const previous = items;
+    setItems((current) => current.map((item) => ({ ...item, read: true })));
+    void persistRead({ all: true }).catch(() => setItems(previous));
+  }, [items, persistRead]);
 
   const markRead = useCallback((id: string) => {
-    setItems((prev) => prev.map((item) => (item.id === id ? { ...item, read: true } : item)));
-  }, []);
+    const previous = items;
+    if (previous.find((item) => item.id === id)?.read) return;
+    setItems((current) => current.map((item) => (item.id === id ? { ...item, read: true } : item)));
+    void persistRead({ id }).catch(() => setItems(previous));
+  }, [items, persistRead]);
 
   const unreadCount = items.filter((item) => !item.read).length;
 
@@ -134,6 +153,8 @@ export function NotificationCenter({ mode }: { mode: "portal" | "admin" }) {
           <div className="notification-panel__list">
             {!loaded ? (
               <div className="notification-panel__empty">Loading…</div>
+            ) : loadError ? (
+              <div className="notification-panel__empty">Notifications are temporarily unavailable.</div>
             ) : items.length === 0 ? (
               <div className="notification-panel__empty">
                 <CheckCircle2 size={20} />
@@ -168,24 +189,4 @@ export function NotificationCenter({ mode }: { mode: "portal" | "admin" }) {
       )}
     </div>
   );
-}
-
-function generateDemoNotifications(mode: "portal" | "admin"): NotificationItem[] {
-  const now = Date.now();
-  if (mode === "portal") {
-    return [
-      { id: "n1", type: "report", title: "New report published", body: "Your October SEO performance report is ready to view.", time: new Date(now - 2 * 3600_000).toISOString(), read: false },
-      { id: "n2", type: "sync", title: "Data synced", body: "Google Search Console metrics updated successfully.", time: new Date(now - 5 * 3600_000).toISOString(), read: false },
-      { id: "n3", type: "goal", title: "Goal progress", body: "Top 10 keywords target is 78% complete.", time: new Date(now - 24 * 3600_000).toISOString(), read: false },
-      { id: "n4", type: "milestone", title: "Traffic milestone", body: "Organic sessions crossed 5,000 this month.", time: new Date(now - 48 * 3600_000).toISOString(), read: true },
-      { id: "n5", type: "sync", title: "GBP data synced", body: "Google Business Profile activity data refreshed.", time: new Date(now - 72 * 3600_000).toISOString(), read: true },
-    ];
-  }
-  return [
-    { id: "n1", type: "report", title: "Report published", body: "October report published for Acme Corp.", time: new Date(now - 1 * 3600_000).toISOString(), read: false },
-    { id: "n2", type: "sync", title: "Bulk sync complete", body: "All client GSC data refreshed successfully.", time: new Date(now - 4 * 3600_000).toISOString(), read: false },
-    { id: "n3", type: "milestone", title: "New client onboarded", body: "Widgets Inc. portal setup is complete.", time: new Date(now - 12 * 3600_000).toISOString(), read: false },
-    { id: "n4", type: "goal", title: "Client goal achieved", body: "Acme Corp reached their position target.", time: new Date(now - 36 * 3600_000).toISOString(), read: true },
-    { id: "n5", type: "report", title: "Draft report ready", body: "Beta Co. monthly report is ready for review.", time: new Date(now - 72 * 3600_000).toISOString(), read: true },
-  ];
 }

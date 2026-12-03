@@ -5,6 +5,7 @@ import { provisionGoogleMetrics } from "./provision";
 import { fetchGa4Metrics, fetchGbpMetrics, fetchGscMetrics, getGoogleSyncWindow, type GoogleMetricPoint, type GoogleProviderResult } from "./reporting";
 import { GoogleOAuthError } from "./oauth";
 import { getGoogleAccessToken } from "./tokens";
+import { evaluateGoalAchievements } from "../notifications/service";
 
 export type GoogleSyncMode = "INITIAL_BACKFILL" | "MANUAL" | "SCHEDULED";
 
@@ -184,6 +185,14 @@ export async function syncGoogleClient(clientId: string, mode: GoogleSyncMode): 
       await transaction.integrationSyncRun.update({ where: { id: run.id }, data: { status, completedAt, rowsFetched, rowsWritten: counts.written, rowsSkipped: counts.skipped, rowsOverridden: counts.overridden, warningCount: warnings.length, errorMessage, errorDetails: warnings.length ? { warnings: warnings.slice(0, 20), providerErrors } : undefined } });
       await transaction.googleIntegration.update({ where: { id: integration.id }, data: { lastAttemptedAt: completedAt, ...(successfulProviders > 0 ? { lastSyncedAt: completedAt } : {}), status: "CONNECTED", lastErrorCode: errorCode, lastErrorMessage: errorMessage } });
     });
+
+    if (counts.written > 0 && status !== "FAILED") {
+      try {
+        await evaluateGoalAchievements(clientId);
+      } catch (error) {
+        console.error("Goal achievement evaluation failed after a Google sync.", { clientId, error });
+      }
+    }
 
     return { clientId, status, rowsFetched, rowsWritten: counts.written, rowsSkipped: counts.skipped, rowsOverridden: counts.overridden, warningCount: warnings.length, warnings, ...(errorCode ? { errorCode } : {}) };
   } catch (error) {

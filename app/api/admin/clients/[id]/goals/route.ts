@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@ai-rankers/db";
 import { requireAdminAccess } from "@/lib/auth/access";
+import { evaluateGoalAchievements } from "@/lib/notifications/service";
 
 export const dynamic = "force-dynamic";
 
@@ -48,5 +49,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   });
 
   await prisma.auditLog.create({ data: { clientId, actorId: access.user.id, action: "GOAL_CREATED", entityType: "Goal", entityId: goal.id, after: { name: goal.name, metricId: goal.metricId, target: goal.target.toString(), startDate: goal.startDate.toISOString(), endDate: goal.endDate.toISOString(), isVisible: goal.isVisible } } });
+  try {
+    await evaluateGoalAchievements(clientId);
+  } catch (error) {
+    console.error("Goal achievement evaluation failed after goal creation.", { clientId, goalId: goal.id, error });
+  }
   return NextResponse.json({ goal: { ...goal, target: goal.target.toString() } }, { status: 201 });
 }
