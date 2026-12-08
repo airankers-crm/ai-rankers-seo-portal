@@ -1,12 +1,12 @@
 import { prisma } from "@ai-rankers/db";
 import { PortalSettings } from "../../../components/portal-settings";
-import { requirePortalAccess } from "../../../lib/auth/access";
+import { requireScreenAccess } from "../../../lib/auth/access";
 import { parsePortalPreferences } from "../../../lib/portal-preferences";
 
 export const dynamic = "force-dynamic";
 
 export default async function PortalSettingsPage() {
-  const access = await requirePortalAccess();
+  const access = await requireScreenAccess("settings");
   const client = await prisma.client.findUnique({
     where: access.user?.clientId ? { id: access.user.clientId } : { id: "__no_client__" },
       select: { businessName: true, brandMark: true, brandAccent: true, timezone: true, contactEmail: true, businessPhone: true, serviceArea: true, businessHours: true, websiteUrl: true, hasGbpSeo: true },

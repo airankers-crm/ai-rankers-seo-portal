@@ -65,8 +65,42 @@ export async function requirePortalAccess() {
   return { user, preview: false };
 }
 
-export async function requirePortalService(service: "website" | "analytics" | "gbp") {
+export const PORTAL_SCREENS = [
+  { id: "overview", label: "Overview", path: "/portal" },
+  { id: "website-seo", label: "Website GSC", path: "/portal/website-seo" },
+  { id: "analytics", label: "Analytics", path: "/portal/analytics" },
+  { id: "gbp", label: "GBP", path: "/portal/gbp" },
+  { id: "reports", label: "Reports", path: "/portal/reports" },
+  { id: "feedback", label: "Feedback", path: "/portal/feedback" },
+  { id: "settings", label: "Settings", path: "/portal/settings" },
+] as const;
+
+export type PortalScreenId = (typeof PORTAL_SCREENS)[number]["id"];
+
+export function hasScreenAccess(user: User | null, screenId: PortalScreenId): boolean {
+  if (!user) return true;
+  if (isAdminRole(user.role)) return true;
+  const allowed = user.allowedScreens as string[] | null;
+  if (!allowed || allowed.length === 0) return true;
+  return allowed.includes(screenId);
+}
+
+export async function requireScreenAccess(screenId: PortalScreenId) {
   const access = await requirePortalAccess();
+  if (!access.preview && access.user && !hasScreenAccess(access.user, screenId)) {
+    redirect("/portal?error=screen_not_allowed");
+  }
+  return access;
+}
+
+const serviceToScreen: Record<string, PortalScreenId> = { website: "website-seo", analytics: "analytics", gbp: "gbp" };
+
+export async function requirePortalService(service: "website" | "analytics" | "gbp") {
+  const screenId = serviceToScreen[service];
+  const access = await requirePortalAccess();
+  if (!access.preview && access.user && screenId && !hasScreenAccess(access.user, screenId)) {
+    redirect("/portal?error=screen_not_allowed");
+  }
   if (access.preview || !access.user?.clientId) return access;
 
   const client = await prisma.client.findUnique({

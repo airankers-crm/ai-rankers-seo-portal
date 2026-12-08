@@ -1,6 +1,6 @@
 import { prisma } from "@ai-rankers/db";
 import { ReportCenter, type ReportListItem, type ReportService } from "../../../components/report-center";
-import { requirePortalAccess } from "../../../lib/auth/access";
+import { requireScreenAccess } from "../../../lib/auth/access";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,7 @@ function getReportKind(periodLabel: string, type: string): ReportListItem["kind"
 }
 
 export default async function ReportsPage() {
-  const access = await requirePortalAccess();
+  const access = await requireScreenAccess("reports");
   const client = await prisma.client.findUnique({
     where: { id: access.user?.clientId ?? "__no_client__" },
     include: { reports: { where: { isVisible: true }, orderBy: { createdAt: "desc" }, take: 50 } },

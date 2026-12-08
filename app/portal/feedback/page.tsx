@@ -1,12 +1,12 @@
 import { prisma } from "@ai-rankers/db";
 import { PortalFeedbackPage } from "../../../components/portal-feedback-page";
 import { AppShell } from "../../../components/app-shell";
-import { requirePortalAccess } from "../../../lib/auth/access";
+import { requireScreenAccess } from "../../../lib/auth/access";
 
 export const dynamic = "force-dynamic";
 
 export default async function FeedbackPage() {
-  const access = await requirePortalAccess();
+  const access = await requireScreenAccess("feedback");
   const client = await prisma.client.findUnique({
     where: { id: access.user?.clientId ?? "__no_client__" },
     select: { businessName: true, brandMark: true, brandAccent: true, timezone: true },

@@ -25,9 +25,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const recentAccessChanges = await prisma.auditLog.count({ where: { actorId: access.user.id, action: "USER_ACCESS_UPDATED", createdAt: { gte: new Date(Date.now() - 60_000) } } });
   if (recentAccessChanges >= 30) return NextResponse.json({ error: "Please wait before changing more user access settings." }, { status: 429, headers: { "Retry-After": "60" } });
 
-  const body = await request.json().catch(() => null) as { role?: string; status?: string; clientId?: string | null } | null;
+  const body = await request.json().catch(() => null) as { role?: string; status?: string; clientId?: string | null; allowedScreens?: string[] } | null;
   const role = body?.role as (typeof roles)[number] | undefined;
   const status = body?.status as (typeof statuses)[number] | undefined;
+  const allowedScreens = Array.isArray(body?.allowedScreens) ? body.allowedScreens.filter((s): s is string => typeof s === "string") : undefined;
   if (role && !roles.includes(role)) return NextResponse.json({ error: "Invalid user role." }, { status: 400 });
   if (status && !statuses.includes(status)) return NextResponse.json({ error: "Invalid user status." }, { status: 400 });
 
@@ -60,7 +61,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
       const changed = await transaction.user.update({
         where: { id },
-        data: { role: nextRole, status: status ?? currentTarget.status, clientId },
+        data: { role: nextRole, status: status ?? currentTarget.status, clientId, ...(allowedScreens !== undefined ? { allowedScreens } : {}) },
         include: { client: { select: { id: true, businessName: true } } },
       });
 
@@ -84,5 +85,5 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     throw error;
   }
 
-  return NextResponse.json({ user: { id: updated.id, email: updated.email, name: updated.name, role: updated.role, status: updated.status, hasAuthAccount: Boolean(updated.authUserId), portalPasswordUpdatedAt: updated.portalPasswordUpdatedAt?.toISOString() ?? null, client: updated.client } });
+  return NextResponse.json({ user: { id: updated.id, email: updated.email, name: updated.name, role: updated.role, status: updated.status, hasAuthAccount: Boolean(updated.authUserId), portalPasswordUpdatedAt: updated.portalPasswordUpdatedAt?.toISOString() ?? null, allowedScreens: updated.allowedScreens, client: updated.client } });
 }

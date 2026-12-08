@@ -205,6 +205,7 @@ model User {
   clientId            String?
   lastLoginAt         DateTime?
   portalPreferences   Json?
+  allowedScreens      String[]           @default(["overview", "website-seo", "analytics", "gbp", "reports", "feedback", "settings"])
   client              Client?            @relation(fields: [clientId], references: [id])
   allClients          Boolean            @default(false)
   assignedClients     ClientAdmin[]

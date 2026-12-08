@@ -8,6 +8,7 @@ import { SignOutButton } from "./sign-out-button";
 import { PortalLiveSync } from "./portal-live-sync";
 import { PortalPreferenceEffects } from "./portal-preference-effects";
 import { getPortalClientJson, invalidatePortalClientCache } from "../lib/portal-client-cache";
+import { useAllowedScreens } from "./screen-access-provider";
 import { ClientSwitcher } from "./client-switcher";
 import {
   BarChart3,
@@ -42,6 +43,7 @@ type AppShellProps = {
   brandAccent?: string;
   activeNav?: string;
   hiddenNav?: string[];
+  allowedScreens?: string[];
   shellVariant?: "analytics" | "analytics-details";
 };
 
@@ -110,7 +112,19 @@ const adminNavGroups: NavGroup[] = [
   },
 ];
 
-export function AppShell({ children, mode, clientName, brandMark, brandAccent, activeNav, hiddenNav = [], shellVariant }: AppShellProps) {
+const screenIdByPath: Record<string, string> = {
+  "/portal": "overview",
+  "/portal/website-seo": "website-seo",
+  "/portal/analytics": "analytics",
+  "/portal/gbp": "gbp",
+  "/portal/reports": "reports",
+  "/portal/feedback": "feedback",
+  "/portal/settings": "settings",
+};
+
+export function AppShell({ children, mode, clientName, brandMark, brandAccent, activeNav, hiddenNav = [], allowedScreens: allowedScreensProp, shellVariant }: AppShellProps) {
+  const contextScreens = useAllowedScreens();
+  const allowedScreens = allowedScreensProp ?? contextScreens;
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -175,7 +189,15 @@ export function AppShell({ children, mode, clientName, brandMark, brandAccent, a
   }, [mode, pathname]);
   const navGroups: NavGroup[] = mode === "admin" ? adminNavGroups : portalNavGroups;
   const visibleNavGroups = navGroups
-    .map((group) => ({ ...group, items: group.items.filter((item) => !hiddenNav.includes(item.label) && !(mode === "portal" && item.service && portalServices && !portalServices[item.service])) }))
+    .map((group) => ({ ...group, items: group.items.filter((item) => {
+      if (hiddenNav.includes(item.label)) return false;
+      if (mode === "portal" && item.service && portalServices && !portalServices[item.service]) return false;
+      if (mode === "portal" && allowedScreens && allowedScreens.length > 0) {
+        const screenId = screenIdByPath[item.href];
+        if (screenId && !allowedScreens.includes(screenId)) return false;
+      }
+      return true;
+    }) }))
     .filter((group) => group.items.length > 0);
   const nav = visibleNavGroups.flatMap((group) => group.items);
   const activeItem = nav
