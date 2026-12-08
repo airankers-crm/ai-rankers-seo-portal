@@ -133,7 +133,7 @@ export function PortalFeedbackPage({ recentRequests, timeZone = "UTC" }: { recen
     setRequests((current) => [newRequest, ...current]);
     setSelectedRequestId(newRequest.id);
     setActiveSection("history");
-    setSuccess("Your message was sent to The AI Rankers team.");
+    setSuccess("Thank you for reaching out. Our support team has received your message and will follow up within one business day.");
     setPending(false);
   }
 
