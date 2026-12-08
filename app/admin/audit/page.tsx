@@ -12,7 +12,7 @@ function getScope(entityType: string, action: string) {
   if (entityType === "GoogleIntegration") return "Integration";
   if (entityType === "Report" || entityType === "DashboardVersion") return "Report";
   if (entityType === "User" || action.includes("INVITATION")) return "Access";
-  if (["Goal", "GoalAnnotation", "Task", "Activity"].includes(entityType)) return "CRM";
+  if (["Goal", "GoalAnnotation", "Task", "Activity", "Appointment", "Call", "Contact"].includes(entityType)) return "CRM";
   return "Client";
 }
 
@@ -22,9 +22,15 @@ export default async function AdminAuditPage() {
     return <AdminOperationsPage config={{ activeNav: "Audit activity", title: "Audit activity", description: "Review access changes, report publishing, client settings, and CRM transitions with actor and timestamp context.", sourceLabel: "Audit log boundary", sourceDescription: "Preview mode has no live audit records.", columns: [{ key: "event", label: "Event" }, { key: "actor", label: "Actor" }, { key: "scope", label: "Scope" }, { key: "time", label: "Time" }], filters: [{ key: "scope", label: "Scope", options: ["Workspace", "Client", "Report", "Integration", "CRM", "Access"] }], emptyTitle: "No audit events in preview", emptyDescription: "Connect admin authentication to review live audit events.", primaryAction: { label: "Open users & access", href: "/admin/users" } }} />;
   }
 
+  const auditWhere: Record<string, unknown> = {};
+  if (access.user && !access.user.allClients) {
+    const assignments = await prisma.clientAdmin.findMany({ where: { userId: access.user.id }, select: { clientId: true } });
+    auditWhere.OR = [{ clientId: { in: assignments.map((a) => a.clientId) } }, { clientId: null }];
+  }
+
   const [settings, logs] = await Promise.all([
     getWorkspaceSettings(),
-    prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 200, include: { actor: { select: { name: true, email: true } }, client: { select: { businessName: true } } } }),
+    prisma.auditLog.findMany({ where: auditWhere, orderBy: { createdAt: "desc" }, take: 200, include: { actor: { select: { name: true, email: true } }, client: { select: { businessName: true } } } }),
   ]);
   const rows = logs.map((log) => ({
     id: log.id,

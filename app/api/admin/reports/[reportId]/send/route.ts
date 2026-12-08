@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
 import { requireAdminAccess } from "../../../../../../lib/auth/access";
+import { createNotification } from "../../../../../../lib/notifications/service";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,13 @@ export async function POST(_request: Request, { params }: { params: Promise<{ re
         after: { status: report.status, deliveryStatus: report.deliveryStatus, isVisible: report.isVisible, sentAt: report.sentAt?.toISOString() ?? null, recipient: report.client.contactEmail },
       },
     });
+    await createNotification({
+      clientId: report.clientId,
+      type: "REPORT",
+      title: "New report available",
+      body: `Your ${report.title ?? "SEO report"} has been published and is ready to view.`,
+      dedupeKey: `report:${report.id}:sent`,
+    }, transaction);
     return report;
   });
 

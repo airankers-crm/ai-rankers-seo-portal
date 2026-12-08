@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
 import { requirePortalAccess } from "../../../../lib/auth/access";
+import { createNotification } from "../../../../lib/notifications/service";
 
 const categories = new Set(["ISSUE", "QUESTION", "REQUEST", "PRAISE"]);
 
@@ -31,6 +32,13 @@ export async function POST(request: Request) {
   const feedback = await prisma.$transaction(async (transaction) => {
     const created = await transaction.feedback.create({ data: { clientId: access.user.clientId as string, userId: access.user.id, category: category as "ISSUE" | "QUESTION" | "REQUEST" | "PRAISE", message, pagePath, pageLabel, context: normalizeContext(body?.context) ?? undefined } });
     await transaction.auditLog.create({ data: { clientId: access.user.clientId, actorId: access.user.id, action: "PORTAL_FEEDBACK_CREATED", entityType: "Feedback", entityId: created.id, after: { category, pagePath, pageLabel } } });
+    const settings = await transaction.workspaceSettings.findFirst({ select: { notifyClientFeedback: true } });
+    if (settings?.notifyClientFeedback !== false) {
+      const admins = await transaction.user.findMany({ where: { role: { in: ["SUPER_ADMIN", "ADMIN"] }, status: "ACTIVE", OR: [{ allClients: true }, { assignedClients: { some: { clientId: access.user.clientId as string } } }] }, select: { id: true } });
+      for (const admin of admins) {
+        await createNotification({ userId: admin.id, type: "SYNC", title: "New client feedback", body: `${access.user.name || "A client"} submitted ${category.toLowerCase()} feedback on ${pageLabel}.`, dedupeKey: `feedback:${created.id}:admin:${admin.id}` }, transaction);
+      }
+    }
     return created;
   });
 

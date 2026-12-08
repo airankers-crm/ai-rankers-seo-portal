@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
 import { requireAdminAccess } from "../../../../../../lib/auth/access";
+import { createNotification } from "../../../../../../lib/notifications/service";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const created = await transaction.feedbackReply.create({ data: { feedbackId: feedback.id, authorId: access.user.id, message } });
     await transaction.feedback.update({ where: { id: feedback.id }, data: { status: "REVIEWED" } });
     await transaction.auditLog.create({ data: { clientId: feedback.clientId, actorId: access.user.id, action: "PORTAL_FEEDBACK_REPLIED", entityType: "Feedback", entityId: feedback.id, after: { replyId: created.id } } });
+    await createNotification({ clientId: feedback.clientId, type: "SYNC", title: "Feedback response received", body: "Your support team has responded to your feedback. Check the Feedback page for details.", dedupeKey: `feedback-reply:${created.id}` }, transaction);
     return created;
   });
 
