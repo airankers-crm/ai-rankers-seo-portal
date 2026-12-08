@@ -177,6 +177,7 @@ export type SalesIntakeFormValues = {
   profileLinks: string[];
   reportTimeline: string;
   customServices: string;
+  dashboardEmail: string;
   businessPhone: string;
   businessHours: string;
   businessHoursMode: BusinessHoursMode;

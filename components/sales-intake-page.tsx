@@ -64,6 +64,7 @@ const initialForm = (timezone: string, salesAgentId: string): SalesIntakeFormVal
   profileLinks: [""],
   reportTimeline: "MONTHLY",
   customServices: "",
+  dashboardEmail: "",
   businessPhone: "",
   businessHours: "Mon 08:00–18:00; Tue 08:00–18:00; Wed 08:00–18:00; Thu 08:00–18:00; Fri 08:00–18:00",
   businessHoursMode: "SCHEDULE",

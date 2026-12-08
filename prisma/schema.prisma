@@ -334,6 +334,7 @@ model SalesIntakeSubmission {
   profileLinks      String?
   reportTimeline    String?            @default("MONTHLY")
   customServices    String?
+  dashboardEmail    String?
   documentUrls      String?
   clientNotes       String?
   internalNotes     String?

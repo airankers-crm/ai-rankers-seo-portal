@@ -30,6 +30,7 @@ function makeValues(overrides: Partial<SalesIntakeFormValues> = {}): SalesIntake
     profileLinks: [],
     reportTimeline: "MONTHLY",
     customServices: "",
+    dashboardEmail: "",
     salesAgentId: "",
     salesAgentName: "",
     salesTeam: "SALES",

@@ -29,6 +29,7 @@ const initialForm: SalesIntakeFormValues = {
   profileLinks: [""],
   reportTimeline: "MONTHLY",
   customServices: "",
+  dashboardEmail: "",
   businessPhone: "",
   businessHours: "Mon 08:00–18:00; Tue 08:00–18:00; Wed 08:00–18:00; Thu 08:00–18:00; Fri 08:00–18:00",
   businessHoursMode: "SCHEDULE",
@@ -232,6 +233,15 @@ export function ClientAccessRequestForm() {
                 </label>
                 <label>Secondary phone <span>Optional</span>
                   <div className="sales-intake-input"><Phone size={16} /><input type="tel" value={values.secondaryPhone} onChange={(event) => update("secondaryPhone", event.target.value)} placeholder="+1 (555) 000-0000" autoComplete="tel" /></div>
+                </label>
+              </div>
+
+              <div className="sales-intake-divider" />
+              <div className="client-intake-section-heading compact"><div><p className="eyebrow">Dashboard access</p><h2>SEO Dashboard login email</h2><p>Enter the email you want to use to sign into the SEO dashboard. A temporary password will be sent to this email once approved.</p></div></div>
+              <div className="sales-intake-fields">
+                <label>Dashboard access email <span>Required</span>
+                  <div className="sales-intake-input"><Mail size={16} /><input type="email" value={values.dashboardEmail} onChange={(event) => update("dashboardEmail", event.target.value)} placeholder="login@client.com" autoComplete="email" /></div>
+                  <small>This email will receive your temporary password after approval.</small>
                 </label>
               </div>
 

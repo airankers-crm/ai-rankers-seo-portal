@@ -47,6 +47,7 @@ export async function POST(request: Request) {
     profileLinks: [],
     reportTimeline: clean(body?.reportTimeline, 20) || "MONTHLY",
     customServices: clean(body?.customServices, 2000),
+    dashboardEmail: clean(body?.dashboardEmail, 254).toLowerCase(),
     businessPhone: clean(body?.businessPhone, 40),
     businessHours: formatBusinessHours(businessHoursMode, businessHoursSchedule),
     businessHoursMode,
