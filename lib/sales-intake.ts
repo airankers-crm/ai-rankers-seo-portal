@@ -160,6 +160,11 @@ export function getBusinessHoursError(mode: BusinessHoursMode, schedule: Busines
   return "";
 }
 
+export const REPORT_TIMELINE_OPTIONS = [
+  { value: "MONTHLY", label: "Monthly" },
+  { value: "BIWEEKLY", label: "Bi-weekly" },
+] as const;
+
 export type SalesIntakeFormValues = {
   businessName: string;
   websiteUrl: string;
@@ -167,6 +172,11 @@ export type SalesIntakeFormValues = {
   contactLastName: string;
   contactEmail: string;
   contactJobTitle: string;
+  secondaryEmail: string;
+  secondaryPhone: string;
+  profileLinks: string[];
+  reportTimeline: string;
+  customServices: string;
   businessPhone: string;
   businessHours: string;
   businessHoursMode: BusinessHoursMode;

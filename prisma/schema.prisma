@@ -329,6 +329,12 @@ model SalesIntakeSubmission {
   addressCountry    String             @default("US")
   serviceAreaState  String?
   serviceAreaCities String?
+  secondaryEmail    String?
+  secondaryPhone    String?
+  profileLinks      String?
+  reportTimeline    String?            @default("MONTHLY")
+  customServices    String?
+  documentUrls      String?
   clientNotes       String?
   internalNotes     String?
   consentAt         DateTime

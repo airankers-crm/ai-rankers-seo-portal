@@ -5384,6 +5384,28 @@ html[data-portal-motion="reduced"] .portal-shell *::after { scroll-behavior: aut
   .client-intake-form-actions .button { width: 100%; justify-content: center; }
 }
 
+/* ── Intake: Profile Links ── */
+.intake-profile-links { display: grid; gap: 8px; }
+.intake-profile-link-row { display: flex; gap: 8px; align-items: center; }
+.intake-profile-link-row .sales-intake-input { flex: 1; }
+.intake-profile-link-remove { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--muted); cursor: pointer; transition: color .15s, border-color .15s; }
+.intake-profile-link-remove:hover { color: #d32f2f; border-color: #d32f2f; }
+.intake-add-link-btn { justify-self: start; gap: 6px; font-size: 12px; }
+
+/* ── Intake: Document Upload ── */
+.intake-document-upload { display: grid; gap: 10px; }
+.intake-upload-area { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 24px; border: 2px dashed var(--line); border-radius: 12px; cursor: pointer; text-align: center; color: var(--muted); transition: border-color .15s, background .15s; }
+.intake-upload-area:hover { border-color: var(--brand-purple-bright); background: rgba(42, 22, 91, .03); }
+.intake-upload-area span { font-size: 13px; font-weight: 600; color: var(--navy); }
+.intake-upload-area small { font-size: 11px; }
+.intake-upload-area .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+.intake-document-list { display: grid; gap: 6px; }
+.intake-document-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card-bg); }
+.intake-document-name { flex: 1; font-size: 13px; font-weight: 500; color: var(--navy); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.intake-document-size { font-size: 11px; color: var(--muted); }
+.intake-document-remove { display: grid; place-items: center; width: 24px; height: 24px; border: none; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; }
+.intake-document-remove:hover { color: #d32f2f; background: rgba(211,47,47,.08); }
+
 /* ── Command Palette ── */
 .cmd-backdrop { position: fixed; z-index: 100; inset: 0; display: grid; place-items: start center; padding-top: min(18vh, 160px); background: rgba(24,15,58,.45); backdrop-filter: blur(4px); animation: cmd-fade-in .15s ease; }
 @keyframes cmd-fade-in { from { opacity: 0; } }

@@ -1,12 +1,22 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
+import { put } from "@vercel/blob";
 import { parseSafeHttpUrl } from "../../../lib/security/urls";
-import { formatBusinessHours, formatServiceArea, GOOGLE_ACCESS_OPTIONS, isBusinessHoursMode, normalizeBusinessHoursSchedule, normalizeRegionValue, normalizeServiceAreaCities, REPORTING_PACKAGE_OPTIONS, validateSalesIntake, type SalesIntakeFormValues } from "../../../lib/sales-intake";
+import { formatBusinessHours, formatServiceArea, GOOGLE_ACCESS_OPTIONS, isBusinessHoursMode, normalizeBusinessHoursSchedule, normalizeRegionValue, normalizeServiceAreaCities, REPORT_TIMELINE_OPTIONS, REPORTING_PACKAGE_OPTIONS, validateSalesIntake, type SalesIntakeFormValues } from "../../../lib/sales-intake";
 
 export const dynamic = "force-dynamic";
 
 function clean(value: unknown, maxLength: number) {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
+}
+
+function cleanLinks(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((v): v is string => typeof v === "string")
+    .map((v) => v.trim())
+    .filter((v) => v.length > 0)
+    .slice(0, 20);
 }
 
 async function findRequestOwner() {
@@ -16,12 +26,25 @@ async function findRequestOwner() {
 }
 
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => null) as Partial<SalesIntakeFormValues> | null;
+  const contentType = request.headers.get("content-type") ?? "";
+  let body: Partial<SalesIntakeFormValues> | null = null;
+  let documentFiles: File[] = [];
+
+  if (contentType.includes("multipart/form-data")) {
+    const formData = await request.formData().catch(() => null);
+    if (!formData) return NextResponse.json({ error: "Invalid form data." }, { status: 400 });
+    const dataStr = formData.get("data");
+    body = typeof dataStr === "string" ? JSON.parse(dataStr) : null;
+    documentFiles = formData.getAll("documents").filter((f): f is File => f instanceof File).slice(0, 5);
+  } else {
+    body = await request.json().catch(() => null) as Partial<SalesIntakeFormValues> | null;
+  }
   const businessHoursMode = isBusinessHoursMode(body?.businessHoursMode) ? body.businessHoursMode : "SCHEDULE";
   const businessHoursSchedule = normalizeBusinessHoursSchedule(body?.businessHoursSchedule);
   const addressCountry = clean(body?.addressCountry, 2).toUpperCase();
   const serviceAreaState = normalizeRegionValue(addressCountry, clean(body?.serviceAreaState, 120));
   const serviceAreaCities = normalizeServiceAreaCities(body?.serviceAreaCities);
+  const profileLinks = cleanLinks(body?.profileLinks);
   const values: SalesIntakeFormValues = {
     businessName: clean(body?.businessName, 120),
     websiteUrl: clean(body?.websiteUrl, 500),
@@ -29,6 +52,11 @@ export async function POST(request: Request) {
     contactLastName: clean(body?.contactLastName, 80),
     contactEmail: clean(body?.contactEmail, 254).toLowerCase(),
     contactJobTitle: clean(body?.contactJobTitle, 120),
+    secondaryEmail: clean(body?.secondaryEmail, 254).toLowerCase(),
+    secondaryPhone: clean(body?.secondaryPhone, 40),
+    profileLinks,
+    reportTimeline: REPORT_TIMELINE_OPTIONS.some((o) => o.value === body?.reportTimeline) ? String(body!.reportTimeline) : "MONTHLY",
+    customServices: clean(body?.customServices, 2000),
     businessPhone: clean(body?.businessPhone, 40),
     businessHours: formatBusinessHours(businessHoursMode, businessHoursSchedule),
     businessHoursMode,
@@ -71,6 +99,19 @@ export async function POST(request: Request) {
   const owner = await findRequestOwner();
   if (!owner) return NextResponse.json({ error: "The request service is not ready yet. Please contact support." }, { status: 503 });
 
+  let documentUrls: string[] = [];
+  if (documentFiles.length > 0) {
+    const uploads = await Promise.all(
+      documentFiles
+        .filter((f) => f.size <= 10 * 1024 * 1024)
+        .map(async (file) => {
+          const blob = await put(`intake-docs/${Date.now()}-${file.name}`, file, { access: "public" });
+          return blob.url;
+        }),
+    );
+    documentUrls = uploads;
+  }
+
   const submission = await prisma.$transaction(async (transaction) => {
     const created = await transaction.salesIntakeSubmission.create({
       data: {
@@ -80,6 +121,12 @@ export async function POST(request: Request) {
         contactLastName: values.contactLastName,
         contactEmail: values.contactEmail,
         contactJobTitle: values.contactJobTitle || null,
+        secondaryEmail: values.secondaryEmail || null,
+        secondaryPhone: values.secondaryPhone || null,
+        profileLinks: profileLinks.length ? profileLinks.join("\n") : null,
+        reportTimeline: values.reportTimeline,
+        customServices: values.customServices || null,
+        documentUrls: documentUrls.length ? documentUrls.join("\n") : null,
         businessPhone: values.businessPhone,
         businessHours: values.businessHours,
         serviceArea: values.serviceArea || null,

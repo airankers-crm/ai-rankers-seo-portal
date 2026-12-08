@@ -3,10 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { CheckCircle2, Globe2, Loader2, Mail, MapPin, Phone, Send, ShieldCheck, UserRound } from "lucide-react";
+import { CheckCircle2, Globe2, Link2, Loader2, Mail, MapPin, Phone, Plus, Send, ShieldCheck, Trash2, Upload, UserRound } from "lucide-react";
 import { BusinessHoursEditor } from "./business-hours-editor";
 import { ServiceAreaEditor } from "./service-area-editor";
-import { COUNTRY_OPTIONS, createDefaultBusinessHoursSchedule, formatBusinessHours, formatServiceArea, getPostalCodePlaceholder, getRegionLabel, getRegionOptions, getRegionPlaceholder, GOOGLE_ACCESS_OPTIONS, REPORTING_PACKAGE_OPTIONS, SALES_TEAM_OPTIONS, validateSalesIntake, type BusinessHoursMode, type BusinessHoursSchedule, type SalesIntakeErrors, type SalesIntakeFormValues } from "../lib/sales-intake";
+import { COUNTRY_OPTIONS, createDefaultBusinessHoursSchedule, formatBusinessHours, formatServiceArea, getPostalCodePlaceholder, getRegionLabel, getRegionOptions, getRegionPlaceholder, GOOGLE_ACCESS_OPTIONS, REPORT_TIMELINE_OPTIONS, REPORTING_PACKAGE_OPTIONS, SALES_TEAM_OPTIONS, validateSalesIntake, type BusinessHoursMode, type BusinessHoursSchedule, type SalesIntakeErrors, type SalesIntakeFormValues } from "../lib/sales-intake";
 
 const TIMEZONE_OPTIONS = [
   "America/Los_Angeles",
@@ -24,6 +24,11 @@ const initialForm: SalesIntakeFormValues = {
   contactLastName: "",
   contactEmail: "",
   contactJobTitle: "",
+  secondaryEmail: "",
+  secondaryPhone: "",
+  profileLinks: [""],
+  reportTimeline: "MONTHLY",
+  customServices: "",
   businessPhone: "",
   businessHours: "Mon 08:00–18:00; Tue 08:00–18:00; Wed 08:00–18:00; Thu 08:00–18:00; Fri 08:00–18:00",
   businessHoursMode: "SCHEDULE",
@@ -53,6 +58,36 @@ export function ClientAccessRequestForm() {
   const [errors, setErrors] = useState<SalesIntakeErrors>({});
   const [pending, setPending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [documents, setDocuments] = useState<File[]>([]);
+
+  function addProfileLink() {
+    setValues((current) => ({ ...current, profileLinks: [...current.profileLinks, ""] }));
+  }
+
+  function updateProfileLink(index: number, value: string) {
+    setValues((current) => {
+      const links = [...current.profileLinks];
+      links[index] = value;
+      return { ...current, profileLinks: links };
+    });
+  }
+
+  function removeProfileLink(index: number) {
+    setValues((current) => ({
+      ...current,
+      profileLinks: current.profileLinks.filter((_, i) => i !== index),
+    }));
+  }
+
+  function handleDocuments(fileList: FileList | null) {
+    if (!fileList) return;
+    const newFiles = Array.from(fileList).filter((f) => f.size <= 10 * 1024 * 1024);
+    setDocuments((current) => [...current, ...newFiles].slice(0, 5));
+  }
+
+  function removeDocument(index: number) {
+    setDocuments((current) => current.filter((_, i) => i !== index));
+  }
 
   const packageDefinition = REPORTING_PACKAGE_OPTIONS.find((option) => option.value === values.reportingPackage) ?? REPORTING_PACKAGE_OPTIONS[0];
   const regionOptions = getRegionOptions(values.addressCountry);
@@ -89,10 +124,14 @@ export function ClientAccessRequestForm() {
 
     setPending(true);
     try {
+      const formData = new FormData();
+      formData.append("data", JSON.stringify(submissionValues));
+      for (const doc of documents) {
+        formData.append("documents", doc);
+      }
       const response = await fetch("/api/client-intake", {
         method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(submissionValues),
+        body: formData,
       });
       const body = await response.json().catch(() => null) as { error?: string; fields?: SalesIntakeErrors } | null;
       if (!response.ok) {
@@ -187,6 +226,49 @@ export function ClientAccessRequestForm() {
                 <label>Job title <span>Optional</span>
                   <div className="sales-intake-input"><UserRound size={16} /><input value={values.contactJobTitle} onChange={(event) => update("contactJobTitle", event.target.value)} placeholder="Owner" autoComplete="organization-title" /></div>
                 </label>
+                <label>Secondary email <span>Optional</span>
+                  <div className="sales-intake-input"><Mail size={16} /><input type="email" value={values.secondaryEmail} onChange={(event) => update("secondaryEmail", event.target.value)} placeholder="backup@client.com" autoComplete="email" /></div>
+                  <small>An alternate email for report delivery or access.</small>
+                </label>
+                <label>Secondary phone <span>Optional</span>
+                  <div className="sales-intake-input"><Phone size={16} /><input type="tel" value={values.secondaryPhone} onChange={(event) => update("secondaryPhone", event.target.value)} placeholder="+1 (555) 000-0000" autoComplete="tel" /></div>
+                </label>
+              </div>
+
+              <div className="sales-intake-divider" />
+              <div className="client-intake-section-heading compact"><div><p className="eyebrow">Profile links</p><h2>Social and web profiles</h2><p>Add your Facebook, website, LinkedIn, or any other profile links.</p></div></div>
+              <div className="intake-profile-links">
+                {values.profileLinks.map((link, index) => (
+                  <div key={index} className="intake-profile-link-row">
+                    <div className="sales-intake-input"><Link2 size={16} /><input type="url" value={link} onChange={(event) => updateProfileLink(index, event.target.value)} placeholder="https://facebook.com/yourbusiness" /></div>
+                    {values.profileLinks.length > 1 && (
+                      <button className="intake-profile-link-remove" type="button" aria-label="Remove link" onClick={() => removeProfileLink(index)}><Trash2 size={14} /></button>
+                    )}
+                  </div>
+                ))}
+                <button className="button secondary intake-add-link-btn" type="button" onClick={addProfileLink}><Plus size={14} /> Add another link</button>
+              </div>
+
+              <div className="sales-intake-divider" />
+              <div className="client-intake-section-heading compact"><div><p className="eyebrow">Documents</p><h2>Upload supporting files</h2><p>Share contracts, briefs, or any documents for the team to review. Max 5 files, 10 MB each.</p></div></div>
+              <div className="intake-document-upload">
+                <label className="intake-upload-area">
+                  <Upload size={20} />
+                  <span>Click to upload or drag files here</span>
+                  <small>PDF, DOC, DOCX, XLS, XLSX, PNG, JPG — up to 10 MB each</small>
+                  <input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" onChange={(event) => handleDocuments(event.target.files)} className="sr-only" />
+                </label>
+                {documents.length > 0 && (
+                  <div className="intake-document-list">
+                    {documents.map((file, index) => (
+                      <div key={`${file.name}-${index}`} className="intake-document-item">
+                        <span className="intake-document-name">{file.name}</span>
+                        <span className="intake-document-size">{(file.size / 1024).toFixed(0)} KB</span>
+                        <button type="button" className="intake-document-remove" aria-label={`Remove ${file.name}`} onClick={() => removeDocument(index)}><Trash2 size={13} /></button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="sales-intake-divider" />
@@ -249,6 +331,16 @@ export function ClientAccessRequestForm() {
                   <select className={errors.reportingPackage ? "has-error" : ""} value={values.reportingPackage} onChange={(event) => update("reportingPackage", event.target.value)}>{REPORTING_PACKAGE_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
                   {errors.reportingPackage ? <small className="sales-intake-error">{errors.reportingPackage}</small> : null}
                 </label>
+                <label>Report timeline <span>Required</span>
+                  <select value={values.reportTimeline} onChange={(event) => update("reportTimeline", event.target.value)}>{REPORT_TIMELINE_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
+                  <small>How often you want to receive performance reports.</small>
+                </label>
+                {values.reportingPackage === "CUSTOM" && (
+                  <label className="sales-intake-field-wide">Custom services <span>Required for custom package</span>
+                    <textarea value={values.customServices} onChange={(event) => update("customServices", event.target.value)} maxLength={2000} rows={3} placeholder="Describe the services you need — e.g. content audits, backlink monitoring, citation management, custom keyword tracking…" />
+                    <small>Tell us exactly what reporting or SEO services you are looking for.</small>
+                  </label>
+                )}
                 <label>Google connection plan <span>Optional</span>
                   <select className={errors.googleAccess ? "has-error" : ""} value={values.googleAccess} onChange={(event) => update("googleAccess", event.target.value)}>{GOOGLE_ACCESS_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
                   {errors.googleAccess ? <small className="sales-intake-error">{errors.googleAccess}</small> : <small>Google authorization happens later. Never share a password.</small>}
