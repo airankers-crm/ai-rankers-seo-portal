@@ -1821,6 +1821,39 @@ button:focus-visible, a:focus-visible { outline: 3px solid rgba(111,63,181,.28);
 .goal-empty div { display: grid; gap: 4px; }
 .goal-empty strong { color: var(--ink); font-size: 11px; }
 .goal-empty p { margin: 0; font-size: 10px; line-height: 1.45; }
+.admin-goals-page { margin-top: 8px; }
+.admin-goals-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+.admin-goals-stat { padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); }
+.admin-goals-stat-value { display: block; color: var(--navy); font-family: "Manrope", sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -.03em; }
+.admin-goals-stat-active { color: var(--teal); }
+.admin-goals-stat-achieved { color: #148f83; }
+.admin-goals-stat-paused { color: var(--muted); }
+.admin-goals-stat-label { color: var(--muted); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.admin-goals-filters { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+.admin-goals-filter-btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 7px; color: var(--muted); background: white; font-size: 11px; font-weight: 600; cursor: pointer; transition: all .15s ease; }
+.admin-goals-filter-btn:hover { border-color: var(--orange); color: var(--ink); }
+.admin-goals-filter-btn.active { border-color: var(--orange); background: var(--orange-soft); color: var(--orange); }
+.admin-goals-filter-count { font-size: 10px; opacity: .7; }
+.admin-goals-list { display: grid; gap: 8px; }
+.admin-goal-card { border: 1px solid var(--line); border-radius: 11px; background: white; overflow: hidden; transition: box-shadow .15s ease; }
+.admin-goal-card:hover { box-shadow: 0 1px 4px rgba(0,0,0,.04); }
+.admin-goal-card.expanded { border-color: var(--orange); box-shadow: 0 1px 6px rgba(242,107,56,.08); }
+.admin-goal-card-main { display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; user-select: none; }
+.admin-goal-card-left { display: flex; align-items: center; gap: 10px; flex: 0 0 220px; min-width: 0; }
+.admin-goal-card-info { display: grid; gap: 2px; min-width: 0; }
+.admin-goal-card-info strong { color: var(--ink); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.admin-goal-card-client { color: var(--muted); font-size: 10px; }
+.admin-goal-card-metrics { display: flex; gap: 16px; flex: 1; min-width: 0; }
+.admin-goal-card-metric { display: grid; gap: 2px; }
+.admin-goal-card-metric-label { color: var(--subtle); font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.admin-goal-card-metric span:last-child { color: var(--ink); font-size: 11px; font-weight: 600; }
+.admin-goal-card-right { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }
+.admin-goal-card-detail { padding: 0 14px 14px; }
+.admin-goal-card-progress-row { margin-bottom: 10px; }
+.admin-goal-card-description { margin: 0 0 8px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.admin-goal-card-meta { color: var(--muted); font-size: 10px; margin-bottom: 10px; }
+.admin-goal-card-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.admin-goal-card-actions .button.small { padding: 5px 10px; font-size: 10px; gap: 4px; }
 .goal-management { padding: 20px; }
 .goal-management-toolbar { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin: 8px 0 14px; }
 .goal-form { display: grid; gap: 12px; margin-bottom: 15px; padding: 15px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); }

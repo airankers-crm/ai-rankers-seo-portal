@@ -64,6 +64,10 @@ const portalNavGroups: NavGroup[] = [
     ],
   },
   {
+    label: "Performance",
+    items: [{ label: "Goals", href: "/portal/goals", icon: Target }],
+  },
+  {
     label: "Support",
     items: [{ label: "Feedback", href: "/portal/feedback", icon: MessageCircle }],
   },
