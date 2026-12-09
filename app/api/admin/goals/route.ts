@@ -42,10 +42,13 @@ export async function GET(request: Request) {
     rows: goals.map((g) => ({
       id: g.id,
       goal: g.name,
+      client: g.client.businessName,
       metric: g.metric?.name ?? "Manual",
-      progress: g.status === "ACHIEVED" ? "100%" : `${g.target.toString()} target`,
+      target: g.target.toString(),
+      condition: g.condition,
+      startDate: g.startDate.toISOString(),
+      endDate: g.endDate.toISOString(),
       status: g.status.charAt(0) + g.status.slice(1).toLowerCase(),
-      clientName: g.client.businessName,
     })),
   }, { headers: { "Cache-Control": "no-store" } });
 }
