@@ -25,8 +25,12 @@ import {
   RefreshCw,
   Settings2,
   ShieldCheck,
+  Target,
   UsersRound,
   LineChart,
+  Phone,
+  Calendar,
+  Contact,
   X,
 } from "lucide-react";
 import { CommandPalette } from "./command-palette";
@@ -101,6 +105,15 @@ const adminNavGroups: NavGroup[] = [
       { label: "Users", href: "/admin/users", icon: UsersRound },
       { label: "Integrations", href: "/admin/integrations", icon: Settings2 },
       { label: "Settings", href: "/admin/settings", icon: ShieldCheck },
+    ],
+  },
+  {
+    label: "CRM",
+    items: [
+      { label: "Goals", href: "/admin/goals", icon: Target },
+      { label: "Contacts", href: "/admin/contacts", icon: Contact },
+      { label: "Appointments", href: "/admin/appointments", icon: Calendar },
+      { label: "Calls", href: "/admin/calls", icon: Phone },
     ],
   },
   {
