@@ -28,9 +28,6 @@ import {
   Target,
   UsersRound,
   LineChart,
-  Phone,
-  Calendar,
-  Contact,
   X,
 } from "lucide-react";
 import { CommandPalette } from "./command-palette";
@@ -111,9 +108,6 @@ const adminNavGroups: NavGroup[] = [
     label: "CRM",
     items: [
       { label: "Goals", href: "/admin/goals", icon: Target },
-      { label: "Contacts", href: "/admin/contacts", icon: Contact },
-      { label: "Appointments", href: "/admin/appointments", icon: Calendar },
-      { label: "Calls", href: "/admin/calls", icon: Phone },
     ],
   },
   {
