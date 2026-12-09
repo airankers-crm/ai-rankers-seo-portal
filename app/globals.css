@@ -3556,6 +3556,17 @@ button:focus-visible, a:focus-visible { outline: 3px solid rgba(111,63,181,.28);
 .screen-toggle-list { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 .screen-toggle-row { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 11px; color: var(--ink); }
 .screen-toggle-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--brand-purple, #4a238d); cursor: pointer; }
+.create-user-btn { white-space: nowrap; }
+.create-user-form { display: grid; gap: 14px; padding: 16px; border: 1px solid var(--brand-purple-light, #d9d1f4); border-radius: 10px; background: var(--surface); margin-bottom: 6px; }
+.create-user-heading strong { color: var(--ink); font-size: 12px; }
+.create-user-heading p { margin: 4px 0 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
+.create-user-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.create-user-field { display: grid; gap: 4px; color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.create-user-field input,
+.create-user-field select { font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; padding: 7px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--ink); }
+.create-user-field input:focus,
+.create-user-field select:focus { border-color: var(--brand-purple, #4a238d); outline: none; box-shadow: 0 0 0 2px rgba(74, 35, 141, .12); }
+.create-user-actions { display: flex; gap: 8px; }
 .user-password-panel { display: grid; grid-template-columns: minmax(180px, 1.5fr) minmax(160px, 1fr) minmax(160px, 1fr) auto minmax(180px, auto); gap: 10px; align-items: end; grid-column: 1 / -1; padding: 12px; border: 1px solid #d9d1f4; border-radius: 8px; background: var(--surface); }
 .user-password-panel > div:first-child { align-self: start; }
 .user-password-panel > div:first-child strong { color: var(--ink); font-size: 11px; }
