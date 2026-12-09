@@ -14,6 +14,7 @@ export default async function UnifiedLoginPage({
       mode="sign-in"
       audience={audience}
       redirectTo={params.redirectTo || defaultRedirect}
+      turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""}
     />
   );
 }

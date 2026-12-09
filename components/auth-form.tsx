@@ -8,6 +8,7 @@ import { AlertCircle, Check, Eye, EyeOff, Loader2, LockKeyhole, Mail, ShieldChec
 import { createAuthClient } from "@neon/auth/next";
 import { BinaryOrbitsBackground } from "./binary-orbits-background";
 import { ThemeToggle } from "./theme-toggle";
+import { TurnstileWidget } from "./turnstile-widget";
 
 const authClient = createAuthClient();
 
@@ -57,10 +58,12 @@ export function AuthForm({
   mode,
   redirectTo,
   audience = "client",
+  turnstileSiteKey = "",
 }: {
   mode: "sign-in" | "sign-up";
   redirectTo: string;
   audience?: AuthAudience;
+  turnstileSiteKey?: string;
 }) {
   const router = useRouter();
   const [name, setName] = useState("");
@@ -76,6 +79,7 @@ export function AuthForm({
   const [rippleKey, setRippleKey] = useState(0);
   const [rememberMe, setRememberMe] = useState(true);
   const [redirecting, setRedirecting] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
 
   const isSignIn = mode === "sign-in";
   const content = audienceContent[audience];
@@ -118,6 +122,25 @@ export function AuthForm({
     setRippleKey((current) => current + 1);
 
     try {
+      if (turnstileSiteKey && !turnstileToken) {
+        setError("Please complete the security verification.");
+        return;
+      }
+
+      if (turnstileSiteKey && turnstileToken) {
+        const captchaCheck = await fetch("/api/auth/verify-captcha", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ token: turnstileToken }),
+        });
+        const captchaResult = await captchaCheck.json() as { success: boolean; error?: string };
+        if (!captchaResult.success) {
+          setError(captchaResult.error ?? "Security verification failed. Please try again.");
+          setTurnstileToken("");
+          return;
+        }
+      }
+
       const result = isSignIn
         ? await authClient.signIn.email({ email, password })
         : await authClient.signUp.email({ name, email, password });
@@ -245,6 +268,7 @@ export function AuthForm({
                 <span className="auth-remember-label">Remember this device</span>
               </label>
             )}
+            <TurnstileWidget siteKey={turnstileSiteKey} onToken={setTurnstileToken} onExpire={() => setTurnstileToken("")} />
             {error && <p className="auth-error" role="alert">{error}</p>}
             {success ? <p className="auth-success" role="status">{success}</p> : null}
             <button className="button primary auth-submit" disabled={pending} aria-busy={pending}>
