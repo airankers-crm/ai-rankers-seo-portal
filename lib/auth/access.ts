@@ -72,6 +72,7 @@ export const PORTAL_SCREENS = [
   { id: "gbp", label: "GBP", path: "/portal/gbp" },
   { id: "reports", label: "Reports", path: "/portal/reports" },
   { id: "feedback", label: "Feedback", path: "/portal/feedback" },
+  { id: "goals", label: "Goals", path: "/portal/goals" },
   { id: "settings", label: "Settings", path: "/portal/settings" },
 ] as const;
 

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
 import { requireAdminAccess } from "@/lib/auth/access";
+import { createNotification } from "@/lib/notifications/service";
 
 export const dynamic = "force-dynamic";
 
@@ -20,5 +21,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   const annotation = await prisma.goalAnnotation.create({ data: { goalId, createdById: access.user.id, title, body: body?.body?.trim() || null, happenedAt, isVisible: body?.isVisible ?? true } });
   await prisma.auditLog.create({ data: { clientId, actorId: access.user.id, action: "GOAL_ANNOTATION_CREATED", entityType: "GoalAnnotation", entityId: annotation.id, after: { goalId, title: annotation.title, happenedAt: annotation.happenedAt.toISOString(), isVisible: annotation.isVisible } } });
+  if (annotation.isVisible) {
+    await createNotification({ clientId, type: "MILESTONE", title: "New milestone", body: `A milestone was added to your goals: ${annotation.title}`, dedupeKey: `milestone:${annotation.id}` }).catch(() => {});
+  }
   return NextResponse.json({ annotation }, { status: 201 });
 }

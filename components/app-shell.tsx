@@ -130,6 +130,7 @@ const screenIdByPath: Record<string, string> = {
   "/portal/gbp": "gbp",
   "/portal/reports": "reports",
   "/portal/feedback": "feedback",
+  "/portal/goals": "goals",
   "/portal/settings": "settings",
 };
 

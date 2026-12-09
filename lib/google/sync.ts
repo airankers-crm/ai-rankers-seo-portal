@@ -5,7 +5,7 @@ import { provisionGoogleMetrics } from "./provision";
 import { fetchGa4Metrics, fetchGbpMetrics, fetchGscMetrics, getGoogleSyncWindow, type GoogleMetricPoint, type GoogleProviderResult } from "./reporting";
 import { GoogleOAuthError } from "./oauth";
 import { getGoogleAccessToken } from "./tokens";
-import { evaluateGoalAchievements } from "../notifications/service";
+import { createNotification, evaluateGoalAchievements } from "../notifications/service";
 
 export type GoogleSyncMode = "INITIAL_BACKFILL" | "MANUAL" | "SCHEDULED";
 
@@ -210,6 +210,15 @@ export async function syncGoogleClient(clientId: string, mode: GoogleSyncMode): 
     });
 
     if (counts.written > 0 && status !== "FAILED") {
+      try {
+        await createNotification({
+          clientId,
+          type: "SYNC",
+          title: "Data updated",
+          body: `Your SEO metrics have been refreshed with ${counts.written} new data point${counts.written === 1 ? "" : "s"}.`,
+          dedupeKey: `sync:${clientId}:${completedAt.toISOString().slice(0, 10)}`,
+        });
+      } catch {}
       try {
         await evaluateGoalAchievements(clientId);
       } catch (error) {

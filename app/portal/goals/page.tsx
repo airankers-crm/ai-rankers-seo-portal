@@ -1,12 +1,12 @@
 import { prisma } from "@ai-rankers/db";
 import { AppShell } from "../../../components/app-shell";
 import { GoalHighlights, type PortalGoal } from "../../../components/goal-highlights";
-import { requirePortalAccess } from "../../../lib/auth/access";
+import { requireScreenAccess } from "../../../lib/auth/access";
 
 export const dynamic = "force-dynamic";
 
 export default async function PortalGoalsPage() {
-  const access = await requirePortalAccess();
+  const access = await requireScreenAccess("goals");
   const clientId = access.user?.clientId ?? "__no_client__";
 
   const client = await prisma.client.findUnique({
