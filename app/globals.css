@@ -4829,6 +4829,17 @@ html[data-portal-motion="reduced"] .portal-shell *::after { scroll-behavior: aut
 .integration-quota-bar { display: block; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
 .integration-quota-fill { display: block; height: 100%; border-radius: 4px; background: var(--brand-purple, #4a238d); transition: width .3s ease; }
 .integration-quota-label { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; }
+.integration-schedule-section { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.integration-schedule-heading strong { display: block; color: var(--ink); font-size: 11px; }
+.integration-schedule-heading p { margin: 2px 0 0; color: var(--muted); font-size: 10px; }
+.integration-schedule-days { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.integration-day-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 16px; font-size: 11px; color: var(--muted); cursor: pointer; transition: all .15s ease; user-select: none; }
+.integration-day-chip input { display: none; }
+.integration-day-chip.is-active { background: var(--brand-purple, #4a238d); color: #fff; border-color: var(--brand-purple, #4a238d); }
+.integration-schedule-time { display: flex; align-items: end; gap: 10px; margin-top: 12px; }
+.integration-schedule-to { color: var(--muted); font-size: 11px; padding-bottom: 8px; }
+.integration-quota-field input[type="time"] { font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; padding: 7px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--ink); width: 130px; }
+.integration-quota-field input[type="time"]:focus { border-color: var(--brand-purple, #4a238d); outline: none; box-shadow: 0 0 0 2px rgba(74, 35, 141, .12); }
 .integration-discover-note { display: flex; align-items: center; gap: 8px; padding: 10px 12px; margin-top: 13px; border: 1px dashed #cbd7e5; border-radius: 8px; color: var(--muted); background: var(--surface-alt); font-size: 10px; }
 .integration-resource-footer { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding-top: 17px; margin-top: 16px; border-top: 1px solid var(--line); }
 .integration-resource-footer > span { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 10px; }

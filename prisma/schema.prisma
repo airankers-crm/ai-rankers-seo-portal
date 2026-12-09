@@ -711,6 +711,9 @@ model GoogleIntegration {
   dailyApiLimit         Int                     @default(10000)
   dailyApiUsage         Int                     @default(0)
   apiUsageResetAt       DateTime?
+  syncAllowedDays       Int[]                   @default([0, 1, 2, 3, 4, 5, 6])
+  syncWindowStart       String?                 @default("00:00")
+  syncWindowEnd         String?                 @default("23:59")
   connectedAt           DateTime?
   disconnectedAt        DateTime?
   client                Client                  @relation(fields: [clientId], references: [id], onDelete: Cascade)

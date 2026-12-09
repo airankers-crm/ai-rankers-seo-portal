@@ -43,6 +43,9 @@ export default async function AdminIntegrationsPage({ searchParams }: { searchPa
       lastErrorMessage: client.googleIntegration?.lastErrorMessage ?? null,
       dailyApiLimit: client.googleIntegration?.dailyApiLimit ?? 10000,
       dailyApiUsage: client.googleIntegration?.dailyApiUsage ?? 0,
+      syncAllowedDays: client.googleIntegration?.syncAllowedDays ?? [0, 1, 2, 3, 4, 5, 6],
+      syncWindowStart: client.googleIntegration?.syncWindowStart ?? "00:00",
+      syncWindowEnd: client.googleIntegration?.syncWindowEnd ?? "23:59",
     }))}
   />;
 }

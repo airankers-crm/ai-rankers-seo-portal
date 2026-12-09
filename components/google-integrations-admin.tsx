@@ -19,6 +19,9 @@ type IntegrationRow = {
   lastErrorMessage: string | null;
   dailyApiLimit: number;
   dailyApiUsage: number;
+  syncAllowedDays: number[];
+  syncWindowStart: string;
+  syncWindowEnd: string;
 };
 
 type Resources = {
@@ -54,6 +57,9 @@ export function GoogleIntegrationsAdmin({ clients, queryMessage, workspaceTimezo
   const [gbpAccountId, setGbpAccountId] = useState(selected?.gbpAccountId ?? "");
   const [gbpLocationId, setGbpLocationId] = useState(selected?.gbpLocationId ?? "");
   const [dailyApiLimit, setDailyApiLimit] = useState(selected?.dailyApiLimit ?? 10000);
+  const [syncAllowedDays, setSyncAllowedDays] = useState(selected?.syncAllowedDays ?? [0, 1, 2, 3, 4, 5, 6]);
+  const [syncWindowStart, setSyncWindowStart] = useState(selected?.syncWindowStart ?? "00:00");
+  const [syncWindowEnd, setSyncWindowEnd] = useState(selected?.syncWindowEnd ?? "23:59");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(queryMessage ?? "");
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
@@ -67,6 +73,9 @@ export function GoogleIntegrationsAdmin({ clients, queryMessage, workspaceTimezo
     setGbpAccountId(next?.gbpAccountId ?? "");
     setGbpLocationId(next?.gbpLocationId ?? "");
     setDailyApiLimit(next?.dailyApiLimit ?? 10000);
+    setSyncAllowedDays(next?.syncAllowedDays ?? [0, 1, 2, 3, 4, 5, 6]);
+    setSyncWindowStart(next?.syncWindowStart ?? "00:00");
+    setSyncWindowEnd(next?.syncWindowEnd ?? "23:59");
     setMessage("");
   }
 
@@ -91,7 +100,7 @@ export function GoogleIntegrationsAdmin({ clients, queryMessage, workspaceTimezo
     if (!selected) return;
     setBusy(true);
     try {
-      const response = await fetch("/api/integrations/google/config", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ clientId: selected.id, ga4PropertyId, gscSiteUrl, gbpAccountId, gbpLocationId, dailyApiLimit }) });
+      const response = await fetch("/api/integrations/google/config", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ clientId: selected.id, ga4PropertyId, gscSiteUrl, gbpAccountId, gbpLocationId, dailyApiLimit, syncAllowedDays, syncWindowStart, syncWindowEnd }) });
       const payload = await response.json() as { error?: string };
       if (!response.ok) throw new Error(payload.error ?? "Google configuration could not be saved.");
       setMessage("Google resource selections saved.");
@@ -171,6 +180,15 @@ export function GoogleIntegrationsAdmin({ clients, queryMessage, workspaceTimezo
               <div className="integration-quota-controls">
                 <label className="integration-quota-field"><span>Daily limit</span><input type="number" min={100} max={100000} step={100} value={dailyApiLimit} onChange={(event) => setDailyApiLimit(Math.max(100, Math.min(100000, Number(event.target.value) || 10000)))} disabled={busy} /></label>
                 <div className="integration-quota-usage"><span className="integration-quota-bar"><span className="integration-quota-fill" style={{ width: `${Math.min(100, (selected.dailyApiUsage / dailyApiLimit) * 100)}%` }} /></span><span className="integration-quota-label">{selected.dailyApiUsage.toLocaleString()} / {dailyApiLimit.toLocaleString()} calls used today</span></div>
+              </div>
+              <div className="integration-schedule-section">
+                <div className="integration-schedule-heading"><strong>Sync schedule</strong><p>Choose which days and hours syncing is allowed.</p></div>
+                <div className="integration-schedule-days">{[["Sun", 0], ["Mon", 1], ["Tue", 2], ["Wed", 3], ["Thu", 4], ["Fri", 5], ["Sat", 6]].map(([label, day]) => <label key={day as number} className={`integration-day-chip ${syncAllowedDays.includes(day as number) ? "is-active" : ""}`}><input type="checkbox" checked={syncAllowedDays.includes(day as number)} onChange={(event) => setSyncAllowedDays(event.target.checked ? [...syncAllowedDays, day as number].sort() : syncAllowedDays.filter((d) => d !== day))} disabled={busy} />{label}</label>)}</div>
+                <div className="integration-schedule-time">
+                  <label className="integration-quota-field"><span>Start time</span><input type="time" value={syncWindowStart} onChange={(event) => setSyncWindowStart(event.target.value)} disabled={busy} /></label>
+                  <span className="integration-schedule-to">to</span>
+                  <label className="integration-quota-field"><span>End time</span><input type="time" value={syncWindowEnd} onChange={(event) => setSyncWindowEnd(event.target.value)} disabled={busy} /></label>
+                </div>
               </div>
             </div>
             {!resources ? <div className="integration-discover-note"><Database size={15} /><span>Discover Google resources to unlock the selectors for this workspace.</span></div> : null}

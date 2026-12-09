@@ -167,6 +167,20 @@ export async function syncGoogleClient(clientId: string, mode: GoogleSyncMode): 
   if (integration.dailyApiUsage >= integration.dailyApiLimit) {
     throw new GoogleOAuthError("GOOGLE_QUOTA_EXCEEDED", `Daily API limit of ${integration.dailyApiLimit.toLocaleString()} calls has been reached for this client. The quota resets in 24 hours.`, 429);
   }
+  const currentDay = now.getDay();
+  if (integration.syncAllowedDays.length > 0 && !integration.syncAllowedDays.includes(currentDay)) {
+    const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    throw new GoogleOAuthError("GOOGLE_SYNC_DAY_BLOCKED", `Syncing is not allowed on ${dayNames[currentDay]}. Allowed days: ${integration.syncAllowedDays.map((d) => dayNames[d]).join(", ")}.`, 429);
+  }
+  if (integration.syncWindowStart && integration.syncWindowEnd) {
+    const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    const inWindow = integration.syncWindowStart <= integration.syncWindowEnd
+      ? hhmm >= integration.syncWindowStart && hhmm <= integration.syncWindowEnd
+      : hhmm >= integration.syncWindowStart || hhmm <= integration.syncWindowEnd;
+    if (!inWindow) {
+      throw new GoogleOAuthError("GOOGLE_SYNC_TIME_BLOCKED", `Syncing is only allowed between ${integration.syncWindowStart} and ${integration.syncWindowEnd}.`, 429);
+    }
+  }
 
   const run = await prisma.integrationSyncRun.create({ data: { integrationId: integration.id, clientId, mode, status: "RUNNING" } });
   await prisma.googleIntegration.update({ where: { id: integration.id }, data: { lastAttemptedAt: now, apiUsageResetAt: integration.apiUsageResetAt ?? now } });
