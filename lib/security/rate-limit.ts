@@ -52,6 +52,9 @@ export function checkRateLimit(
         status: 429,
         headers: {
           "Retry-After": String(retryAfter),
+          "X-RateLimit-Limit": String(max),
+          "X-RateLimit-Remaining": "0",
+          "X-RateLimit-Reset": String(Math.ceil(entry.resetAt / 1000)),
           "Cache-Control": "no-store",
         },
       },
@@ -60,3 +63,11 @@ export function checkRateLimit(
 
   return null;
 }
+
+export const RATE_LIMITS = {
+  auth:      { key: "auth",      windowMs: 60_000,  max: 10  },
+  apiWrite:  { key: "api-write", windowMs: 60_000,  max: 40  },
+  apiRead:   { key: "api-read",  windowMs: 60_000,  max: 120 },
+  page:      { key: "page",      windowMs: 60_000,  max: 60  },
+  login:     { key: "login",     windowMs: 300_000, max: 5   },
+} as const;
