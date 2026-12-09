@@ -708,6 +708,9 @@ model GoogleIntegration {
   lastAttemptedAt       DateTime?
   lastErrorCode         String?
   lastErrorMessage      String?
+  dailyApiLimit         Int                     @default(10000)
+  dailyApiUsage         Int                     @default(0)
+  apiUsageResetAt       DateTime?
   connectedAt           DateTime?
   disconnectedAt        DateTime?
   client                Client                  @relation(fields: [clientId], references: [id], onDelete: Cascade)

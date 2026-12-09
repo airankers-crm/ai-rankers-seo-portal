@@ -41,6 +41,8 @@ export default async function AdminIntegrationsPage({ searchParams }: { searchPa
       gbpLocationId: client.googleIntegration?.gbpLocationId ?? null,
       lastSyncedAt: client.googleIntegration?.lastSyncedAt?.toISOString() ?? null,
       lastErrorMessage: client.googleIntegration?.lastErrorMessage ?? null,
+      dailyApiLimit: client.googleIntegration?.dailyApiLimit ?? 10000,
+      dailyApiUsage: client.googleIntegration?.dailyApiUsage ?? 0,
     }))}
   />;
 }

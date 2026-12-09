@@ -4817,6 +4817,18 @@ html[data-portal-motion="reduced"] .portal-shell *::after { scroll-behavior: aut
 .integration-resource-copy::after { position: absolute; right: 10px; bottom: 11px; color: var(--muted); content: "⌄"; font-size: 14px; line-height: 1; pointer-events: none; }
 .integration-resource-copy select:focus { border-color: var(--brand-purple-bright); box-shadow: 0 0 0 3px var(--brand-purple-soft); }
 .integration-resource-copy select:disabled { color: #8792a1; background: #f7f9fb; cursor: not-allowed; }
+.integration-quota-section { padding: 16px; margin-top: 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-alt); }
+.integration-quota-heading { display: flex; align-items: flex-start; gap: 10px; color: var(--brand-purple, #4a238d); }
+.integration-quota-heading strong { display: block; color: var(--ink); font-size: 12px; }
+.integration-quota-heading p { margin: 3px 0 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
+.integration-quota-controls { display: flex; align-items: center; gap: 20px; margin-top: 12px; flex-wrap: wrap; }
+.integration-quota-field { display: grid; gap: 4px; color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; min-width: 140px; }
+.integration-quota-field input { font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; padding: 7px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--ink); width: 140px; }
+.integration-quota-field input:focus { border-color: var(--brand-purple, #4a238d); outline: none; box-shadow: 0 0 0 2px rgba(74, 35, 141, .12); }
+.integration-quota-usage { flex: 1; min-width: 200px; }
+.integration-quota-bar { display: block; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.integration-quota-fill { display: block; height: 100%; border-radius: 4px; background: var(--brand-purple, #4a238d); transition: width .3s ease; }
+.integration-quota-label { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; }
 .integration-discover-note { display: flex; align-items: center; gap: 8px; padding: 10px 12px; margin-top: 13px; border: 1px dashed #cbd7e5; border-radius: 8px; color: var(--muted); background: var(--surface-alt); font-size: 10px; }
 .integration-resource-footer { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding-top: 17px; margin-top: 16px; border-top: 1px solid var(--line); }
 .integration-resource-footer > span { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 10px; }

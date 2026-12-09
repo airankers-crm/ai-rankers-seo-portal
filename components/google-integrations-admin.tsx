@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BarChart3, Building2, CheckCircle2, Clock3, Database, Globe2, Link2, MapPin, RefreshCw, Search, ShieldCheck, Unplug } from "lucide-react";
+import { Activity, BarChart3, Building2, CheckCircle2, Clock3, Database, Globe2, Link2, MapPin, RefreshCw, Search, ShieldCheck, Unplug } from "lucide-react";
 import { AppShell } from "./app-shell";
 import { ConfirmDialog } from "./ui/confirm-dialog";
 
@@ -17,6 +17,8 @@ type IntegrationRow = {
   gbpLocationId: string | null;
   lastSyncedAt: string | null;
   lastErrorMessage: string | null;
+  dailyApiLimit: number;
+  dailyApiUsage: number;
 };
 
 type Resources = {
@@ -51,6 +53,7 @@ export function GoogleIntegrationsAdmin({ clients, queryMessage, workspaceTimezo
   const [gscSiteUrl, setGscSiteUrl] = useState(selected?.gscSiteUrl ?? "");
   const [gbpAccountId, setGbpAccountId] = useState(selected?.gbpAccountId ?? "");
   const [gbpLocationId, setGbpLocationId] = useState(selected?.gbpLocationId ?? "");
+  const [dailyApiLimit, setDailyApiLimit] = useState(selected?.dailyApiLimit ?? 10000);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(queryMessage ?? "");
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
@@ -63,6 +66,7 @@ export function GoogleIntegrationsAdmin({ clients, queryMessage, workspaceTimezo
     setGscSiteUrl(next?.gscSiteUrl ?? "");
     setGbpAccountId(next?.gbpAccountId ?? "");
     setGbpLocationId(next?.gbpLocationId ?? "");
+    setDailyApiLimit(next?.dailyApiLimit ?? 10000);
     setMessage("");
   }
 
@@ -87,7 +91,7 @@ export function GoogleIntegrationsAdmin({ clients, queryMessage, workspaceTimezo
     if (!selected) return;
     setBusy(true);
     try {
-      const response = await fetch("/api/integrations/google/config", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ clientId: selected.id, ga4PropertyId, gscSiteUrl, gbpAccountId, gbpLocationId }) });
+      const response = await fetch("/api/integrations/google/config", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ clientId: selected.id, ga4PropertyId, gscSiteUrl, gbpAccountId, gbpLocationId, dailyApiLimit }) });
       const payload = await response.json() as { error?: string };
       if (!response.ok) throw new Error(payload.error ?? "Google configuration could not be saved.");
       setMessage("Google resource selections saved.");
@@ -161,6 +165,13 @@ export function GoogleIntegrationsAdmin({ clients, queryMessage, workspaceTimezo
               <label className="integration-resource-card"><span className="integration-resource-icon search"><Search size={17} /></span><span className="integration-resource-copy"><span className="integration-resource-title">Search Console site <small>Website GSC</small></span><span className="integration-resource-help">Search visibility and organic performance.</span><select value={gscSiteUrl} onChange={(event) => setGscSiteUrl(event.target.value)} disabled={!resources || busy}><option value="">Select a Search Console site</option>{!resources && gscSiteUrl ? <option value={gscSiteUrl}>{gscSiteUrl}</option> : null}{resources?.gscSites.map((site) => <option key={site.id} value={site.id}>{site.label}</option>)}</select></span></label>
               <label className="integration-resource-card"><span className="integration-resource-icon gbp"><MapPin size={17} /></span><span className="integration-resource-copy"><span className="integration-resource-title">GBP account <small>Local SEO</small></span><span className="integration-resource-help">Business Profile accounts and locations.</span><select value={gbpAccountId} onChange={(event) => { setGbpAccountId(event.target.value); setGbpLocationId(""); }} disabled={!resources || busy}><option value="">Select a GBP account</option>{!resources && gbpAccountId ? <option value={gbpAccountId}>{gbpAccountId}</option> : null}{resources?.gbpAccounts.map((account) => <option key={account.id} value={account.id}>{account.label}</option>)}</select></span></label>
               <label className="integration-resource-card"><span className="integration-resource-icon location"><Link2 size={17} /></span><span className="integration-resource-copy"><span className="integration-resource-title">GBP location <small>Local SEO</small></span><span className="integration-resource-help">The specific location used for reporting.</span><select value={gbpLocationId} onChange={(event) => setGbpLocationId(event.target.value)} disabled={!resources || !gbpAccountId || busy}><option value="">Select a GBP location</option>{!resources && gbpLocationId ? <option value={gbpLocationId}>{gbpLocationId}</option> : null}{resources?.gbpLocations.filter((location) => location.accountId === gbpAccountId).map((location) => <option key={location.id} value={location.id}>{location.label}</option>)}</select></span></label>
+            </div>
+            <div className="integration-quota-section">
+              <div className="integration-quota-heading"><Activity size={15} /><div><strong>API usage limit</strong><p>Set the maximum daily API calls for this client. Resets every 24 hours.</p></div></div>
+              <div className="integration-quota-controls">
+                <label className="integration-quota-field"><span>Daily limit</span><input type="number" min={100} max={100000} step={100} value={dailyApiLimit} onChange={(event) => setDailyApiLimit(Math.max(100, Math.min(100000, Number(event.target.value) || 10000)))} disabled={busy} /></label>
+                <div className="integration-quota-usage"><span className="integration-quota-bar"><span className="integration-quota-fill" style={{ width: `${Math.min(100, (selected.dailyApiUsage / dailyApiLimit) * 100)}%` }} /></span><span className="integration-quota-label">{selected.dailyApiUsage.toLocaleString()} / {dailyApiLimit.toLocaleString()} calls used today</span></div>
+              </div>
             </div>
             {!resources ? <div className="integration-discover-note"><Database size={15} /><span>Discover Google resources to unlock the selectors for this workspace.</span></div> : null}
             <div className="integration-resource-footer"><span>{selected.lastSyncedAt ? <><Clock3 size={14} /> Last synced {new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: workspaceTimezone }).format(new Date(selected.lastSyncedAt))}</> : <><Clock3 size={14} /> No sync recorded yet</>}</span><button className="button primary" type="button" onClick={saveConfiguration} disabled={!resources || busy}><CheckCircle2 size={14} /> Save resource selections</button></div>

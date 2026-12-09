@@ -10,6 +10,7 @@ type ConfigBody = {
   gscSiteUrl?: unknown;
   gbpAccountId?: unknown;
   gbpLocationId?: unknown;
+  dailyApiLimit?: unknown;
 };
 
 function optionalText(value: unknown, maxLength: number) {
@@ -27,11 +28,14 @@ export async function PATCH(request: Request) {
   const clientId = typeof body?.clientId === "string" ? body.clientId.trim() : "";
   if (!clientId) return NextResponse.json({ error: "clientId is required." }, { status: 400 });
 
+  const rawLimit = typeof body?.dailyApiLimit === "number" ? body.dailyApiLimit : null;
+  const dailyApiLimit = rawLimit !== null ? Math.max(100, Math.min(100000, Math.round(rawLimit))) : undefined;
   const values = {
     ga4PropertyId: optionalText(body?.ga4PropertyId, 160),
     gscSiteUrl: optionalText(body?.gscSiteUrl, 500),
     gbpAccountId: optionalText(body?.gbpAccountId, 200),
     gbpLocationId: optionalText(body?.gbpLocationId, 200),
+    ...(dailyApiLimit !== undefined ? { dailyApiLimit } : {}),
   };
   if (Object.values(values).some((value) => value === undefined)) return NextResponse.json({ error: "Google resource identifiers are invalid." }, { status: 400 });
 

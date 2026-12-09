@@ -159,8 +159,17 @@ export async function syncGoogleClient(clientId: string, mode: GoogleSyncMode): 
   const integration = await prisma.googleIntegration.findUnique({ where: { clientId } });
   if (!integration) throw new GoogleOAuthError("GOOGLE_INTEGRATION_NOT_FOUND", "Google is not connected for this client.", 404);
 
+  const now = new Date();
+  if (integration.apiUsageResetAt && integration.apiUsageResetAt.getTime() < now.getTime() - 86_400_000) {
+    await prisma.googleIntegration.update({ where: { id: integration.id }, data: { dailyApiUsage: 0, apiUsageResetAt: now } });
+    integration.dailyApiUsage = 0;
+  }
+  if (integration.dailyApiUsage >= integration.dailyApiLimit) {
+    throw new GoogleOAuthError("GOOGLE_QUOTA_EXCEEDED", `Daily API limit of ${integration.dailyApiLimit.toLocaleString()} calls has been reached for this client. The quota resets in 24 hours.`, 429);
+  }
+
   const run = await prisma.integrationSyncRun.create({ data: { integrationId: integration.id, clientId, mode, status: "RUNNING" } });
-  await prisma.googleIntegration.update({ where: { id: integration.id }, data: { lastAttemptedAt: new Date() } });
+  await prisma.googleIntegration.update({ where: { id: integration.id }, data: { lastAttemptedAt: now, apiUsageResetAt: integration.apiUsageResetAt ?? now } });
 
   try {
     const { accessToken } = await getGoogleAccessToken(clientId);
@@ -183,7 +192,7 @@ export async function syncGoogleClient(clientId: string, mode: GoogleSyncMode): 
 
     await prisma.$transaction(async (transaction) => {
       await transaction.integrationSyncRun.update({ where: { id: run.id }, data: { status, completedAt, rowsFetched, rowsWritten: counts.written, rowsSkipped: counts.skipped, rowsOverridden: counts.overridden, warningCount: warnings.length, errorMessage, errorDetails: warnings.length ? { warnings: warnings.slice(0, 20), providerErrors } : undefined } });
-      await transaction.googleIntegration.update({ where: { id: integration.id }, data: { lastAttemptedAt: completedAt, ...(successfulProviders > 0 ? { lastSyncedAt: completedAt } : {}), status: "CONNECTED", lastErrorCode: errorCode, lastErrorMessage: errorMessage } });
+      await transaction.googleIntegration.update({ where: { id: integration.id }, data: { lastAttemptedAt: completedAt, ...(successfulProviders > 0 ? { lastSyncedAt: completedAt } : {}), status: "CONNECTED", lastErrorCode: errorCode, lastErrorMessage: errorMessage, dailyApiUsage: { increment: configuredProviders.length } } });
     });
 
     if (counts.written > 0 && status !== "FAILED") {
