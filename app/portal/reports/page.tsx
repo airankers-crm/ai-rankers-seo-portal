@@ -22,6 +22,10 @@ export default async function ReportsPage() {
   });
 
   if (!client) {
+    if (access.preview) {
+      const { DEMO_CLIENT, demoReportsList } = await import("../../../lib/demo/portal-data");
+      return <ReportCenter clientName={DEMO_CLIENT.name} brandMark={DEMO_CLIENT.mark} brandAccent={DEMO_CLIENT.accent} reports={demoReportsList} />;
+    }
     return <ReportCenter clientName="Client workspace" brandMark="CL" brandAccent="#F26B38" reports={[]} />;
   }
 

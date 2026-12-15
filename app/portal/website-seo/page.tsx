@@ -35,7 +35,13 @@ export default async function WebsiteSeoPage() {
   const clientId = access.user?.clientId;
   const client = clientId ? await getCachedWebsiteSeoClient(clientId) : null;
 
-  if (!client) return <WebsiteSeoDashboard clientName="Client workspace" brandMark="CL" brandAccent="#F26B38" metrics={[]} rows={[]} />;
+  if (!client) {
+    if (access.preview) {
+      const { DEMO_CLIENT, demoWebsiteMetrics, demoWebsiteRows } = await import("../../../lib/demo/portal-data");
+      return <WebsiteSeoDashboard clientName={DEMO_CLIENT.name} brandMark={DEMO_CLIENT.mark} brandAccent={DEMO_CLIENT.accent} sectionName="Website GSC" isSectionPublished metrics={demoWebsiteMetrics} rows={demoWebsiteRows} />;
+    }
+    return <WebsiteSeoDashboard clientName="Client workspace" brandMark="CL" brandAccent="#F26B38" metrics={[]} rows={[]} />;
+  }
 
   const section = client.sections[0];
   const sectionIsPublished = Boolean(section?.isVisible && !section.isDraft);

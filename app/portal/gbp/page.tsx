@@ -37,7 +37,13 @@ export default async function GbpPage({ searchParams }: { searchParams?: Promise
   const clientId = access.user?.clientId;
   const client = clientId ? await getCachedGbpClient(clientId) : null;
 
-  if (!client) return <GbpPerformanceDashboard clientName="Client workspace" brandMark="CL" brandAccent="#F26B38" metrics={[]} rows={[]} connectionStatus="not-connected" />;
+  if (!client) {
+    if (access.preview) {
+      const { DEMO_CLIENT, demoGbpMetrics, demoGbpRows } = await import("../../../lib/demo/portal-data");
+      return <GbpPerformanceDashboard clientName={DEMO_CLIENT.name} brandMark={DEMO_CLIENT.mark} brandAccent={DEMO_CLIENT.accent} metrics={demoGbpMetrics} rows={demoGbpRows} connectionStatus="connected" isSectionPublished />;
+    }
+    return <GbpPerformanceDashboard clientName="Client workspace" brandMark="CL" brandAccent="#F26B38" metrics={[]} rows={[]} connectionStatus="not-connected" />;
+  }
 
   const section = client.sections[0];
   const sectionIsPublished = Boolean(section?.isVisible && !section.isDraft);

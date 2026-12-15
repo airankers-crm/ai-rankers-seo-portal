@@ -42,7 +42,13 @@ export default async function AnalyticsPage() {
   const clientId = access.user?.clientId;
   const client = clientId ? await getCachedAnalyticsClient(clientId) : null;
 
-  if (!client) return <AnalyticsDashboard clientName="Client workspace" brandMark="CL" brandAccent="#F26B38" metrics={[]} rows={[]} />;
+  if (!client) {
+    if (access.preview) {
+      const { DEMO_CLIENT, demoAnalyticsMetrics, demoAnalyticsRows } = await import("../../../lib/demo/portal-data");
+      return <AnalyticsDashboard clientName={DEMO_CLIENT.name} brandMark={DEMO_CLIENT.mark} brandAccent={DEMO_CLIENT.accent} metrics={demoAnalyticsMetrics} rows={demoAnalyticsRows} />;
+    }
+    return <AnalyticsDashboard clientName="Client workspace" brandMark="CL" brandAccent="#F26B38" metrics={[]} rows={[]} />;
+  }
 
   const metricMap = new Map(client.metrics.map((metric) => [metric.key, metric]));
   const metrics: AnalyticsMetric[] = metricConfig.map((config) => {
