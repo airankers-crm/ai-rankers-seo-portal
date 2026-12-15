@@ -40,7 +40,7 @@ export default async function PortalPage() {
     select: { id: true, businessName: true, brandMark: true, brandAccent: true },
   });
 
-  if (!client) return <PortalOverviewDashboard databaseData={{ businessName: "Client workspace", brandMark: "CL", brandAccent: "#F26B38", lastUpdated: "Not connected", defaultReportingWindow: workspaceSettings.defaultReportingWindow, metrics: {}, reports: [], goals: [] }} />;
+  if (!client) return <PortalOverviewDashboard databaseData={{ businessName: "Client workspace", brandMark: "CL", brandAccent: "#F26B38", lastUpdated: "Not connected", defaultReportingWindow: workspaceSettings.defaultReportingWindow, metrics: {}, reports: [], goals: [], isDemo: access.preview }} />;
 
   const portalData = await getCachedPortalData(client.id);
   if (!portalData) return <PortalOverviewDashboard databaseData={{ businessName: client.businessName, brandMark: client.brandMark, brandAccent: client.brandAccent, lastUpdated: "Not connected", defaultReportingWindow: workspaceSettings.defaultReportingWindow, metrics: {}, reports: [], goals: [] }} />;

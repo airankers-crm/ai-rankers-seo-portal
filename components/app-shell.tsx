@@ -35,6 +35,7 @@ import { ToastContainer } from "./toast";
 import { NotificationCenter } from "./notification-center";
 import { RouteProgress } from "./route-progress";
 import { ThemeToggle } from "./theme-toggle";
+import { DemoBanner } from "./demo-banner";
 
 type AppShellProps = {
   children: React.ReactNode;
@@ -46,6 +47,7 @@ type AppShellProps = {
   hiddenNav?: string[];
   allowedScreens?: string[];
   shellVariant?: "analytics" | "analytics-details";
+  isDemo?: boolean;
 };
 
 type PortalService = "website" | "analytics" | "gbp";
@@ -134,7 +136,7 @@ const screenIdByPath: Record<string, string> = {
   "/portal/settings": "settings",
 };
 
-export function AppShell({ children, mode, clientName, brandMark, brandAccent, activeNav, hiddenNav = [], allowedScreens: allowedScreensProp, shellVariant }: AppShellProps) {
+export function AppShell({ children, mode, clientName, brandMark, brandAccent, activeNav, hiddenNav = [], allowedScreens: allowedScreensProp, shellVariant, isDemo: isDemoProp }: AppShellProps) {
   const contextScreens = useAllowedScreens();
   const allowedScreens = allowedScreensProp ?? contextScreens;
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -143,6 +145,12 @@ export function AppShell({ children, mode, clientName, brandMark, brandAccent, a
   const [unreadReports, setUnreadReports] = useState(0);
   const [unreadFeedback, setUnreadFeedback] = useState(0);
   const [portalServices, setPortalServices] = useState<PortalServiceEntitlements | null>(null);
+  const [isDemo, setIsDemo] = useState(isDemoProp ?? false);
+
+  useEffect(() => {
+    if (isDemoProp !== undefined) return;
+    setIsDemo(document.cookie.includes("demo_session="));
+  }, [isDemoProp]);
   const pathname = usePathname();
   useEffect(() => {
     if (mode !== "portal" && mode !== "admin") return;
@@ -320,6 +328,7 @@ export function AppShell({ children, mode, clientName, brandMark, brandAccent, a
             </div>
           </div>
         </header>
+        {isDemo && <DemoBanner />}
         {children}
       </main>
       <CommandPalette mode={mode} />

@@ -1,7 +1,20 @@
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { prisma } from "@ai-rankers/db";
 import type { Role, User } from "@prisma/client";
 import { getSession, isAuthConfigured, requiresProductionAuth } from "./server";
+
+const DEMO_COOKIE = "demo_session";
+const DEMO_TOKEN = "ai-rankers-demo-2026";
+
+export async function isDemoSession(): Promise<boolean> {
+  try {
+    const jar = await cookies();
+    return jar.get(DEMO_COOKIE)?.value === DEMO_TOKEN;
+  } catch {
+    return false;
+  }
+}
 
 export async function getCurrentAppUser(): Promise<User | null> {
   const session = await getSession();
@@ -50,6 +63,10 @@ function requireActiveUser(user: User, scope: "portal" | "admin") {
 }
 
 export async function requirePortalAccess() {
+  if (await isDemoSession()) {
+    return { user: null, preview: true };
+  }
+
   if (!isAuthConfigured()) {
     if (requiresProductionAuth()) redirectForAuthFailure("portal", "configuration");
     return { user: null, preview: true };

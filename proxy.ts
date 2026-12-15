@@ -16,9 +16,11 @@ const publicRoutes = [
   "/auth/sign-in",
   "/auth/sign-up",
   "/auth/reset-password",
+  "/demo",
   "/privacy",
   "/terms",
   "/api/auth/redirect",
+  "/api/demo",
   "/api/client-intake",
   "/api/health/db",
   "/api/cron/google-sync",
@@ -100,6 +102,14 @@ export default function proxy(request: NextRequest) {
 
   const auth = getAuth();
   if (!auth) {
+    const response = NextResponse.next();
+    for (const [key, value] of Object.entries(securityHeaders)) response.headers.set(key, value);
+    return response;
+  }
+
+  const isPortalPath = pathname === "/portal" || pathname.startsWith("/portal/") || pathname.startsWith("/api/portal/");
+  const hasDemoCookie = request.cookies.get("demo_session")?.value === "ai-rankers-demo-2026";
+  if (isPortalPath && hasDemoCookie) {
     const response = NextResponse.next();
     for (const [key, value] of Object.entries(securityHeaders)) response.headers.set(key, value);
     return response;

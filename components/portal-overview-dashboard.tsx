@@ -16,7 +16,7 @@ import { PortalNotifications } from "./portal-notifications";
 import { ComparisonPeriodSelector, getComparisonLabel, type ComparisonPeriod } from "./comparison-period-selector";
 
 type PortalMetricSet = { organicTraffic?: DemoMetric; searchClicks?: DemoMetric; impressions?: DemoMetric; searchCtr?: DemoMetric; averagePosition?: DemoMetric; topTen?: DemoMetric; calls?: DemoMetric; gbpViews?: DemoMetric; gbpWebsiteClicks?: DemoMetric; gbpDirections?: DemoMetric; gbpReviews?: DemoMetric };
-export type PortalDatabaseData = { businessName: string; brandMark?: string | null; brandAccent?: string; lastUpdated?: string; defaultReportingWindow?: string; metrics: PortalMetricSet; reports: DemoReport[]; goals?: PortalGoal[] };
+export type PortalDatabaseData = { businessName: string; brandMark?: string | null; brandAccent?: string; lastUpdated?: string; defaultReportingWindow?: string; metrics: PortalMetricSet; reports: DemoReport[]; goals?: PortalGoal[]; isDemo?: boolean };
 type MetricKey = keyof PortalMetricSet;
 type FilterState = { source: "All sources" | DemoMetric["source"]; channel: "All channels" | "Organic search" | "Local / GBP" };
 
@@ -60,7 +60,8 @@ export function PortalOverviewDashboard({ databaseData }: { databaseData?: Porta
   const [comparisonPeriod, setComparisonPeriod] = useState<ComparisonPeriod>("previous_period");
   const [selectedReport, setSelectedReport] = useState<DemoReport | null>(null);
   const reportTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const metrics = databaseData ? {
+  const useDemo = !databaseData || databaseData.isDemo;
+  const metrics = useDemo ? demoMetrics : {
     organicTraffic: databaseData.metrics.organicTraffic ?? emptyMetric("ga4-organic-sessions", "Organic sessions", "GA4"),
     searchClicks: databaseData.metrics.searchClicks ?? emptyMetric("gsc-clicks", "Search clicks", "GSC"),
     impressions: databaseData.metrics.impressions ?? emptyMetric("gsc-impressions", "Search impressions", "GSC"),
@@ -72,14 +73,14 @@ export function PortalOverviewDashboard({ databaseData }: { databaseData?: Porta
     gbpWebsiteClicks: databaseData.metrics.gbpWebsiteClicks ?? emptyMetric("gbp-website-clicks", "Website clicks", "GBP"),
     gbpDirections: databaseData.metrics.gbpDirections ?? emptyMetric("gbp-directions", "Direction requests", "GBP"),
     gbpReviews: databaseData.metrics.gbpReviews ?? emptyMetric("gbp-reviews", "Reviews received", "GBP"),
-  } : demoMetrics;
-  const reports = databaseData ? databaseData.reports : demoReports;
+  };
+  const reports = useDemo ? demoReports : (databaseData?.reports ?? demoReports);
   const goals = databaseData?.goals ?? [];
-  const clientName = databaseData?.businessName ?? demoClient.businessName;
-  const brandMark = databaseData?.brandMark ?? clientName.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase();
+  const clientName = useDemo ? demoClient.businessName : (databaseData?.businessName ?? demoClient.businessName);
+  const brandMark = useDemo ? "TR" : (databaseData?.brandMark ?? clientName.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase());
   const brandAccent = databaseData?.brandAccent ?? "#F26B38";
   const query = searchQuery.trim().toLowerCase();
-  const visibleMetricKeys = new Set(metricMeta.filter(({ key, source, channel }) => Boolean(metrics[key]) && (!databaseData || Boolean(metrics[key]?.history.length)) && (filters.source === "All sources" || filters.source === source) && (filters.channel === "All channels" || filters.channel === channel) && (!query || `${metricLabels[key]} ${source}`.toLowerCase().includes(query))).map(({ key }) => key));
+  const visibleMetricKeys = new Set(metricMeta.filter(({ key, source, channel }) => Boolean(metrics[key]) && (useDemo || Boolean(metrics[key]?.history.length)) && (filters.source === "All sources" || filters.source === source) && (filters.channel === "All channels" || filters.channel === channel) && (!query || `${metricLabels[key]} ${source}`.toLowerCase().includes(query))).map(({ key }) => key));
   const activeChartKey = visibleMetricKeys.has(chartKey) ? chartKey : ([...visibleMetricKeys][0] ?? "organicTraffic");
   const chartMetric = metrics[activeChartKey] ?? metrics.organicTraffic ?? { id: "empty", label: "No data", value: 0, source: "GA4" as const, history: [] };
   const selectedDays = Math.max(1, Math.ceil((dateRange.end.getTime() - dateRange.start.getTime()) / 86_400_000) + 1);
@@ -94,7 +95,7 @@ export function PortalOverviewDashboard({ databaseData }: { databaseData?: Porta
 
   function resetFilters() { setDateRange(portalDateRange(databaseData?.defaultReportingWindow)); setFilters({ source: "All sources", channel: "All channels" }); setSearchQuery(""); setComparisonPeriod("previous_period"); }
 
-  return <AppShell mode="portal" clientName={clientName} brandMark={brandMark} brandAccent={brandAccent} activeNav="Overview"><div className="content overview-dashboard">
+  return <AppShell mode="portal" clientName={clientName} brandMark={brandMark} brandAccent={brandAccent} activeNav="Overview" isDemo={databaseData?.isDemo}><div className="content overview-dashboard">
     <div className="overview-heading"><div><p className="eyebrow">Client portal / Overview</p><h1>SEO performance overview</h1><p>{clientName} · A clear view of visibility, traffic, and local growth.</p></div></div>
     <PortalHeroStats organicTraffic={metrics.organicTraffic} searchClicks={metrics.searchClicks} topTen={metrics.topTen} lastUpdated={databaseData?.lastUpdated} />
     <PortalWelcomeBanner clientName={clientName} hasMetrics={hasReportingData} hasReports={reports.length > 0} hasGoals={goals.length > 0} />
