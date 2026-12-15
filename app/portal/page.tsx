@@ -40,7 +40,14 @@ export default async function PortalPage() {
     select: { id: true, businessName: true, brandMark: true, brandAccent: true },
   });
 
-  if (!client) return <PortalOverviewDashboard databaseData={{ businessName: "Client workspace", brandMark: "CL", brandAccent: "#F26B38", lastUpdated: "Not connected", defaultReportingWindow: workspaceSettings.defaultReportingWindow, metrics: {}, reports: [], goals: [], isDemo: access.preview }} />;
+  if (!client) {
+    if (access.preview) {
+      const { demoGoals, demoReportsList, DEMO_CLIENT } = await import("../../lib/demo/portal-data");
+      const { demoMetrics: coreDemoMetrics, demoReports: coreDemoReports } = await import("@ai-rankers/core");
+      return <PortalOverviewDashboard databaseData={{ businessName: DEMO_CLIENT.name, brandMark: DEMO_CLIENT.mark, brandAccent: DEMO_CLIENT.accent, lastUpdated: "Nov 4, 2026", defaultReportingWindow: workspaceSettings.defaultReportingWindow, metrics: coreDemoMetrics as any, reports: coreDemoReports, goals: demoGoals, isDemo: true }} />;
+    }
+    return <PortalOverviewDashboard databaseData={{ businessName: "Client workspace", brandMark: "CL", brandAccent: "#F26B38", lastUpdated: "Not connected", defaultReportingWindow: workspaceSettings.defaultReportingWindow, metrics: {}, reports: [], goals: [] }} />;
+  }
 
   const portalData = await getCachedPortalData(client.id);
   if (!portalData) return <PortalOverviewDashboard databaseData={{ businessName: client.businessName, brandMark: client.brandMark, brandAccent: client.brandAccent, lastUpdated: "Not connected", defaultReportingWindow: workspaceSettings.defaultReportingWindow, metrics: {}, reports: [], goals: [] }} />;
