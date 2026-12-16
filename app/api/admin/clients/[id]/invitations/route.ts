@@ -4,6 +4,8 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@ai-rankers/db";
 import { requireAdminAccess } from "../../../../../../lib/auth/access";
 import { getClientPortalReadiness } from "../../../../../../lib/client-readiness";
+import { sendEmail } from "../../../../../../lib/email/send";
+import { invitationEmail } from "../../../../../../lib/email/templates/invitation";
 
 export const dynamic = "force-dynamic";
 
@@ -64,5 +66,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
 
   const inviteUrl = new URL(`/invite/${token}`, request.url).toString();
-  return NextResponse.json({ invitation: { id: invitation.id, email, clientName: client.businessName, expiresAt, inviteUrl } }, { status: 201 });
+
+  const { subject, html } = invitationEmail({ clientName: client.businessName, inviteUrl, expiresAt });
+  const emailResult = await sendEmail(email, subject, html);
+
+  return NextResponse.json({ invitation: { id: invitation.id, email, clientName: client.businessName, expiresAt, inviteUrl, emailSent: emailResult.sent, emailError: emailResult.error } }, { status: 201 });
 }
