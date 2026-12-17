@@ -268,7 +268,7 @@ export function AppShell({ children, mode, clientName, brandMark, brandAccent, a
       <aside id="portal-navigation" className={`sidebar${mobileOpen ? " open" : ""}${collapsed ? " collapsed" : ""}`}>
         <div className="brand">
           <div className="brand-logo-panel"><Image src="/branding/ai-rankers/brand_logo.png" alt="The AI Rankers" width={146} height={47} style={{ width: "146px", height: "auto" }} priority /></div>
-          <div className="brand-mark-image"><Image src="/branding/ai-rankers/brand_logo.png" alt="" width={52} height={17} style={{ width: "48px", height: "auto" }} aria-hidden="true" /></div>
+          <div className="brand-mark-image"><Image src="/branding/ai-rankers/logo-mark-navy.png" alt="" width={36} height={36} style={{ width: "36px", height: "auto" }} aria-hidden="true" /></div>
           <span className="brand-sub">SEO intelligence</span>
         </div>
 
@@ -322,7 +322,7 @@ export function AppShell({ children, mode, clientName, brandMark, brandAccent, a
             <Link className="topbar-help" href={mode === "admin" ? "/admin/feedback" : "/portal/feedback"} aria-label={mode === "admin" ? (unreadFeedback > 0 ? `Open client feedback (${unreadFeedback} unread)` : "Open client feedback") : "Share feedback"} title={mode === "admin" ? "Client feedback" : "Share feedback"}><CircleHelp size={17} />{mode === "admin" && unreadFeedback > 0 ? <span className="topbar-notification-badge" aria-hidden="true">{unreadFeedback > 9 ? "9+" : unreadFeedback}</span> : null}</Link>
             <div className="topbar-account">
               <button className="topbar-account-trigger" type="button" aria-haspopup="menu" aria-expanded={accountOpen} onClick={() => setAccountOpen((current) => !current)}>
-                <span className="topbar-account-avatar" style={mode === "portal" ? { backgroundColor: brandAccent } : undefined}>{mode === "admin" ? "JS" : brandMark ?? clientInitials}</span>
+                <span className="topbar-account-avatar" style={mode === "portal" ? { backgroundColor: brandAccent } : undefined}>{mode === "admin" ? "SC" : brandMark ?? clientInitials}</span>
                 <span className="topbar-account-copy"><strong>{accountName}</strong><small>{accountRole}</small></span>
                 <ChevronDown size={14} />
               </button>
