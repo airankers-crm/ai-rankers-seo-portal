@@ -140,7 +140,12 @@ export function AppShell({ children, mode, clientName, brandMark, brandAccent, a
   const contextScreens = useAllowedScreens();
   const allowedScreens = allowedScreensProp ?? contextScreens;
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => {
+    if (typeof window !== "undefined") {
+      try { return localStorage.getItem("sidebar-collapsed") === "1"; } catch {}
+    }
+    return false;
+  });
   const [accountOpen, setAccountOpen] = useState(false);
   const [unreadReports, setUnreadReports] = useState(0);
   const [unreadFeedback, setUnreadFeedback] = useState(0);
@@ -262,7 +267,8 @@ export function AppShell({ children, mode, clientName, brandMark, brandAccent, a
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <aside id="portal-navigation" className={`sidebar${mobileOpen ? " open" : ""}${collapsed ? " collapsed" : ""}`}>
         <div className="brand">
-          {collapsed ? <div className="brand-mark-image"><Image src="/branding/ai-rankers/brand_logo.png" alt="The AI Rankers" width={52} height={17} style={{ width: "48px", height: "auto" }} priority /></div> : <div className="brand-logo-panel"><Image src="/branding/ai-rankers/brand_logo.png" alt="The AI Rankers" width={146} height={47} style={{ width: "146px", height: "auto" }} priority /></div>}
+          <div className="brand-logo-panel"><Image src="/branding/ai-rankers/brand_logo.png" alt="The AI Rankers" width={146} height={47} style={{ width: "146px", height: "auto" }} priority /></div>
+          <div className="brand-mark-image"><Image src="/branding/ai-rankers/brand_logo.png" alt="" width={52} height={17} style={{ width: "48px", height: "auto" }} aria-hidden="true" /></div>
           <span className="brand-sub">SEO intelligence</span>
         </div>
 
@@ -277,7 +283,7 @@ export function AppShell({ children, mode, clientName, brandMark, brandAccent, a
                   const badgeCount = mode === "portal" && item.href === "/portal/reports" ? unreadReports : mode === "admin" && item.href === "/admin/feedback" ? unreadFeedback : 0;
                   const itemLabel = badgeCount > 0 ? `${item.label} (${badgeCount} unread)` : item.label;
                   return (
-                    <Link key={item.label} className={`nav-item${item.label === activeLabel ? " active" : ""}`} href={item.href} aria-label={itemLabel} title={collapsed ? itemLabel : undefined} onClick={() => setMobileOpen(false)}>
+                    <Link key={item.label} className={`nav-item${item.label === activeLabel ? " active" : ""}`} href={item.href} aria-label={itemLabel} data-tooltip={collapsed ? itemLabel : undefined} onClick={() => setMobileOpen(false)}>
                       <Icon size={16} strokeWidth={1.8} />
                       <span className="nav-item-label">{item.label}</span>
                       {badgeCount > 0 ? <span className="nav-item-badge" aria-hidden="true">{badgeCount > 9 ? "9+" : badgeCount}</span> : null}
@@ -306,7 +312,7 @@ export function AppShell({ children, mode, clientName, brandMark, brandAccent, a
       <main className="main" id="main-content">
         <header className="topbar">
           <div className="topbar-leading">
-            <button className="icon-button sidebar-toggle" type="button" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={() => setCollapsed((current) => !current)}>{collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}</button>
+            <button className="icon-button sidebar-toggle" type="button" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={() => setCollapsed((current) => { const next = !current; try { localStorage.setItem("sidebar-collapsed", next ? "1" : "0"); } catch {} return next; })}>{collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}</button>
             <button className="icon-button mobile-menu" type="button" aria-label={mobileOpen ? "Close navigation" : "Open navigation"} title={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen} aria-controls="portal-navigation" onClick={() => setMobileOpen((current) => !current)}>{mobileOpen ? <X size={17} /> : <Menu size={17} />}</button>
             <div className="breadcrumb"><span>{mode === "admin" ? "The AI Rankers" : "Client portal"}</span><i>/</i><strong>{activeLabel}</strong></div>
           </div>
