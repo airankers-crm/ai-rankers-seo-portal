@@ -24,6 +24,7 @@ const publicRoutes = [
   "/api/client-intake",
   "/api/health/db",
   "/api/cron/google-sync",
+  "/api/cron/webhooks",
   "/offline",
 ];
 

@@ -255,6 +255,7 @@ model User {
   reportReads         ReportRead[]
   notifications       Notification[]    @relation("UserNotifications")
   notificationReads   NotificationRead[]
+  createdWebhooks     WebhookEndpoint[]  @relation("WebhookEndpointCreator")
 
   @@index([clientId])
 }
@@ -305,6 +306,7 @@ model Client {
   googleIntegration         GoogleIntegration?
   integrationSyncRuns       IntegrationSyncRun[]
   googleOAuthStates         GoogleOAuthState[]
+  webhookEndpoints          WebhookEndpoint[]
   createdAt                 DateTime                   @default(now())
   updatedAt                 DateTime                   @updatedAt
 
@@ -682,12 +684,59 @@ model AuditLog {
   entityId   String?
   before     Json?
   after      Json?
-  client     Client?  @relation(fields: [clientId], references: [id], onDelete: SetNull)
-  actor      User     @relation(fields: [actorId], references: [id], onDelete: Restrict)
-  createdAt  DateTime @default(now())
+  client     Client?           @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  actor      User              @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  deliveries WebhookDelivery[]
+  createdAt  DateTime          @default(now())
 
   @@index([clientId, createdAt])
   @@index([actorId, createdAt])
+}
+
+model WebhookEndpoint {
+  id                   String            @id @default(cuid())
+  url                  String
+  encryptedSecret      String
+  description          String?
+  events               String[]
+  clientId             String?
+  active               Boolean           @default(true)
+  consecutiveFailures  Int               @default(0)
+  createdById          String
+  client               Client?           @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  createdBy            User              @relation("WebhookEndpointCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  deliveries           WebhookDelivery[]
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+
+  @@index([active])
+}
+
+model WebhookDelivery {
+  id              String          @id @default(cuid())
+  endpointId      String
+  auditLogId      String
+  event           String
+  status          DeliveryStatus  @default(PENDING)
+  attempts        Int             @default(0)
+  nextAttemptAt   DateTime?
+  responseStatus  Int?
+  responseBody    String?
+  error           String?
+  endpoint        WebhookEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  auditLog        AuditLog        @relation(fields: [auditLogId], references: [id], onDelete: Cascade)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@unique([endpointId, auditLogId])
+  @@index([status, nextAttemptAt])
+}
+
+enum DeliveryStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  RETRYING
 }
 
 model GoogleIntegration {

@@ -28,6 +28,7 @@ import {
   Target,
   UsersRound,
   LineChart,
+  Webhook,
   X,
 } from "lucide-react";
 import { CommandPalette } from "./command-palette";
@@ -107,6 +108,7 @@ const adminNavGroups: NavGroup[] = [
     items: [
       { label: "Users", href: "/admin/users", icon: UsersRound },
       { label: "Integrations", href: "/admin/integrations", icon: Settings2 },
+      { label: "Webhooks", href: "/admin/webhooks", icon: Webhook },
       { label: "Settings", href: "/admin/settings", icon: ShieldCheck },
     ],
   },
