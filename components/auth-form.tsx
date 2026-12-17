@@ -194,7 +194,7 @@ export function AuthForm({
       <section className="auth-layout" aria-labelledby="auth-title">
         <section className="auth-card auth-entry-card">
           <Link className="auth-logo" href="/" aria-label="The AI Rankers home">
-            <Image className="auth-logo-image" src="/branding/ai-rankers/brand_logo.png" alt="The AI Rankers" width={183} height={59} priority />
+            <Image className="auth-logo-image" src="/branding/ai-rankers/brand_logo.webp" alt="The AI Rankers" width={183} height={59} priority />
           </Link>
 
           <div className="auth-heading">

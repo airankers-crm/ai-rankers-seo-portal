@@ -35,7 +35,7 @@ export function OnboardingForm({ email }: { email: string }) {
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <div className="brand auth-brand"><Image className="auth-logo-image" src="/branding/ai-rankers/brand_logo.png" alt="The AI Rankers" width={183} height={59} priority /></div>
+        <div className="brand auth-brand"><Image className="auth-logo-image" src="/branding/ai-rankers/brand_logo.webp" alt="The AI Rankers" width={183} height={59} priority /></div>
         <p className="eyebrow">Workspace setup</p>
         <h1>Tell us about your business</h1>
         <p className="auth-copy">Signed in as {email}. Create your client workspace so we can show the right SEO performance data.</p>

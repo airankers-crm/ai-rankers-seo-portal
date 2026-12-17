@@ -269,8 +269,8 @@ export function AppShell({ children, mode, clientName, brandMark, brandAccent, a
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <aside id="portal-navigation" className={`sidebar${mobileOpen ? " open" : ""}${collapsed ? " collapsed" : ""}`}>
         <div className="brand">
-          <div className="brand-logo-panel"><Image src="/branding/ai-rankers/brand_logo.png" alt="The AI Rankers" width={146} height={47} style={{ width: "146px", height: "auto" }} priority /></div>
-          <div className="brand-mark-image"><Image src="/branding/ai-rankers/logo-mark-navy.png" alt="" width={36} height={36} style={{ width: "36px", height: "auto" }} aria-hidden="true" /></div>
+          <div className="brand-logo-panel"><Image src="/branding/ai-rankers/brand_logo.webp" alt="The AI Rankers" width={146} height={47} style={{ width: "146px", height: "auto" }} priority /></div>
+          <div className="brand-mark-image"><Image src="/branding/ai-rankers/logo-mark-navy.webp" alt="" width={36} height={36} style={{ width: "36px", height: "auto" }} aria-hidden="true" /></div>
           <span className="brand-sub">SEO intelligence</span>
         </div>
 

@@ -60,7 +60,7 @@ export function AuthLegalPage({ kind }: { kind: LegalPageKind }) {
       <section className="auth-legal-shell" aria-labelledby="legal-title">
         <header className="auth-legal-header">
           <Link className="auth-logo" href="/" aria-label="The AI Rankers home">
-            <Image className="auth-logo-image" src="/branding/ai-rankers/brand_logo.png" alt="The AI Rankers" width={183} height={59} priority />
+            <Image className="auth-logo-image" src="/branding/ai-rankers/brand_logo.webp" alt="The AI Rankers" width={183} height={59} priority />
           </Link>
           <Link className="auth-legal-back" href="/login">Back to sign in</Link>
         </header>

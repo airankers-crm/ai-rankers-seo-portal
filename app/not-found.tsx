@@ -8,7 +8,7 @@ export default function NotFound() {
       <div className="not-found-card">
         <div className="not-found-logo">
           <Image
-            src="/branding/ai-rankers/brand_logo.png"
+            src="/branding/ai-rankers/brand_logo.webp"
             alt="The AI Rankers"
             width={146}
             height={47}

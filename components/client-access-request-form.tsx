@@ -152,7 +152,7 @@ export function ClientAccessRequestForm() {
       <main className="auth-page client-intake-page">
         <section className="client-intake-success-shell" aria-labelledby="client-intake-success-title">
           <Link className="client-intake-logo" href="/" aria-label="The AI Rankers home">
-            <Image src="/branding/ai-rankers/brand_logo.png" alt="The AI Rankers" width={183} height={59} priority />
+            <Image src="/branding/ai-rankers/brand_logo.webp" alt="The AI Rankers" width={183} height={59} priority />
           </Link>
           <div className="client-intake-success-icon"><CheckCircle2 size={28} /></div>
           <p className="eyebrow">Request received</p>
@@ -174,7 +174,7 @@ export function ClientAccessRequestForm() {
       <div className="client-intake-shell">
         <div className="client-intake-topbar">
           <Link className="client-intake-logo" href="/" aria-label="The AI Rankers home">
-            <Image src="/branding/ai-rankers/brand_logo.png" alt="The AI Rankers" width={183} height={59} priority />
+            <Image src="/branding/ai-rankers/brand_logo.webp" alt="The AI Rankers" width={183} height={59} priority />
           </Link>
           <Link className="client-intake-signin" href="/login">Already have access? <span>Sign in</span></Link>
         </div>

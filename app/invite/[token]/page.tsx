@@ -17,7 +17,7 @@ export default async function InvitationPage({ params }: { params: Promise<{ tok
   return (
     <main className="auth-page">
       <section className="auth-card invite-card">
-        <div className="brand auth-brand"><Image className="auth-logo-image" src="/branding/ai-rankers/brand_logo.png" alt="The AI Rankers" width={183} height={59} priority /></div>
+        <div className="brand auth-brand"><Image className="auth-logo-image" src="/branding/ai-rankers/brand_logo.webp" alt="The AI Rankers" width={183} height={59} priority /></div>
         {valid ? <>
           <p className="eyebrow">Workspace invitation</p>
           <h1>Join {invitation.client.businessName}</h1>
