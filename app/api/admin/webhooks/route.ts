@@ -3,6 +3,7 @@ import { prisma } from "@ai-rankers/db";
 import { randomBytes } from "node:crypto";
 import { requireAdminAccess } from "../../../../lib/auth/access";
 import { encryptSecret } from "../../../../lib/security/encryption";
+import { parseSafeHttpUrl } from "../../../../lib/security/urls";
 import { WEBHOOK_EVENTS } from "../../../../lib/webhooks/events";
 
 export const dynamic = "force-dynamic";
@@ -45,13 +46,17 @@ export async function POST(request: Request) {
     clientId?: string | null;
   } | null;
 
-  const url = body?.url?.trim();
-  if (!url) return NextResponse.json({ error: "URL is required." }, { status: 400 });
+  const rawUrl = body?.url?.trim();
+  if (!rawUrl) return NextResponse.json({ error: "URL is required." }, { status: 400 });
+
+  const isDev = process.env.NODE_ENV !== "production";
+  const url = parseSafeHttpUrl(rawUrl, { allowLocalhost: isDev });
+  if (!url) return NextResponse.json({ error: "Invalid or blocked URL. Webhook URLs must use HTTPS and cannot target internal networks." }, { status: 400 });
 
   try {
     const parsed = new URL(url);
-    if (parsed.protocol !== "https:" && !(parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1")) {
-      return NextResponse.json({ error: "Webhook URL must use HTTPS." }, { status: 400 });
+    if (!isDev && parsed.protocol !== "https:") {
+      return NextResponse.json({ error: "Webhook URL must use HTTPS in production." }, { status: 400 });
     }
   } catch {
     return NextResponse.json({ error: "Invalid URL." }, { status: 400 });

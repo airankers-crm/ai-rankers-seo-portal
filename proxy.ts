@@ -110,7 +110,8 @@ export default function proxy(request: NextRequest) {
   }
 
   const isPortalPath = pathname === "/portal" || pathname.startsWith("/portal/") || pathname.startsWith("/api/portal/");
-  const hasDemoCookie = request.cookies.get("demo_session")?.value === "ai-rankers-demo-2026";
+  const demoToken = process.env.DEMO_SESSION_TOKEN || "ai-rankers-demo-2026";
+  const hasDemoCookie = request.cookies.get("demo_session")?.value === demoToken;
   if (isPortalPath && hasDemoCookie) {
     const response = NextResponse.next();
     for (const [key, value] of Object.entries(securityHeaders)) response.headers.set(key, value);

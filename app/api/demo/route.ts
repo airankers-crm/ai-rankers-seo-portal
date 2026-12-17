@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
 const DEMO_COOKIE = "demo_session";
-const DEMO_TOKEN = "ai-rankers-demo-2026";
+const DEMO_TOKEN = process.env.DEMO_SESSION_TOKEN || "ai-rankers-demo-2026";
 const DEMO_MAX_AGE = 60 * 60 * 4; // 4 hours
 
 export async function POST(request: Request) {

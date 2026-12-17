@@ -38,6 +38,9 @@ export async function POST(request: Request, { params }: RouteContext) {
   const confirmation = typeof body?.confirmation === "string" ? body.confirmation : "";
   if (newPassword.length < 8) return NextResponse.json({ error: "Use at least 8 characters for the new portal password." }, { status: 400 });
   if (newPassword.length > 128) return NextResponse.json({ error: "Use 128 characters or fewer for the new portal password." }, { status: 400 });
+  if (!/[a-z]/.test(newPassword) || !/[A-Z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
+    return NextResponse.json({ error: "Password must contain at least one uppercase letter, one lowercase letter, and one number." }, { status: 400 });
+  }
   if (newPassword !== confirmation) return NextResponse.json({ error: "The password confirmation does not match." }, { status: 400 });
 
   const auth = getAuth();

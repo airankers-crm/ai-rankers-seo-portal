@@ -5,7 +5,7 @@ import type { Role, User } from "@prisma/client";
 import { getSession, isAuthConfigured, requiresProductionAuth } from "./server";
 
 const DEMO_COOKIE = "demo_session";
-const DEMO_TOKEN = "ai-rankers-demo-2026";
+const DEMO_TOKEN = process.env.DEMO_SESSION_TOKEN || "ai-rankers-demo-2026";
 
 export async function isDemoSession(): Promise<boolean> {
   try {
