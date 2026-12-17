@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="38" fill="#2a165b"/>
+  <text x="96" y="118" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="80" font-weight="800" fill="#fff" letter-spacing="-3">AR</text>
+  <circle cx="38" cy="58" r="10" fill="#7d3fc2" opacity=".7"/>
+</svg>
