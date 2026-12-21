@@ -259,6 +259,8 @@ model User {
   totpSecret          String?
   totpVerifiedAt      DateTime?
   recoveryCodes       String[]           @default([])
+  failedLoginAttempts Int                @default(0)
+  lockedUntil         DateTime?
 
   @@index([clientId])
 }

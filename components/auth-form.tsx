@@ -141,13 +141,44 @@ export function AuthForm({
         }
       }
 
+      if (isSignIn) {
+        const lockCheck = await fetch("/api/auth/login-check", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ email, event: "pre_login" }),
+        });
+        const lockData = await lockCheck.json() as { locked: boolean; message?: string };
+        if (lockData.locked) {
+          setError(lockData.message || "Account is temporarily locked.");
+          return;
+        }
+      }
+
       const result = isSignIn
         ? await authClient.signIn.email({ email, password })
         : await authClient.signUp.email({ name, email, password });
 
       if (result.error) {
+        if (isSignIn) {
+          fetch("/api/auth/login-check", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ email, event: "login_failed" }),
+          }).then(async (r) => {
+            const d = await r.json() as { locked?: boolean; message?: string };
+            if (d.locked) setError(d.message || "Account locked due to too many failed attempts.");
+          }).catch(() => {});
+        }
         setError(friendlyAuthError(result.error.message || "We could not complete that request."));
         return;
+      }
+
+      if (isSignIn) {
+        fetch("/api/auth/login-check", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ email, event: "login_success" }),
+        }).catch(() => {});
       }
 
       const access = await resolveDestination();
