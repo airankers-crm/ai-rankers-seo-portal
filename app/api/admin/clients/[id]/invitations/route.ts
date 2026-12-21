@@ -2,10 +2,16 @@ import { createHash, randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@ai-rankers/db";
+import { z } from "zod";
 import { requireAdminAccess } from "../../../../../../lib/auth/access";
 import { getClientPortalReadiness } from "../../../../../../lib/client-readiness";
 import { sendEmail } from "../../../../../../lib/email/send";
 import { invitationEmail } from "../../../../../../lib/email/templates/invitation";
+import { parseBody } from "../../../../../../lib/validation/parse-body";
+
+const inviteSchema = z.object({
+  email: z.string().trim().toLowerCase().email("A valid email is required."),
+});
 
 export const dynamic = "force-dynamic";
 
@@ -28,9 +34,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const recentInvitations = await prisma.clientInvitation.count({ where: { invitedById: access.user.id, createdAt: { gte: new Date(Date.now() - 60_000) } } });
   if (recentInvitations >= 20) return NextResponse.json({ error: "Please wait before creating more invitations." }, { status: 429, headers: { "Retry-After": "60" } });
 
-  const body = await request.json().catch(() => null) as { email?: string } | null;
-  const email = body?.email?.trim().toLowerCase();
-  if (!email || !/^\S+@\S+\.\S+$/.test(email)) return NextResponse.json({ error: "A valid email is required." }, { status: 400 });
+  const parsed = await parseBody(request, inviteSchema);
+  if (!parsed.success) return parsed.response;
+  const { email } = parsed.data;
 
   const token = randomBytes(32).toString("hex");
   const tokenHash = createHash("sha256").update(token).digest("hex");

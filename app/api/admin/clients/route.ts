@@ -1,10 +1,19 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
+import { z } from "zod";
 import { requireAdminAccess } from "../../../../lib/auth/access";
 import { getWorkspaceSettings } from "../../../../lib/admin-settings";
 import { provisionGoogleMetrics, provisionWebsiteGscMetrics } from "../../../../lib/google/provision";
 import { parseSafeHttpUrl } from "../../../../lib/security/urls";
 import { withErrorHandler } from "../../../../lib/monitoring/api-handler";
+import { parseBody } from "../../../../lib/validation/parse-body";
+
+const createClientSchema = z.object({
+  businessName: z.string().trim().min(2, "Business name must be at least 2 characters.").max(120, "Business name must be 120 characters or fewer."),
+  websiteUrl: z.string().trim().optional().default(""),
+  contactEmail: z.string().trim().max(254).optional().default(""),
+  salesAgentId: z.string().trim().optional().default(""),
+});
 
 export const dynamic = "force-dynamic";
 
@@ -49,24 +58,22 @@ const _POST = async (request: Request) => {
   const recentClients = await prisma.auditLog.count({ where: { actorId: access.user.id, action: "CLIENT_CREATED", createdAt: { gte: new Date(Date.now() - 60_000) } } });
   if (recentClients >= 10) return NextResponse.json({ error: "Please wait before creating more client workspaces." }, { status: 429, headers: { "Retry-After": "60" } });
 
-  const body = await request.json().catch(() => null) as { businessName?: string; websiteUrl?: string; contactEmail?: string; salesAgentId?: string } | null;
-  const businessName = body?.businessName?.trim();
-  if (!businessName) return NextResponse.json({ error: "Business name is required." }, { status: 400 });
-  if (businessName.length < 2) return NextResponse.json({ error: "Business name must be at least 2 characters." }, { status: 400 });
-  if (businessName.length > 120) return NextResponse.json({ error: "Business name must be 120 characters or fewer." }, { status: 400 });
+  const parsed = await parseBody(request, createClientSchema);
+  if (!parsed.success) return parsed.response;
+  const { businessName } = parsed.data;
 
   let websiteUrl: string | null = null;
-  if (body?.websiteUrl?.trim()) {
-    websiteUrl = parseSafeHttpUrl(body.websiteUrl.trim());
+  if (parsed.data.websiteUrl) {
+    websiteUrl = parseSafeHttpUrl(parsed.data.websiteUrl);
     if (!websiteUrl) return NextResponse.json({ error: "Website URL must use a safe http or https URL." }, { status: 400 });
   }
 
-  const contactEmail = body?.contactEmail?.trim() || null;
-  if (contactEmail && (contactEmail.length > 254 || !/^\S+@\S+\.\S+$/.test(contactEmail))) {
+  const contactEmail = parsed.data.contactEmail || null;
+  if (contactEmail && !/^\S+@\S+\.\S+$/.test(contactEmail)) {
     return NextResponse.json({ error: "Primary contact email must be valid." }, { status: 400 });
   }
 
-  const salesAgentId = body?.salesAgentId?.trim() || access.user.id;
+  const salesAgentId = parsed.data.salesAgentId || access.user.id;
   const salesAgent = await prisma.user.findFirst({
     where: { id: salesAgentId, role: { in: ["SUPER_ADMIN", "ADMIN"] }, status: "ACTIVE" },
     select: { id: true },

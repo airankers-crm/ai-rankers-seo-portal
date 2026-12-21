@@ -1,10 +1,17 @@
 import { createHash, randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
+import { z } from "zod";
 import { requireAdminAccess } from "../../../../../lib/auth/access";
 import { getWorkspaceSettings } from "../../../../../lib/admin-settings";
 import { provisionGoogleMetrics, provisionWebsiteGscMetrics } from "../../../../../lib/google/provision";
 import { withErrorHandler } from "../../../../../lib/monitoring/api-handler";
+import { parseBody } from "../../../../../lib/validation/parse-body";
+
+const reviewIntakeSchema = z.object({
+  action: z.enum(["APPROVE", "NEEDS_INFORMATION", "REJECT"], { message: "Choose a valid review action." }),
+  reviewNote: z.string().trim().max(4000).optional().default(""),
+});
 
 export const dynamic = "force-dynamic";
 
@@ -42,10 +49,9 @@ const _PATCH = async (request: Request, { params }: { params: Promise<{ id: stri
   const submission = await prisma.salesIntakeSubmission.findUnique({ where: { id } });
   if (!submission) return NextResponse.json({ error: "Sales intake submission not found." }, { status: 404 });
 
-  const body = await request.json().catch(() => null) as { action?: string; reviewNote?: string } | null;
-  const action = body?.action;
-  const reviewNote = typeof body?.reviewNote === "string" ? body.reviewNote.trim().slice(0, 4000) : "";
-  if (!action || !["APPROVE", "NEEDS_INFORMATION", "REJECT"].includes(action)) return NextResponse.json({ error: "Choose a valid review action." }, { status: 400 });
+  const parsed = await parseBody(request, reviewIntakeSchema);
+  if (!parsed.success) return parsed.response;
+  const { action, reviewNote } = parsed.data;
   if ((action === "NEEDS_INFORMATION" || action === "REJECT") && !reviewNote) return NextResponse.json({ error: "Add an internal note for this review decision." }, { status: 400 });
   if (submission.status === "APPROVED" || submission.status === "REJECTED") return NextResponse.json({ error: "This submission has already been finalized." }, { status: 409 });
 

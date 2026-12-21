@@ -1,8 +1,15 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
+import { z } from "zod";
 import { requirePortalAccess } from "../../../../lib/auth/access";
 import { defaultPortalPreferences, parsePortalPreferences } from "../../../../lib/portal-preferences";
 import { withErrorHandler } from "../../../../lib/monitoring/api-handler";
+import { parseBody } from "../../../../lib/validation/parse-body";
+
+const updateAccountSchema = z.object({
+  name: z.string().trim().min(2, "Enter a name between 2 and 80 characters.").max(80, "Enter a name between 2 and 80 characters.").optional(),
+  preferences: z.record(z.string(), z.unknown()).optional(),
+});
 
 const _GET = async () => {
   const access = await requirePortalAccess();
@@ -18,18 +25,15 @@ const _PATCH = async (request: Request) => {
   const access = await requirePortalAccess();
   if (access.preview || !access.user) return NextResponse.json({ error: "Client authentication is required to update your profile." }, { status: 401 });
 
-  const body = await request.json().catch(() => null) as { name?: unknown; preferences?: unknown } | null;
-  if (!body) return NextResponse.json({ error: "A profile or preference update is required." }, { status: 400 });
+  const parsed = await parseBody(request, updateAccountSchema);
+  if (!parsed.success) return parsed.response;
+  const body = parsed.data;
 
-  const hasName = Object.hasOwn(body, "name");
-  const hasPreferences = Object.hasOwn(body, "preferences");
+  const hasName = body.name !== undefined;
+  const hasPreferences = body.preferences !== undefined;
   if (!hasName && !hasPreferences) return NextResponse.json({ error: "A profile or preference update is required." }, { status: 400 });
 
-  const name = typeof body.name === "string" ? body.name.trim() : "";
-  if (hasName && (name.length < 2 || name.length > 80)) return NextResponse.json({ error: "Enter a name between 2 and 80 characters." }, { status: 400 });
-  if (hasPreferences && (!body.preferences || typeof body.preferences !== "object" || Array.isArray(body.preferences))) {
-    return NextResponse.json({ error: "Preference values are invalid." }, { status: 400 });
-  }
+  const name = body.name || "";
   const preferences = parsePortalPreferences(body.preferences);
 
   const user = await prisma.user.update({

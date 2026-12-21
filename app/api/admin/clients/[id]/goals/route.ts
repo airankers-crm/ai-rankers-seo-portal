@@ -1,12 +1,25 @@
 import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@ai-rankers/db";
+import { z } from "zod";
 import { requireAdminAccess } from "@/lib/auth/access";
 import { evaluateGoalAchievements } from "@/lib/notifications/service";
+import { parseBody } from "@/lib/validation/parse-body";
 
 export const dynamic = "force-dynamic";
 
 const conditions = ["GREATER_THAN_OR_EQUAL", "LESS_THAN_OR_EQUAL", "EQUALS"] as const;
+
+const createGoalSchema = z.object({
+  name: z.string().trim().min(1, "Goal name is required.").max(120, "Goal name must be 120 characters or fewer."),
+  description: z.string().trim().optional().default(""),
+  metricId: z.string().optional().default(""),
+  condition: z.enum(conditions, { message: "Choose a valid goal condition." }),
+  target: z.union([z.number(), z.string()]).refine((v) => Number.isFinite(Number(v)), { message: "Goal target must be a valid number." }),
+  startDate: z.string().min(1, "Start date is required."),
+  endDate: z.string().min(1, "End date is required."),
+  isVisible: z.boolean().optional().default(true),
+});
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const access = await requireAdminAccess();
@@ -16,19 +29,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const client = await prisma.client.findUnique({ where: { id: clientId }, select: { id: true } });
   if (!client) return NextResponse.json({ error: "Client workspace not found." }, { status: 404 });
 
-  const body = await request.json().catch(() => null) as { name?: string; description?: string; metricId?: string; condition?: string; target?: number | string; startDate?: string; endDate?: string; isVisible?: boolean } | null;
-  const name = body?.name?.trim();
-  const target = Number(body?.target);
-  const condition = body?.condition;
-  const startDate = body?.startDate ? new Date(body.startDate) : null;
-  const endDate = body?.endDate ? new Date(body.endDate) : null;
-  if (!name || name.length > 120) return NextResponse.json({ error: "Goal name is required and must be 120 characters or fewer." }, { status: 400 });
-  if (!Number.isFinite(target)) return NextResponse.json({ error: "Goal target must be a valid number." }, { status: 400 });
-  if (!condition || !conditions.includes(condition as (typeof conditions)[number])) return NextResponse.json({ error: "Choose a valid goal condition." }, { status: 400 });
-  if (!startDate || Number.isNaN(startDate.getTime()) || !endDate || Number.isNaN(endDate.getTime()) || endDate < startDate) return NextResponse.json({ error: "Goal dates must be valid and the end date must be on or after the start date." }, { status: 400 });
+  const parsed = await parseBody(request, createGoalSchema);
+  if (!parsed.success) return parsed.response;
+  const { name, description, metricId, condition, isVisible } = parsed.data;
+  const target = Number(parsed.data.target);
+  const startDate = new Date(parsed.data.startDate);
+  const endDate = new Date(parsed.data.endDate);
+  if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime()) || endDate < startDate) return NextResponse.json({ error: "Goal dates must be valid and the end date must be on or after the start date." }, { status: 400 });
 
-  if (body?.metricId) {
-    const metric = await prisma.metric.findFirst({ where: { id: body.metricId, clientId }, select: { id: true } });
+  if (metricId) {
+    const metric = await prisma.metric.findFirst({ where: { id: metricId, clientId }, select: { id: true } });
     if (!metric) return NextResponse.json({ error: "Selected metric does not belong to this client." }, { status: 400 });
   }
 
@@ -36,14 +46,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     data: {
       clientId,
       createdById: access.user.id,
-      metricId: body?.metricId || null,
+      metricId: metricId || null,
       name,
-      description: body?.description?.trim() || null,
-      condition: condition as (typeof conditions)[number],
+      description: description || null,
+      condition,
       target: new Prisma.Decimal(target),
       startDate,
       endDate,
-      isVisible: body?.isVisible ?? true,
+      isVisible,
     },
     include: { metric: { select: { id: true, name: true, valueFormat: true } } },
   });

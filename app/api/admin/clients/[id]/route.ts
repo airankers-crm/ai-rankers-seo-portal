@@ -1,9 +1,26 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
+import { z } from "zod";
 import { requireAdminAccess } from "../../../../../lib/auth/access";
 import { revalidateClientPortal } from "../../../../../lib/portal-cache";
 import { parseSafeHttpUrl } from "../../../../../lib/security/urls";
 import { withErrorHandler } from "../../../../../lib/monitoring/api-handler";
+import { parseBody } from "../../../../../lib/validation/parse-body";
+
+const updateClientSchema = z.object({
+  brandMark: z.string().trim().max(3).toUpperCase().optional(),
+  brandAccent: z.string().trim().optional(),
+  websiteUrl: z.string().trim().optional(),
+  contactEmail: z.string().trim().optional().nullable(),
+  businessPhone: z.string().trim().max(40).optional().nullable(),
+  serviceArea: z.string().trim().max(160).optional().nullable(),
+  businessHours: z.string().trim().max(160).optional().nullable(),
+  timezone: z.string().trim().optional(),
+  hasWebsiteSeo: z.boolean().optional(),
+  hasAnalytics: z.boolean().optional(),
+  hasGbpSeo: z.boolean().optional(),
+  dataMode: z.enum(["MANAGED", "GOOGLE_API"]).optional(),
+});
 
 export const dynamic = "force-dynamic";
 
@@ -17,39 +34,36 @@ const _PATCH = async (request: Request, { params }: { params: Promise<{ id: stri
   const existing = await prisma.client.findUnique({ where: { id } });
   if (!existing) return NextResponse.json({ error: "Client workspace not found." }, { status: 404 });
 
-  const body = await request.json().catch(() => null) as { brandMark?: string; brandAccent?: string; websiteUrl?: string; contactEmail?: string; businessPhone?: string; serviceArea?: string; businessHours?: string; timezone?: string; hasWebsiteSeo?: boolean; hasAnalytics?: boolean; hasGbpSeo?: boolean; dataMode?: string } | null;
-  const hasField = (field: string) => Boolean(body && Object.prototype.hasOwnProperty.call(body, field));
-  const trimmed = (value: unknown) => typeof value === "string" ? value.trim() : "";
-  const requestedDataMode = body?.dataMode === "GOOGLE_API" || body?.dataMode === "MANAGED" ? body.dataMode : null;
-  if (body?.dataMode !== undefined && !requestedDataMode) {
-    return NextResponse.json({ error: "Data mode must be MANAGED or GOOGLE_API." }, { status: 400 });
-  }
+  const parsed = await parseBody(request, updateClientSchema);
+  if (!parsed.success) return parsed.response;
+  const body = parsed.data;
+
   let websiteUrl = existing.websiteUrl;
-  if (hasField("websiteUrl")) {
-    const rawWebsiteUrl = trimmed(body?.websiteUrl);
-    websiteUrl = rawWebsiteUrl ? parseSafeHttpUrl(rawWebsiteUrl) : null;
-    if (rawWebsiteUrl && !websiteUrl) return NextResponse.json({ error: "Website URL must use a safe http or https URL." }, { status: 400 });
+  if (body.websiteUrl !== undefined) {
+    websiteUrl = body.websiteUrl ? parseSafeHttpUrl(body.websiteUrl) : null;
+    if (body.websiteUrl && !websiteUrl) return NextResponse.json({ error: "Website URL must use a safe http or https URL." }, { status: 400 });
   }
 
-  const contactEmail = hasField("contactEmail") ? trimmed(body?.contactEmail) || null : existing.contactEmail;
+  const contactEmail = body.contactEmail !== undefined ? (body.contactEmail || null) : existing.contactEmail;
   if (contactEmail && !/^\S+@\S+\.\S+$/.test(contactEmail)) {
     return NextResponse.json({ error: "Contact email must be valid." }, { status: 400 });
   }
 
-  const businessPhone = hasField("businessPhone") ? trimmed(body?.businessPhone).slice(0, 40) || null : existing.businessPhone;
-  const serviceArea = hasField("serviceArea") ? trimmed(body?.serviceArea).slice(0, 160) || null : existing.serviceArea;
-  const businessHours = hasField("businessHours") ? trimmed(body?.businessHours).slice(0, 160) || null : existing.businessHours;
+  const businessPhone = body.businessPhone !== undefined ? (body.businessPhone || null) : existing.businessPhone;
+  const serviceArea = body.serviceArea !== undefined ? (body.serviceArea || null) : existing.serviceArea;
+  const businessHours = body.businessHours !== undefined ? (body.businessHours || null) : existing.businessHours;
 
-  const brandMark = hasField("brandMark") ? trimmed(body?.brandMark).slice(0, 3).toUpperCase() || null : existing.brandMark;
-  const brandAccent = hasField("brandAccent") ? trimmed(body?.brandAccent) || existing.brandAccent : existing.brandAccent;
+  const brandMark = body.brandMark !== undefined ? (body.brandMark || null) : existing.brandMark;
+  const brandAccent = body.brandAccent !== undefined ? (body.brandAccent || existing.brandAccent) : existing.brandAccent;
   if (!/^#[0-9A-Fa-f]{6}$/.test(brandAccent)) {
     return NextResponse.json({ error: "Accent color must be a six-digit hex color." }, { status: 400 });
   }
 
-  const timezone = hasField("timezone") ? trimmed(body?.timezone) || existing.timezone : existing.timezone;
-  const hasWebsiteSeo = hasField("hasWebsiteSeo") && typeof body?.hasWebsiteSeo === "boolean" ? body.hasWebsiteSeo : existing.hasWebsiteSeo;
-  const hasAnalytics = hasField("hasAnalytics") && typeof body?.hasAnalytics === "boolean" ? body.hasAnalytics : existing.hasAnalytics;
-  const hasGbpSeo = hasField("hasGbpSeo") && typeof body?.hasGbpSeo === "boolean" ? body.hasGbpSeo : existing.hasGbpSeo;
+  const timezone = body.timezone !== undefined ? (body.timezone || existing.timezone) : existing.timezone;
+  const hasWebsiteSeo = body.hasWebsiteSeo ?? existing.hasWebsiteSeo;
+  const hasAnalytics = body.hasAnalytics ?? existing.hasAnalytics;
+  const hasGbpSeo = body.hasGbpSeo ?? existing.hasGbpSeo;
+  const requestedDataMode = body.dataMode ?? null;
 
   const updated = await prisma.client.update({
     where: { id },

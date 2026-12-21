@@ -1,14 +1,21 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
+import { z } from "zod";
+import { parseBody } from "../../../lib/validation/parse-body";
 
 const DEMO_COOKIE = "demo_session";
 const DEMO_TOKEN = process.env.DEMO_SESSION_TOKEN || "ai-rankers-demo-2026";
 const DEMO_MAX_AGE = 60 * 60 * 4; // 4 hours
 
-export async function POST(request: Request) {
-  const body = await request.json().catch(() => null) as { action?: string } | null;
+const demoSchema = z.object({
+  action: z.string().optional().default(""),
+});
 
-  if (body?.action === "logout") {
+export async function POST(request: Request) {
+  const parsed = await parseBody(request, demoSchema);
+  if (!parsed.success) return parsed.response;
+
+  if (parsed.data.action === "logout") {
     const jar = await cookies();
     jar.delete(DEMO_COOKIE);
     return NextResponse.json({ ok: true });

@@ -1,23 +1,25 @@
 import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@ai-rankers/db";
+import { z } from "zod";
 import { requireAdminAccess } from "../../../../../../../lib/auth/access";
 import { evaluateGoalAchievements } from "../../../../../../../lib/notifications/service";
 import { revalidateClientPortal } from "../../../../../../../lib/portal-cache";
+import { parseBody } from "../../../../../../../lib/validation/parse-body";
 
 export const dynamic = "force-dynamic";
 
-type UpdateMetricBody = {
-  valueId?: unknown;
-  name?: unknown;
-  description?: unknown;
-  value?: unknown;
-  periodStart?: unknown;
-  periodEnd?: unknown;
-  note?: unknown;
-  isVisible?: unknown;
-  publish?: unknown;
-};
+const updateMetricSchema = z.object({
+  valueId: z.string().optional(),
+  name: z.string().trim().min(1, "Metric name is required.").max(80, "Metric name must be 80 characters or fewer."),
+  description: z.string().trim().optional().default(""),
+  value: z.union([z.number(), z.string()]).refine((v) => Number.isFinite(Number(String(v).trim())), { message: "Enter a valid numeric result value." }),
+  periodStart: z.string().optional(),
+  periodEnd: z.string().optional(),
+  note: z.string().trim().optional().default(""),
+  isVisible: z.boolean().optional().default(true),
+  publish: z.boolean().optional().default(false),
+});
 
 function text(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
@@ -57,16 +59,13 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const existing = await prisma.metric.findFirst({ where: { id: metricId, clientId }, include: { values: { orderBy: { periodStart: "desc" }, take: 6 } } });
   if (!existing) return NextResponse.json({ error: "Result metric not found for this client." }, { status: 404 });
 
-  const body = await request.json().catch(() => null) as UpdateMetricBody | null;
-  const name = text(body?.name);
-  if (!name || name.length > 80) return NextResponse.json({ error: "Metric name is required and must be 80 characters or fewer." }, { status: 400 });
+  const parsed = await parseBody(request, updateMetricSchema);
+  if (!parsed.success) return parsed.response;
+  const { name, description, isVisible, publish, note } = parsed.data;
+  const valueText = String(parsed.data.value).trim();
 
-  const valueText = body?.value === undefined ? "" : String(body.value).trim();
-  const numericValue = Number(valueText);
-  if (!valueText || !Number.isFinite(numericValue)) return NextResponse.json({ error: "Enter a valid numeric result value." }, { status: 400 });
-
-  const hasValueSelection = Boolean(body && Object.prototype.hasOwnProperty.call(body, "valueId"));
-  const requestedValueId = text(body?.valueId);
+  const hasValueSelection = parsed.data.valueId !== undefined;
+  const requestedValueId = parsed.data.valueId?.trim() || "";
   // The editor sends valueId=null when the admin chooses “New period”. That
   // must create/upsert a new row; an omitted valueId keeps the legacy
   // behavior of editing the latest row.
@@ -76,8 +75,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (requestedValueId && !selectedValue) return NextResponse.json({ error: "Reporting period not found for this metric." }, { status: 404 });
   const fallbackStart = selectedValue?.periodStart ?? new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1));
   const fallbackEnd = selectedValue?.periodEnd ?? new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() + 1, 0, 23, 59, 59, 999));
-  const periodStart = parseDateOnly(body?.periodStart) ?? fallbackStart;
-  const periodEnd = parseDateOnly(body?.periodEnd, true) ?? fallbackEnd;
+  const periodStart = parseDateOnly(parsed.data.periodStart) ?? fallbackStart;
+  const periodEnd = parseDateOnly(parsed.data.periodEnd, true) ?? fallbackEnd;
   if (periodEnd < periodStart) return NextResponse.json({ error: "The reporting end date must be on or after the start date." }, { status: 400 });
 
   const updated = await prisma.$transaction(async (transaction) => {
@@ -85,17 +84,17 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       where: { id: metricId },
       data: {
         name,
-        description: text(body?.description) || null,
-        isVisible: body?.isVisible !== false,
-        isDraft: body?.publish !== true,
+        description: description || null,
+        isVisible,
+        isDraft: !publish,
       },
     });
     const savedValue = selectedValue
-      ? await transaction.metricValue.update({ where: { id: selectedValue.id }, data: { periodStart, periodEnd, value: new Prisma.Decimal(valueText), note: text(body?.note) || null, isOverride: true, dataOrigin: "MANAGED" } })
+      ? await transaction.metricValue.update({ where: { id: selectedValue.id }, data: { periodStart, periodEnd, value: new Prisma.Decimal(valueText), note: note || null, isOverride: true, dataOrigin: "MANAGED" } })
       : await transaction.metricValue.upsert({
           where: { metricId_periodStart_periodEnd_source_dataOrigin: { metricId, periodStart, periodEnd, source: existing.source, dataOrigin: "MANAGED" } },
-          create: { metricId, periodStart, periodEnd, value: new Prisma.Decimal(valueText), source: existing.source, note: text(body?.note) || null, isOverride: true, dataOrigin: "MANAGED" },
-          update: { value: new Prisma.Decimal(valueText), note: text(body?.note) || null, isOverride: true, dataOrigin: "MANAGED" },
+          create: { metricId, periodStart, periodEnd, value: new Prisma.Decimal(valueText), source: existing.source, note: note || null, isOverride: true, dataOrigin: "MANAGED" },
+          update: { value: new Prisma.Decimal(valueText), note: note || null, isOverride: true, dataOrigin: "MANAGED" },
         });
     await transaction.auditLog.create({
       data: {

@@ -1,9 +1,20 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
 import { randomBytes } from "node:crypto";
+import { z } from "zod";
 import { requireAdminAccess } from "../../../../../lib/auth/access";
 import { encryptSecret } from "../../../../../lib/security/encryption";
 import { WEBHOOK_EVENTS } from "../../../../../lib/webhooks/events";
+import { parseBody } from "../../../../../lib/validation/parse-body";
+
+const updateWebhookSchema = z.object({
+  url: z.string().trim().optional(),
+  description: z.string().trim().max(200).optional(),
+  events: z.array(z.string()).optional(),
+  clientId: z.string().nullable().optional(),
+  active: z.boolean().optional(),
+  rotateSecret: z.boolean().optional(),
+});
 
 export const dynamic = "force-dynamic";
 
@@ -43,19 +54,14 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const existing = await prisma.webhookEndpoint.findUnique({ where: { id }, select: { id: true } });
   if (!existing) return NextResponse.json({ error: "Not found." }, { status: 404 });
 
-  const body = await request.json().catch(() => null) as {
-    url?: string;
-    description?: string;
-    events?: string[];
-    clientId?: string | null;
-    active?: boolean;
-    rotateSecret?: boolean;
-  } | null;
+  const parsed = await parseBody(request, updateWebhookSchema);
+  if (!parsed.success) return parsed.response;
+  const body = parsed.data;
 
   const data: Record<string, unknown> = {};
 
-  if (body?.url !== undefined) {
-    const url = body.url.trim();
+  if (body.url !== undefined) {
+    const url = body.url;
     try {
       const parsed = new URL(url);
       if (parsed.protocol !== "https:" && !(parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1")) {
@@ -67,21 +73,21 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     data.url = url;
   }
 
-  if (body?.events !== undefined) {
-    const events = body.events.filter((e): e is string => typeof e === "string" && (WEBHOOK_EVENTS as readonly string[]).includes(e));
+  if (body.events !== undefined) {
+    const events = body.events.filter((e) => (WEBHOOK_EVENTS as readonly string[]).includes(e));
     if (events.length === 0) return NextResponse.json({ error: "At least one event is required." }, { status: 400 });
     data.events = events;
   }
 
-  if (body?.description !== undefined) data.description = body.description?.trim()?.slice(0, 200) || null;
-  if (body?.clientId !== undefined) data.clientId = body.clientId || null;
-  if (typeof body?.active === "boolean") {
+  if (body.description !== undefined) data.description = body.description || null;
+  if (body.clientId !== undefined) data.clientId = body.clientId || null;
+  if (body.active !== undefined) {
     data.active = body.active;
     if (body.active) data.consecutiveFailures = 0;
   }
 
   let newSecret: string | undefined;
-  if (body?.rotateSecret) {
+  if (body.rotateSecret) {
     newSecret = randomBytes(32).toString("base64url");
     data.encryptedSecret = encryptSecret(newSecret);
   }

@@ -1,9 +1,44 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
+import { z } from "zod";
 import { requireAdminAccess } from "../../../../lib/auth/access";
 import { parseSafeHttpUrl } from "../../../../lib/security/urls";
 import { formatBusinessHours, formatServiceArea, GOOGLE_ACCESS_OPTIONS, isBusinessHoursMode, normalizeBusinessHoursSchedule, normalizeRegionValue, normalizeServiceAreaCities, REPORTING_PACKAGE_OPTIONS, validateSalesIntake, type SalesIntakeFormValues } from "../../../../lib/sales-intake";
 import { withErrorHandler } from "../../../../lib/monitoring/api-handler";
+import { parseBody } from "../../../../lib/validation/parse-body";
+
+const salesIntakeBodySchema = z.object({
+  businessName: z.string().optional().default(""),
+  websiteUrl: z.string().optional().default(""),
+  contactFirstName: z.string().optional().default(""),
+  contactLastName: z.string().optional().default(""),
+  contactEmail: z.string().optional().default(""),
+  contactJobTitle: z.string().optional().default(""),
+  secondaryEmail: z.string().optional().default(""),
+  secondaryPhone: z.string().optional().default(""),
+  reportTimeline: z.string().optional().default(""),
+  customServices: z.string().optional().default(""),
+  dashboardEmail: z.string().optional().default(""),
+  businessPhone: z.string().optional().default(""),
+  businessHoursMode: z.string().optional().default("SCHEDULE"),
+  businessHoursSchedule: z.unknown().optional(),
+  addressLine1: z.string().optional().default(""),
+  addressLine2: z.string().optional().default(""),
+  addressCity: z.string().optional().default(""),
+  addressState: z.string().optional().default(""),
+  addressPostalCode: z.string().optional().default(""),
+  addressCountry: z.string().optional().default(""),
+  serviceAreaState: z.string().optional().default(""),
+  serviceAreaCities: z.unknown().optional(),
+  timezone: z.string().optional().default(""),
+  reportingPackage: z.string().optional().default(""),
+  googleAccess: z.string().optional().default(""),
+  salesAgentId: z.string().optional().default(""),
+  salesTeam: z.string().optional().default(""),
+  clientNotes: z.string().optional().default(""),
+  internalNotes: z.string().optional().default(""),
+  consent: z.boolean().optional().default(false),
+}).passthrough();
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +66,9 @@ const _POST = async (request: Request) => {
   const recentSubmissions = await prisma.salesIntakeSubmission.count({ where: { salesOwnerId: access.user.id, createdAt: { gte: new Date(Date.now() - 60_000) } } });
   if (recentSubmissions >= 10) return NextResponse.json({ error: "Please wait before submitting another intake form." }, { status: 429, headers: { "Retry-After": "60" } });
 
-  const body = await request.json().catch(() => null) as Partial<SalesIntakeFormValues> | null;
+  const parsed = await parseBody(request, salesIntakeBodySchema);
+  if (!parsed.success) return parsed.response;
+  const body = parsed.data as Partial<SalesIntakeFormValues>;
   const businessHoursMode = isBusinessHoursMode(body?.businessHoursMode) ? body.businessHoursMode : "SCHEDULE";
   const businessHoursSchedule = normalizeBusinessHoursSchedule(body?.businessHoursSchedule);
   const addressCountry = clean(body?.addressCountry, 2).toUpperCase();

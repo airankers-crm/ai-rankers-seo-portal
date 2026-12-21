@@ -1,11 +1,26 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
+import { z } from "zod";
 import { requireAdminAccess } from "../../../../lib/auth/access";
 import { withErrorHandler } from "../../../../lib/monitoring/api-handler";
+import { parseBody } from "../../../../lib/validation/parse-body";
 
 export const dynamic = "force-dynamic";
 
 const validLifecycles = ["NEW", "CONTACTED", "QUALIFIED", "NURTURE", "CLOSED"] as const;
+
+const createContactSchema = z.object({
+  firstName: z.string().trim().min(1, "First name is required.").max(100, "First name must be 100 characters or fewer."),
+  lastName: z.string().trim().optional().default(""),
+  clientId: z.string().trim().min(1, "Client is required."),
+  email: z.string().trim().toLowerCase().optional().default(""),
+  phone: z.string().trim().optional().default(""),
+  lifecycle: z.enum(validLifecycles).optional().default("NEW"),
+  source: z.string().trim().optional().default(""),
+  consentGiven: z.boolean().optional().default(false),
+  ownerId: z.string().optional().default(""),
+  notes: z.string().trim().optional().default(""),
+});
 
 const _GET = async (request: Request) => {
   const access = await requireAdminAccess();
@@ -59,33 +74,26 @@ const _POST = async (request: Request) => {
     return NextResponse.json({ error: "Admin authentication is required." }, { status: 401 });
   }
 
-  const body = await request.json().catch(() => null) as Record<string, unknown> | null;
-  const firstName = typeof body?.firstName === "string" ? body.firstName.trim() : "";
-  const clientId = typeof body?.clientId === "string" ? body.clientId.trim() : "";
-
-  if (!firstName || firstName.length > 100) return NextResponse.json({ error: "First name is required (max 100 characters)." }, { status: 400 });
-  if (!clientId) return NextResponse.json({ error: "Client is required." }, { status: 400 });
+  const parsed = await parseBody(request, createContactSchema);
+  if (!parsed.success) return parsed.response;
+  const { firstName, lastName, clientId, email, phone, lifecycle, source, consentGiven, ownerId, notes } = parsed.data;
 
   const client = await prisma.client.findUnique({ where: { id: clientId }, select: { id: true } });
   if (!client) return NextResponse.json({ error: "Client not found." }, { status: 404 });
-
-  const lifecycle = typeof body?.lifecycle === "string" && validLifecycles.includes(body.lifecycle as (typeof validLifecycles)[number])
-    ? (body.lifecycle as (typeof validLifecycles)[number])
-    : "NEW";
 
   const contact = await prisma.contact.create({
     data: {
       clientId,
       firstName,
-      lastName: typeof body?.lastName === "string" ? body.lastName.trim() || null : null,
-      email: typeof body?.email === "string" ? body.email.trim().toLowerCase() || null : null,
-      phone: typeof body?.phone === "string" ? body.phone.trim() || null : null,
+      lastName: lastName || null,
+      email: email || null,
+      phone: phone || null,
       lifecycle,
-      source: typeof body?.source === "string" ? body.source.trim() || null : null,
-      consentGiven: body?.consentGiven === true,
-      consentDate: body?.consentGiven === true ? new Date() : null,
-      ownerId: typeof body?.ownerId === "string" ? body.ownerId || null : null,
-      notes: typeof body?.notes === "string" ? body.notes.trim() || null : null,
+      source: source || null,
+      consentGiven,
+      consentDate: consentGiven ? new Date() : null,
+      ownerId: ownerId || null,
+      notes: notes || null,
     },
   });
 

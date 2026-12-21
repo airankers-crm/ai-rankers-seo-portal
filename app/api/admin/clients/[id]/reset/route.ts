@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { requireAdminAccess } from "../../../../../../lib/auth/access";
 import { resetDashboard, ResetError } from "../../../../../../lib/reset";
 import type { ResetMode } from "../../../../../../lib/reset";
+import { parseBody } from "../../../../../../lib/validation/parse-body";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +14,11 @@ const VALID_MODES: ResetMode[] = [
   "remove_overrides",
   "reset_layout",
 ];
+
+const resetSchema = z.object({
+  mode: z.enum(["discard_drafts", "rollback", "reset_baseline", "remove_overrides", "reset_layout"], { message: `Invalid reset mode. Must be one of: ${["discard_drafts", "rollback", "reset_baseline", "remove_overrides", "reset_layout"].join(", ")}` }),
+  targetVersionId: z.string().optional(),
+});
 
 export async function POST(
   request: Request,
@@ -26,23 +33,9 @@ export async function POST(
   }
 
   const { id: clientId } = await params;
-  const body = (await request.json().catch(() => null)) as {
-    mode?: unknown;
-    targetVersionId?: unknown;
-  } | null;
-
-  const mode = typeof body?.mode === "string" ? body.mode : "";
-  if (!VALID_MODES.includes(mode as ResetMode)) {
-    return NextResponse.json(
-      { error: `Invalid reset mode. Must be one of: ${VALID_MODES.join(", ")}` },
-      { status: 400 },
-    );
-  }
-
-  const targetVersionId =
-    typeof body?.targetVersionId === "string"
-      ? body.targetVersionId
-      : undefined;
+  const parsed = await parseBody(request, resetSchema);
+  if (!parsed.success) return parsed.response;
+  const { mode, targetVersionId } = parsed.data;
 
   if (mode === "rollback" && !targetVersionId) {
     return NextResponse.json(
@@ -55,7 +48,7 @@ export async function POST(
     const result = await resetDashboard({
       clientId,
       actorId: access.user.id,
-      mode: mode as ResetMode,
+      mode,
       targetVersionId,
     });
 

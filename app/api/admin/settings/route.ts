@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
+import { z } from "zod";
 import { requireAdminAccess } from "../../../../lib/auth/access";
 import { DEFAULT_WORKSPACE_SETTINGS, getWorkspaceSettings, serializeWorkspaceSettings } from "../../../../lib/admin-settings";
 import { withErrorHandler } from "../../../../lib/monitoring/api-handler";
+import { parseBody } from "../../../../lib/validation/parse-body";
 
 export const dynamic = "force-dynamic";
 
@@ -22,16 +24,18 @@ const reportingWindows = new Set(["3m", "6m", "12m"]);
 const portalVisibilities = new Set(["published", "approved"]);
 const brandingModes = new Set(["default", "client"]);
 
-type SettingsBody = Partial<{
-  workspaceName: unknown;
-  defaultTimezone: unknown;
-  defaultReportingWindow: unknown;
-  portalVisibility: unknown;
-  brandingMode: unknown;
-  notifyClientFeedback: unknown;
-  notifyReportPublishing: unknown;
-  notifySyncWarnings: unknown;
-}>;
+const updateSettingsSchema = z.object({
+  workspaceName: z.string().trim().min(2, "Workspace name must be between 2 and 80 characters.").max(80, "Workspace name must be between 2 and 80 characters."),
+  defaultTimezone: z.string().trim(),
+  defaultReportingWindow: z.string().trim(),
+  portalVisibility: z.string().trim(),
+  brandingMode: z.string().trim(),
+  notifyClientFeedback: z.boolean({ message: "Notification settings must be true or false." }),
+  notifyReportPublishing: z.boolean({ message: "Notification settings must be true or false." }),
+  notifySyncWarnings: z.boolean({ message: "Notification settings must be true or false." }),
+});
+
+type SettingsBody = z.infer<typeof updateSettingsSchema>;
 
 function text(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
@@ -76,8 +80,9 @@ const _PATCH = async (request: Request) => {
   const access = await requireAdminAccess();
   if (access.preview || !access.user) return NextResponse.json({ error: "Admin authentication is required to update workspace settings." }, { status: 401 });
 
-  const body = await request.json().catch(() => null) as SettingsBody | null;
-  const validated = validateSettings(body ?? {});
+  const parsed = await parseBody(request, updateSettingsSchema);
+  if (!parsed.success) return parsed.response;
+  const validated = validateSettings(parsed.data);
   if ("error" in validated) return NextResponse.json({ error: validated.error }, { status: 400 });
 
   const existing = await prisma.workspaceSettings.findUnique({ where: { id: DEFAULT_WORKSPACE_SETTINGS.id } });

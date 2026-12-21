@@ -1,12 +1,21 @@
 import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@ai-rankers/db";
+import { z } from "zod";
 import { isAdminRole, requireAdminAccess } from "../../../../../lib/auth/access";
+import { parseBody } from "../../../../../lib/validation/parse-body";
 
 export const dynamic = "force-dynamic";
 
 const roles = ["SUPER_ADMIN", "ADMIN", "CLIENT"] as const;
 const statuses = ["ACTIVE", "INVITED", "DISABLED"] as const;
+
+const updateUserSchema = z.object({
+  role: z.enum(roles, { message: "Invalid user role." }).optional(),
+  status: z.enum(statuses, { message: "Invalid user status." }).optional(),
+  clientId: z.string().nullable().optional(),
+  allowedScreens: z.array(z.string()).optional(),
+});
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const access = await requireAdminAccess();
@@ -25,12 +34,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const recentAccessChanges = await prisma.auditLog.count({ where: { actorId: access.user.id, action: "USER_ACCESS_UPDATED", createdAt: { gte: new Date(Date.now() - 60_000) } } });
   if (recentAccessChanges >= 30) return NextResponse.json({ error: "Please wait before changing more user access settings." }, { status: 429, headers: { "Retry-After": "60" } });
 
-  const body = await request.json().catch(() => null) as { role?: string; status?: string; clientId?: string | null; allowedScreens?: string[] } | null;
-  const role = body?.role as (typeof roles)[number] | undefined;
-  const status = body?.status as (typeof statuses)[number] | undefined;
-  const allowedScreens = Array.isArray(body?.allowedScreens) ? body.allowedScreens.filter((s): s is string => typeof s === "string") : undefined;
-  if (role && !roles.includes(role)) return NextResponse.json({ error: "Invalid user role." }, { status: 400 });
-  if (status && !statuses.includes(status)) return NextResponse.json({ error: "Invalid user status." }, { status: 400 });
+  const parsed = await parseBody(request, updateUserSchema);
+  if (!parsed.success) return parsed.response;
+  const { role, status, allowedScreens } = parsed.data;
 
   if (target.id === access.user.id && status === "DISABLED") {
     return NextResponse.json({ error: "You cannot disable your own account." }, { status: 400 });
@@ -39,7 +45,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     return NextResponse.json({ error: "You cannot remove your own admin access." }, { status: 400 });
   }
   const nextRole = role ?? target.role;
-  let clientId = body?.clientId === undefined ? target.clientId : body.clientId || null;
+  let clientId = parsed.data.clientId === undefined ? target.clientId : parsed.data.clientId || null;
   if (nextRole === "CLIENT" && !clientId) {
     return NextResponse.json({ error: "Client users must be assigned to a client workspace." }, { status: 400 });
   }

@@ -1,8 +1,21 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
+import { z } from "zod";
 import { requireAdminAccess } from "../../../../lib/auth/access";
 import { getWorkspaceSettings } from "../../../../lib/admin-settings";
 import { withErrorHandler } from "../../../../lib/monitoring/api-handler";
+import { parseBody } from "../../../../lib/validation/parse-body";
+
+const createAppointmentSchema = z.object({
+  title: z.string().trim().min(1, "Title is required.").max(200, "Title must be 200 characters or fewer."),
+  clientId: z.string().trim().min(1, "Client is required."),
+  scheduledAt: z.string().min(1, "Scheduled date is required."),
+  description: z.string().trim().optional().default(""),
+  duration: z.number().min(5).max(480).optional().default(30),
+  location: z.string().trim().optional().default(""),
+  source: z.string().trim().optional().default(""),
+  contactId: z.string().optional().default(""),
+});
 
 export const dynamic = "force-dynamic";
 
@@ -61,14 +74,12 @@ const _POST = async (request: Request) => {
     return NextResponse.json({ error: "Admin authentication is required." }, { status: 401 });
   }
 
-  const body = await request.json().catch(() => null) as Record<string, unknown> | null;
-  const title = typeof body?.title === "string" ? body.title.trim() : "";
-  const clientId = typeof body?.clientId === "string" ? body.clientId.trim() : "";
-  const scheduledAt = typeof body?.scheduledAt === "string" ? new Date(body.scheduledAt) : null;
+  const parsed = await parseBody(request, createAppointmentSchema);
+  if (!parsed.success) return parsed.response;
+  const { title, clientId, description, duration, location, source, contactId } = parsed.data;
 
-  if (!title || title.length > 200) return NextResponse.json({ error: "Title is required (max 200 characters)." }, { status: 400 });
-  if (!clientId) return NextResponse.json({ error: "Client is required." }, { status: 400 });
-  if (!scheduledAt || Number.isNaN(scheduledAt.getTime())) return NextResponse.json({ error: "Valid scheduled date is required." }, { status: 400 });
+  const scheduledAt = new Date(parsed.data.scheduledAt);
+  if (Number.isNaN(scheduledAt.getTime())) return NextResponse.json({ error: "Valid scheduled date is required." }, { status: 400 });
 
   const client = await prisma.client.findUnique({ where: { id: clientId }, select: { id: true } });
   if (!client) return NextResponse.json({ error: "Client not found." }, { status: 404 });
@@ -77,12 +88,12 @@ const _POST = async (request: Request) => {
     data: {
       clientId,
       title,
-      description: typeof body?.description === "string" ? body.description.trim() || null : null,
+      description: description || null,
       scheduledAt,
-      duration: typeof body?.duration === "number" ? Math.max(5, Math.min(body.duration, 480)) : 30,
-      location: typeof body?.location === "string" ? body.location.trim() || null : null,
-      source: typeof body?.source === "string" ? body.source.trim() || null : null,
-      contactId: typeof body?.contactId === "string" ? body.contactId || null : null,
+      duration,
+      location: location || null,
+      source: source || null,
+      contactId: contactId || null,
       createdById: access.user.id,
     },
   });

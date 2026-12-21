@@ -1,11 +1,19 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
+import { z } from "zod";
 import { requireAdminAccess } from "../../../../../../../lib/auth/access";
 import { withErrorHandler } from "../../../../../../../lib/monitoring/api-handler";
+import { parseBody } from "../../../../../../../lib/validation/parse-body";
 
 export const dynamic = "force-dynamic";
 
-type SectionBody = { name?: unknown; isVisible?: unknown; publish?: unknown; position?: unknown; presentation?: Record<string, unknown> };
+const updateSectionSchema = z.object({
+  name: z.string().trim().max(80, "Section name must be 80 characters or fewer.").optional(),
+  isVisible: z.boolean().optional(),
+  publish: z.boolean().optional(),
+  position: z.number().int().min(0, "Section position must be a positive whole number.").optional(),
+  presentation: z.record(z.string(), z.unknown()).optional(),
+});
 
 function text(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
@@ -36,11 +44,11 @@ const _PATCH = async (request: Request, { params }: { params: Promise<{ id: stri
   const existing = await prisma.section.findFirst({ where: { id: sectionId, clientId } });
   if (!existing) return NextResponse.json({ error: "Portal section not found for this client." }, { status: 404 });
 
-  const body = await request.json().catch(() => null) as SectionBody | null;
-  const name = text(body?.name) || existing.name;
-  if (name.length > 80) return NextResponse.json({ error: "Section name must be 80 characters or fewer." }, { status: 400 });
-  const position = body?.position === undefined ? existing.position : Number(body.position);
-  if (!Number.isInteger(position) || position < 0) return NextResponse.json({ error: "Section position must be a positive whole number." }, { status: 400 });
+  const parsed = await parseBody(request, updateSectionSchema);
+  if (!parsed.success) return parsed.response;
+  const body = parsed.data;
+  const name = body.name || existing.name;
+  const position = body.position ?? existing.position;
 
   const section = await prisma.$transaction(async (transaction) => {
     await transaction.section.update({

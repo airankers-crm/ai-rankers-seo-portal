@@ -1,9 +1,15 @@
 import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@ai-rankers/db";
+import { z } from "zod";
 import { requireAdminAccess } from "../../../../../../lib/auth/access";
 import { getClientPortalReadiness } from "../../../../../../lib/client-readiness";
 import { withErrorHandler } from "../../../../../../lib/monitoring/api-handler";
+import { parseBody } from "../../../../../../lib/validation/parse-body";
+
+const publishVersionSchema = z.object({
+  label: z.string().trim().max(100).optional().default("Portal update"),
+});
 
 export const dynamic = "force-dynamic";
 
@@ -63,8 +69,9 @@ const _POST = async (request: Request, { params }: { params: Promise<{ id: strin
   if (access.preview || !access.user) return NextResponse.json({ error: "Admin authentication is required to publish the client portal." }, { status: 401 });
 
   const { id: clientId } = await params;
-  const body = await request.json().catch(() => null) as { label?: unknown } | null;
-  const label = typeof body?.label === "string" && body.label.trim() ? body.label.trim().slice(0, 100) : "Portal update";
+  const parsed = await parseBody(request, publishVersionSchema);
+  if (!parsed.success) return parsed.response;
+  const label = parsed.data.label || "Portal update";
 
   const readinessClient = await prisma.client.findUnique({
     where: { id: clientId },

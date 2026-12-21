@@ -1,53 +1,42 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
+import { z } from "zod";
 import { requireAdminAccess } from "../../../../../lib/auth/access";
 import { withErrorHandler } from "../../../../../lib/monitoring/api-handler";
+import { parseBody } from "../../../../../lib/validation/parse-body";
 
 export const dynamic = "force-dynamic";
 
-type ConfigBody = {
-  clientId?: unknown;
-  ga4PropertyId?: unknown;
-  gscSiteUrl?: unknown;
-  gbpAccountId?: unknown;
-  gbpLocationId?: unknown;
-  dailyApiLimit?: unknown;
-  syncAllowedDays?: unknown;
-  syncWindowStart?: unknown;
-  syncWindowEnd?: unknown;
-};
-
-function optionalText(value: unknown, maxLength: number) {
-  if (value === null || value === undefined || value === "") return null;
-  if (typeof value !== "string") return undefined;
-  const normalized = value.trim();
-  return normalized && normalized.length <= maxLength ? normalized : undefined;
-}
+const googleConfigSchema = z.object({
+  clientId: z.string().trim().min(1, "clientId is required."),
+  ga4PropertyId: z.string().trim().max(160).nullable().optional(),
+  gscSiteUrl: z.string().trim().max(500).nullable().optional(),
+  gbpAccountId: z.string().trim().max(200).nullable().optional(),
+  gbpLocationId: z.string().trim().max(200).nullable().optional(),
+  dailyApiLimit: z.number().min(100).max(100000).optional(),
+  syncAllowedDays: z.array(z.number().int().min(0).max(6)).optional(),
+  syncWindowStart: z.string().regex(/^\d{2}:\d{2}$/).optional(),
+  syncWindowEnd: z.string().regex(/^\d{2}:\d{2}$/).optional(),
+});
 
 const _PATCH = async (request: Request) => {
   const access = await requireAdminAccess();
   if (access.preview || !access.user) return NextResponse.json({ error: "Super Admin authentication is required." }, { status: 401 });
 
-  const body = await request.json().catch(() => null) as ConfigBody | null;
-  const clientId = typeof body?.clientId === "string" ? body.clientId.trim() : "";
-  if (!clientId) return NextResponse.json({ error: "clientId is required." }, { status: 400 });
+  const parsed = await parseBody(request, googleConfigSchema);
+  if (!parsed.success) return parsed.response;
+  const { clientId, ga4PropertyId, gscSiteUrl, gbpAccountId, gbpLocationId, dailyApiLimit, syncAllowedDays, syncWindowStart, syncWindowEnd } = parsed.data;
 
-  const rawLimit = typeof body?.dailyApiLimit === "number" ? body.dailyApiLimit : null;
-  const dailyApiLimit = rawLimit !== null ? Math.max(100, Math.min(100000, Math.round(rawLimit))) : undefined;
-  const syncAllowedDays = Array.isArray(body?.syncAllowedDays) && body.syncAllowedDays.every((d: unknown) => typeof d === "number" && d >= 0 && d <= 6) ? (body.syncAllowedDays as number[]).map(Math.round) : undefined;
-  const syncWindowStart = typeof body?.syncWindowStart === "string" && /^\d{2}:\d{2}$/.test(body.syncWindowStart) ? body.syncWindowStart : undefined;
-  const syncWindowEnd = typeof body?.syncWindowEnd === "string" && /^\d{2}:\d{2}$/.test(body.syncWindowEnd) ? body.syncWindowEnd : undefined;
   const values = {
-    ga4PropertyId: optionalText(body?.ga4PropertyId, 160),
-    gscSiteUrl: optionalText(body?.gscSiteUrl, 500),
-    gbpAccountId: optionalText(body?.gbpAccountId, 200),
-    gbpLocationId: optionalText(body?.gbpLocationId, 200),
-    ...(dailyApiLimit !== undefined ? { dailyApiLimit } : {}),
-    ...(syncAllowedDays !== undefined ? { syncAllowedDays } : {}),
+    ...(ga4PropertyId !== undefined ? { ga4PropertyId: ga4PropertyId || null } : {}),
+    ...(gscSiteUrl !== undefined ? { gscSiteUrl: gscSiteUrl || null } : {}),
+    ...(gbpAccountId !== undefined ? { gbpAccountId: gbpAccountId || null } : {}),
+    ...(gbpLocationId !== undefined ? { gbpLocationId: gbpLocationId || null } : {}),
+    ...(dailyApiLimit !== undefined ? { dailyApiLimit: Math.round(dailyApiLimit) } : {}),
+    ...(syncAllowedDays !== undefined ? { syncAllowedDays: syncAllowedDays.map(Math.round) } : {}),
     ...(syncWindowStart !== undefined ? { syncWindowStart } : {}),
     ...(syncWindowEnd !== undefined ? { syncWindowEnd } : {}),
   };
-  if (Object.values(values).some((value) => value === undefined)) return NextResponse.json({ error: "Google resource identifiers are invalid." }, { status: 400 });
 
   const existing = await prisma.googleIntegration.findUnique({ where: { clientId }, select: { id: true, status: true } });
   if (!existing) return NextResponse.json({ error: "Connect Google before saving resource selections." }, { status: 409 });

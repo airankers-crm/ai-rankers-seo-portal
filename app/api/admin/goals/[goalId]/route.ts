@@ -1,11 +1,17 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
+import { z } from "zod";
 import { requireAdminAccess } from "@/lib/auth/access";
 import { withErrorHandler } from "@/lib/monitoring/api-handler";
+import { parseBody } from "@/lib/validation/parse-body";
 
 export const dynamic = "force-dynamic";
 
 const validStatuses = ["ACTIVE", "ACHIEVED", "PAUSED", "ARCHIVED"] as const;
+
+const updateGoalStatusSchema = z.object({
+  status: z.string().trim().toUpperCase().refine((v) => (validStatuses as readonly string[]).includes(v), { message: "Status must be one of: Active, Achieved, Paused, Archived." }),
+});
 
 const _PATCH = async (request: Request, { params }: { params: Promise<{ goalId: string }> }) => {
   const access = await requireAdminAccess();
@@ -20,11 +26,9 @@ const _PATCH = async (request: Request, { params }: { params: Promise<{ goalId: 
     if (!assignment) return NextResponse.json({ error: "You do not have access to this client's goals." }, { status: 403 });
   }
 
-  const body = await request.json().catch(() => null) as { status?: string } | null;
-  const newStatus = body?.status?.toUpperCase();
-  if (!newStatus || !validStatuses.includes(newStatus as (typeof validStatuses)[number])) {
-    return NextResponse.json({ error: "Status must be one of: Active, Achieved, Paused, Archived." }, { status: 400 });
-  }
+  const parsed = await parseBody(request, updateGoalStatusSchema);
+  if (!parsed.success) return parsed.response;
+  const newStatus = parsed.data.status;
 
   const updated = await prisma.goal.update({
     where: { id: goalId },
