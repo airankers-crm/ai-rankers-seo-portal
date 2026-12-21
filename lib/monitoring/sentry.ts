@@ -1,7 +1,7 @@
 /**
  * Lightweight error-tracking utility.
- * When @sentry/nextjs is installed, it forwards errors to Sentry.
- * Otherwise, it logs to console — the app never crashes from missing Sentry.
+ * When @sentry/nextjs is installed and NEXT_PUBLIC_SENTRY_DSN is set,
+ * it forwards errors to Sentry. Otherwise it logs to console.
  */
 
 type SentryLike = {
@@ -10,9 +10,11 @@ type SentryLike = {
 };
 
 let _sentry: SentryLike | null = null;
+let _resolved = false;
 
 function getSentry(): SentryLike | null {
-  if (_sentry) return _sentry;
+  if (_resolved) return _sentry;
+  _resolved = true;
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     _sentry = require("@sentry/nextjs") as SentryLike;

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdminAccess } from "../../../../../../../../lib/auth/access";
+import { captureException } from "../../../../../../../../lib/monitoring/sentry";
 import { setBaseline } from "../../../../../../../../lib/publish";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +28,8 @@ export async function POST(
         isBaseline: updated.isBaseline,
       },
     });
-  } catch {
+  } catch (error) {
+    captureException(error, { clientId, versionId });
     return NextResponse.json(
       { error: "Version not found." },
       { status: 404 },

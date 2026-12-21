@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { AlertTriangle, ArrowLeft, RefreshCw } from "lucide-react";
 import { AppShell } from "../../../../components/app-shell";
+import { useReportError } from "../../../../lib/monitoring/report-error";
 
-export default function ReportDetailError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function ReportDetailError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useReportError(error);
   return (
     <AppShell mode="portal" clientName="Client workspace" brandMark="CL" brandAccent="#F26B38" activeNav="Reports">
       <main className="content error-content">

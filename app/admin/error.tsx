@@ -2,8 +2,10 @@
 
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { AppShell } from "../../components/app-shell";
+import { useReportError } from "../../lib/monitoring/report-error";
 
-export default function AdminError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function AdminError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useReportError(error);
   return (
     <AppShell mode="admin">
       <main className="content error-content">

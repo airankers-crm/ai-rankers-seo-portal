@@ -2,8 +2,10 @@
 
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { AppShell } from "../../components/app-shell";
+import { useReportError } from "../../lib/monitoring/report-error";
 
-export default function PortalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function PortalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useReportError(error);
   return <AppShell mode="portal" clientName="Client workspace" brandMark="CL" brandAccent="#F26B38">
     <main className="content error-content">
       <section className="card error-state" role="alert">

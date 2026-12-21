@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@ai-rankers/db";
 import { requirePortalAccess } from "../../../../lib/auth/access";
+import { captureException } from "../../../../lib/monitoring/sentry";
 import { unstable_cache } from "next/cache";
 
 export const dynamic = "force-dynamic";
@@ -38,9 +39,8 @@ export async function GET() {
       { changedAt: await getCachedChangeWatermark(clientId), available: true },
       { headers: { "Cache-Control": "no-store" } },
     );
-  } catch {
-    // Published-data polling is best-effort. A short provider or database outage
-    // must not interrupt the portal itself; the client will retry automatically.
+  } catch (error) {
+    captureException(error, { context: "portal-sync-polling" });
     return NextResponse.json(
       { changedAt: null, available: false },
       { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } },

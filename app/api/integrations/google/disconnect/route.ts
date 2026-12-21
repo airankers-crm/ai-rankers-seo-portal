@@ -3,6 +3,7 @@ import { prisma } from "@ai-rankers/db";
 import { requireAdminAccess } from "../../../../../lib/auth/access";
 import { decryptSecret } from "../../../../../lib/security/encryption";
 import { revokeGoogleToken } from "../../../../../lib/google/oauth";
+import { captureException } from "../../../../../lib/monitoring/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -22,8 +23,8 @@ export async function DELETE(request: Request) {
     try {
       revocationAttempted = true;
       await revokeGoogleToken(decryptSecret(tokenPayload));
-    } catch {
-      // Local credentials are still removed below even if Google's revoke endpoint is unavailable.
+    } catch (error) {
+      captureException(error, { context: "google-token-revocation" });
     }
   }
 
