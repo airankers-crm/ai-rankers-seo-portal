@@ -28,6 +28,7 @@ export default async function PortalSettingsPage() {
       userEmail={access.user?.email ?? client?.contactEmail ?? ""}
       canEditProfile={Boolean(access.user && !access.preview)}
       initialPreferences={parsePortalPreferences(access.user?.portalPreferences)}
+      twoFactorEnabled={Boolean(access.user?.totpVerifiedAt)}
     />
   );
 }

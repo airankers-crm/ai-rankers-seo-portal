@@ -256,6 +256,9 @@ model User {
   notifications       Notification[]    @relation("UserNotifications")
   notificationReads   NotificationRead[]
   createdWebhooks     WebhookEndpoint[]  @relation("WebhookEndpointCreator")
+  totpSecret          String?
+  totpVerifiedAt      DateTime?
+  recoveryCodes       String[]           @default([])
 
   @@index([clientId])
 }

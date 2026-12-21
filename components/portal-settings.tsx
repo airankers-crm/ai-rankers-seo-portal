@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { Bell, Building2, ChevronRight, ExternalLink, Globe2, Link2, LockKeyhole, MapPin, MessageCircle, Monitor, Palette, RefreshCw, ShieldCheck, UserRound } from "lucide-react";
 import { AppShell } from "./app-shell";
+import { TwoFactorSettings } from "./two-factor-settings";
 import { persistPortalPreferences, type PortalPreferences } from "../lib/portal-preferences";
 
 type PortalSettingsProps = {
@@ -21,6 +22,7 @@ type PortalSettingsProps = {
   userEmail: string;
   canEditProfile: boolean;
   initialPreferences: PortalPreferences;
+  twoFactorEnabled?: boolean;
 };
 
 type Notice = { kind: "success" | "error"; text: string } | null;
@@ -45,7 +47,7 @@ function Toggle({ checked, label, description, onChange, disabled = false }: { c
   );
 }
 
-export function PortalSettings({ clientName, brandMark, brandAccent, clientTimezone, websiteUrl, contactEmail, businessPhone, serviceArea, businessHours, hasGbpSeo, userName, userEmail, canEditProfile, initialPreferences }: PortalSettingsProps) {
+export function PortalSettings({ clientName, brandMark, brandAccent, clientTimezone, websiteUrl, contactEmail, businessPhone, serviceArea, businessHours, hasGbpSeo, userName, userEmail, canEditProfile, initialPreferences, twoFactorEnabled }: PortalSettingsProps) {
   const [name, setName] = useState(userName);
   const [savedName, setSavedName] = useState(userName);
   const [savingName, setSavingName] = useState(false);
@@ -185,6 +187,7 @@ export function PortalSettings({ clientName, brandMark, brandAccent, clientTimez
 
           <aside className="portal-settings-aside">
             <section className="card portal-settings-side-card" id="security" aria-labelledby="security-title"><div className="portal-settings-side-heading"><LockKeyhole size={16} /><h2 id="security-title">Security</h2></div><p>Your sign-in is protected by your account provider. Use a password reset if you need to change your credentials.</p><Link className="portal-settings-side-link" href="/auth/reset-password"><span>Change password</span><ChevronRight size={14} /></Link></section>
+            {canEditProfile && <TwoFactorSettings enabled={twoFactorEnabled ?? false} />}
             <section className="card portal-settings-side-card" id="workspace-access" aria-labelledby="workspace-title"><div className="portal-settings-side-heading"><Palette size={16} /><h2 id="workspace-title">Workspace access</h2></div><div className="portal-workspace-summary"><span className="portal-workspace-avatar" style={{ backgroundColor: brandAccent ?? "#f26b38" }}>{brandMark ?? clientName.slice(0, 2).toUpperCase()}</span><div><strong>{clientName}</strong><small>Client portal workspace</small></div></div><p>Your agency controls which reports, metrics, and activities are visible here.</p><Link className="portal-settings-side-link" href="/portal/reports"><span>View published reports</span><ChevronRight size={14} /></Link></section>
             <section className="card portal-settings-side-card portal-settings-feedback-card" aria-labelledby="settings-feedback-title"><div className="portal-settings-side-heading"><MessageCircle size={16} /><h2 id="settings-feedback-title">Need something changed?</h2></div><p>Ask the AI Rankers team about access, reporting, or a data source.</p><Link className="button primary" href="/portal/feedback">Open feedback <ChevronRight size={14} /></Link></section>
           </aside>
