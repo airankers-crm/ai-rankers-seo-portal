@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
 import { requireAdminAccess } from "../../../../lib/auth/access";
+import { withErrorHandler } from "../../../../lib/monitoring/api-handler";
 
 export const dynamic = "force-dynamic";
 
 const validRoles = ["SUPER_ADMIN", "ADMIN", "CLIENT"] as const;
 
-export async function POST(request: Request) {
+const _POST = async (request: Request) => {
   const access = await requireAdminAccess();
   if (access.preview || !access.user) return NextResponse.json({ error: "Admin authentication is required." }, { status: 401 });
   if (access.user.role !== "SUPER_ADMIN") return NextResponse.json({ error: "Only a super admin can create users." }, { status: 403 });
@@ -50,9 +51,10 @@ export async function POST(request: Request) {
   return NextResponse.json({
     user: { id: user.id, email: user.email, name: user.name, role: user.role, status: user.status, hasAuthAccount: false, portalPasswordUpdatedAt: null, allowedScreens: user.allowedScreens, client: user.client },
   }, { status: 201 });
-}
+};
+export const POST = withErrorHandler(_POST);
 
-export async function GET() {
+const _GET = async () => {
   const access = await requireAdminAccess();
   if (access.preview || !access.user) {
     return NextResponse.json({ error: "Admin authentication is required to view users." }, { status: 401 });
@@ -78,4 +80,5 @@ export async function GET() {
   });
 
   return NextResponse.json({ users: users.map(({ authUserId, portalPasswordUpdatedAt, ...user }) => ({ ...user, hasAuthAccount: Boolean(authUserId), portalPasswordUpdatedAt: portalPasswordUpdatedAt?.toISOString() ?? null })) });
-}
+};
+export const GET = withErrorHandler(_GET);

@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
 import { requirePortalAccess, isAdminRole } from "../../../lib/auth/access";
 import { createClientTask, listClientTasks } from "../../../lib/tasks";
+import { withErrorHandler } from "../../../lib/monitoring/api-handler";
 
-export async function GET() {
+const _GET = async () => {
   const access = await requirePortalAccess();
   if (access.preview || !access.user) {
     return NextResponse.json({ error: "Client authentication is required to view tasks." }, { status: 401 });
@@ -13,9 +14,10 @@ export async function GET() {
   if (!clientId) return NextResponse.json({ tasks: [] });
   const tasks = await listClientTasks(clientId);
   return NextResponse.json({ tasks });
-}
+};
+export const GET = withErrorHandler(_GET);
 
-export async function POST(request: Request) {
+const _POST = async (request: Request) => {
   const access = await requirePortalAccess();
   if (access.preview || !access.user) {
     return NextResponse.json({ error: "Client authentication is required to create a task." }, { status: 401 });
@@ -47,4 +49,5 @@ export async function POST(request: Request) {
   const task = await createClientTask({ clientId, title, description: body?.description?.trim() || null, category: body?.category?.trim() || "Client request", priority: body?.priority ?? "NORMAL", dueDate, assigneeId, requesterId: currentUser.id });
   if (!task) return NextResponse.json({ error: "The task was not created." }, { status: 500 });
   return NextResponse.json({ task }, { status: 201 });
-}
+};
+export const POST = withErrorHandler(_POST);

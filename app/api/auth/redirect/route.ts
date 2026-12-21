@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
 import { getCurrentAppUser, isAdminRole } from "../../../../lib/auth/access";
 import { isAuthConfigured } from "../../../../lib/auth/server";
+import { withErrorHandler } from "../../../../lib/monitoring/api-handler";
 
 function safeInternalPath(value: string | null) {
   if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return null;
@@ -12,7 +13,7 @@ function isWithin(path: string, root: "/admin" | "/portal") {
   return path === root || path.startsWith(`${root}/`) || path.startsWith(`${root}?`);
 }
 
-export async function GET(request: NextRequest) {
+const _GET = async (request: NextRequest) => {
   if (!isAuthConfigured()) {
     return NextResponse.json({ error: "Authentication is not configured." }, { status: 503 });
   }
@@ -45,4 +46,5 @@ export async function GET(request: NextRequest) {
       ? requestedPath && isWithin(requestedPath, "/portal") ? requestedPath : "/portal"
       : "/onboarding",
   });
-}
+};
+export const GET = withErrorHandler(_GET);

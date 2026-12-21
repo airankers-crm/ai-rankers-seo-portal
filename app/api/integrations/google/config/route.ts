@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
 import { requireAdminAccess } from "../../../../../lib/auth/access";
+import { withErrorHandler } from "../../../../../lib/monitoring/api-handler";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,7 @@ function optionalText(value: unknown, maxLength: number) {
   return normalized && normalized.length <= maxLength ? normalized : undefined;
 }
 
-export async function PATCH(request: Request) {
+const _PATCH = async (request: Request) => {
   const access = await requireAdminAccess();
   if (access.preview || !access.user) return NextResponse.json({ error: "Super Admin authentication is required." }, { status: 401 });
 
@@ -58,4 +59,5 @@ export async function PATCH(request: Request) {
   });
 
   return NextResponse.json({ integration: { clientId: saved.clientId, status: saved.status, ga4PropertyId: saved.ga4PropertyId, gscSiteUrl: saved.gscSiteUrl, gbpAccountId: saved.gbpAccountId, gbpLocationId: saved.gbpLocationId } });
-}
+};
+export const PATCH = withErrorHandler(_PATCH);

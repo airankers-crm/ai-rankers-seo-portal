@@ -2,10 +2,11 @@ import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
 import { requireAdminAccess } from "../../../../../../lib/auth/access";
 import { createNotification } from "../../../../../../lib/notifications/service";
+import { withErrorHandler } from "../../../../../../lib/monitoring/api-handler";
 
 export const dynamic = "force-dynamic";
 
-export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+const _POST = async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
   const access = await requireAdminAccess();
   if (access.preview || !access.user) return NextResponse.json({ error: "Admin authentication is required to reply." }, { status: 401 });
 
@@ -26,4 +27,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   });
 
   return NextResponse.json({ reply: { id: reply.id, message: reply.message, createdAt: reply.createdAt.toISOString() }, status: "REVIEWED" }, { status: 201 });
-}
+};
+export const POST = withErrorHandler(_POST);

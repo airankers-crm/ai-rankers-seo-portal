@@ -2,17 +2,19 @@ import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
 import { requirePortalAccess } from "../../../../lib/auth/access";
 import { defaultPortalPreferences, parsePortalPreferences } from "../../../../lib/portal-preferences";
+import { withErrorHandler } from "../../../../lib/monitoring/api-handler";
 
-export async function GET() {
+const _GET = async () => {
   const access = await requirePortalAccess();
   if (access.preview || !access.user) return NextResponse.json({ user: null, preferences: defaultPortalPreferences });
   return NextResponse.json({
     user: { id: access.user.id, name: access.user.name, email: access.user.email },
     preferences: parsePortalPreferences(access.user.portalPreferences),
   });
-}
+};
+export const GET = withErrorHandler(_GET);
 
-export async function PATCH(request: Request) {
+const _PATCH = async (request: Request) => {
   const access = await requirePortalAccess();
   if (access.preview || !access.user) return NextResponse.json({ error: "Client authentication is required to update your profile." }, { status: 401 });
 
@@ -36,4 +38,5 @@ export async function PATCH(request: Request) {
     select: { id: true, name: true, email: true, portalPreferences: true },
   });
   return NextResponse.json({ user: { id: user.id, name: user.name, email: user.email }, preferences: parsePortalPreferences(user.portalPreferences) });
-}
+};
+export const PATCH = withErrorHandler(_PATCH);

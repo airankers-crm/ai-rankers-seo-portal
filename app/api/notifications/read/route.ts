@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { getCurrentAppUser, isAdminRole } from "../../../../lib/auth/access";
 import { markAllNotificationsRead, markNotificationRead } from "../../../../lib/notifications/service";
+import { withErrorHandler } from "../../../../lib/monitoring/api-handler";
 
 export const dynamic = "force-dynamic";
 
-export async function POST(request: Request) {
+const _POST = async (request: Request) => {
   const user = await getCurrentAppUser();
   if (!user || user.status !== "ACTIVE" || (user.role !== "CLIENT" && !isAdminRole(user.role))) {
     return NextResponse.json({ error: "Authentication is required to update notifications." }, { status: 401 });
@@ -24,4 +25,5 @@ export async function POST(request: Request) {
   const found = await markNotificationRead(user, notificationId);
   if (!found) return NextResponse.json({ error: "Notification not found." }, { status: 404 });
   return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
-}
+};
+export const POST = withErrorHandler(_POST);

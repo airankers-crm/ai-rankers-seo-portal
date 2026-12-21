@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@ai-rankers/db";
 import { requireAdminAccess } from "../../../../../../lib/auth/access";
 import { getClientPortalReadiness } from "../../../../../../lib/client-readiness";
+import { withErrorHandler } from "../../../../../../lib/monitoring/api-handler";
 
 export const dynamic = "force-dynamic";
 
@@ -48,15 +49,16 @@ async function loadClient(clientId: string, transaction: { client: typeof prisma
   }) as Promise<VersionClient | null>;
 }
 
-export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+const _GET = async (_request: Request, { params }: { params: Promise<{ id: string }> }) => {
   const access = await requireAdminAccess();
   if (access.preview || !access.user) return NextResponse.json({ error: "Admin authentication is required to view portal versions." }, { status: 401 });
   const { id: clientId } = await params;
   const versions = await prisma.dashboardVersion.findMany({ where: { clientId }, orderBy: { version: "desc" }, take: 20, select: { id: true, version: true, label: true, isBaseline: true, publishedAt: true } });
   return NextResponse.json({ versions });
-}
+};
+export const GET = withErrorHandler(_GET);
 
-export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+const _POST = async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
   const access = await requireAdminAccess();
   if (access.preview || !access.user) return NextResponse.json({ error: "Admin authentication is required to publish the client portal." }, { status: 401 });
 
@@ -97,4 +99,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (version === "NO_DRAFT_CHANGES") return NextResponse.json({ error: "There are no draft changes to publish." }, { status: 409 });
   if (!version) return NextResponse.json({ error: "Client workspace not found." }, { status: 404 });
   return NextResponse.json({ version: { id: version.id, version: version.version, label: version.label, publishedAt: version.publishedAt } }, { status: 201 });
-}
+};
+export const POST = withErrorHandler(_POST);

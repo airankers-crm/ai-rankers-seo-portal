@@ -2,10 +2,11 @@ import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
 import { getCurrentAppUser, isAdminRole } from "../../../../../lib/auth/access";
+import { withErrorHandler } from "../../../../../lib/monitoring/api-handler";
 
 export const dynamic = "force-dynamic";
 
-export async function POST(request: Request, { params }: { params: Promise<{ token: string }> }) {
+const _POST = async (request: Request, { params }: { params: Promise<{ token: string }> }) => {
   const user = await getCurrentAppUser();
   if (!user) return NextResponse.json({ error: "Sign in is required to accept an invitation." }, { status: 401 });
   if (user.status === "DISABLED") return NextResponse.json({ error: "This account has been disabled." }, { status: 403 });
@@ -42,4 +43,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
   if (!accepted) return NextResponse.json({ error: "This invitation has already been accepted or expired." }, { status: 409 });
 
   return NextResponse.json({ redirectTo: "/portal", clientName: invitation.client.businessName });
-}
+};
+export const POST = withErrorHandler(_POST);

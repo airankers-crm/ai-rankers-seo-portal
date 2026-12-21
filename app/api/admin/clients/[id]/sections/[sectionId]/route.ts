@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
 import { requireAdminAccess } from "../../../../../../../lib/auth/access";
+import { withErrorHandler } from "../../../../../../../lib/monitoring/api-handler";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,7 @@ function presentationText(value: unknown, fallback: string, maxLength: number) {
   return (text(value) || fallback).slice(0, maxLength);
 }
 
-export async function PATCH(request: Request, { params }: { params: Promise<{ id: string; sectionId: string }> }) {
+const _PATCH = async (request: Request, { params }: { params: Promise<{ id: string; sectionId: string }> }) => {
   const access = await requireAdminAccess();
   if (access.preview || !access.user) return NextResponse.json({ error: "Admin authentication is required to update a portal section." }, { status: 401 });
 
@@ -83,4 +84,5 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   });
 
   return NextResponse.json({ section });
-}
+};
+export const PATCH = withErrorHandler(_PATCH);

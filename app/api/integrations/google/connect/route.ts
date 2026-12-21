@@ -3,10 +3,11 @@ import { prisma } from "@ai-rankers/db";
 import { requireAdminAccess } from "../../../../../lib/auth/access";
 import { encryptSecret, hashOpaqueValue } from "../../../../../lib/security/encryption";
 import { buildGoogleAuthorizationUrl, createOAuthState, createPkce, getGoogleOAuthConfig } from "../../../../../lib/google/oauth";
+import { withErrorHandler } from "../../../../../lib/monitoring/api-handler";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(request: Request) {
+const _GET = async (request: Request) => {
   const access = await requireAdminAccess();
   if (access.preview || !access.user) return NextResponse.json({ error: "Super Admin authentication is required." }, { status: 401 });
 
@@ -32,4 +33,5 @@ export async function GET(request: Request) {
   });
 
   return NextResponse.redirect(buildGoogleAuthorizationUrl(config, state, challenge));
-}
+};
+export const GET = withErrorHandler(_GET);

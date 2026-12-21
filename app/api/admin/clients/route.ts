@@ -4,10 +4,11 @@ import { requireAdminAccess } from "../../../../lib/auth/access";
 import { getWorkspaceSettings } from "../../../../lib/admin-settings";
 import { provisionGoogleMetrics, provisionWebsiteGscMetrics } from "../../../../lib/google/provision";
 import { parseSafeHttpUrl } from "../../../../lib/security/urls";
+import { withErrorHandler } from "../../../../lib/monitoring/api-handler";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(request: Request) {
+const _GET = async (request: Request) => {
   await requireAdminAccess();
   const fields = new URL(request.url).searchParams.get("fields");
 
@@ -21,7 +22,8 @@ export async function GET(request: Request) {
   return NextResponse.json(clients, {
     headers: { "Cache-Control": "private, no-store" },
   });
-}
+};
+export const GET = withErrorHandler(_GET);
 
 function slugify(value: string) {
   return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "client";
@@ -38,7 +40,7 @@ async function getUniqueSlug(baseSlug: string) {
   return candidate;
 }
 
-export async function POST(request: Request) {
+const _POST = async (request: Request) => {
   const access = await requireAdminAccess();
   if (access.preview || !access.user) {
     return NextResponse.json({ error: "Admin authentication is required to create a client." }, { status: 401 });
@@ -107,4 +109,5 @@ export async function POST(request: Request) {
   });
 
   return NextResponse.json({ id: client.id, slug: client.slug }, { status: 201 });
-}
+};
+export const POST = withErrorHandler(_POST);

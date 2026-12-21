@@ -3,6 +3,7 @@ import { prisma } from "@ai-rankers/db";
 import { put } from "@vercel/blob";
 import { parseSafeHttpUrl } from "../../../lib/security/urls";
 import { formatBusinessHours, formatServiceArea, GOOGLE_ACCESS_OPTIONS, isBusinessHoursMode, normalizeBusinessHoursSchedule, normalizeRegionValue, normalizeServiceAreaCities, REPORT_TIMELINE_OPTIONS, REPORTING_PACKAGE_OPTIONS, validateSalesIntake, type SalesIntakeFormValues } from "../../../lib/sales-intake";
+import { withErrorHandler } from "../../../lib/monitoring/api-handler";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,7 @@ async function findRequestOwner() {
   return prisma.user.findFirst({ where: { role: "ADMIN", status: "ACTIVE" }, orderBy: { createdAt: "asc" }, select: { id: true } });
 }
 
-export async function POST(request: Request) {
+const _POST = async (request: Request) => {
   const contentType = request.headers.get("content-type") ?? "";
   let body: Partial<SalesIntakeFormValues> | null = null;
   let documentFiles: File[] = [];
@@ -156,4 +157,5 @@ export async function POST(request: Request) {
   });
 
   return NextResponse.json({ submission: { id: submission.id, status: submission.status } }, { status: 201 });
-}
+};
+export const POST = withErrorHandler(_POST);

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
 import { requirePortalAccess } from "../../../../lib/auth/access";
 import { createNotification } from "../../../../lib/notifications/service";
+import { withErrorHandler } from "../../../../lib/monitoring/api-handler";
 
 const categories = new Set(["ISSUE", "QUESTION", "REQUEST", "PRAISE"]);
 
@@ -13,7 +14,7 @@ function normalizeContext(value: unknown) {
   ]));
 }
 
-export async function POST(request: Request) {
+const _POST = async (request: Request) => {
   const access = await requirePortalAccess();
   if (access.preview || !access.user) return NextResponse.json({ error: "Client authentication is required to send feedback." }, { status: 401 });
 
@@ -43,4 +44,5 @@ export async function POST(request: Request) {
   });
 
   return NextResponse.json({ feedback: { id: feedback.id, status: feedback.status } }, { status: 201 });
-}
+};
+export const POST = withErrorHandler(_POST);

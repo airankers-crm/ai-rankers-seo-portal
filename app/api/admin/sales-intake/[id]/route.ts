@@ -4,6 +4,7 @@ import { prisma } from "@ai-rankers/db";
 import { requireAdminAccess } from "../../../../../lib/auth/access";
 import { getWorkspaceSettings } from "../../../../../lib/admin-settings";
 import { provisionGoogleMetrics, provisionWebsiteGscMetrics } from "../../../../../lib/google/provision";
+import { withErrorHandler } from "../../../../../lib/monitoring/api-handler";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +34,7 @@ function entitlements(reportingPackage: string) {
   }
 }
 
-export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
+const _PATCH = async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
   const access = await requireAdminAccess();
   if (access.preview || !access.user) return NextResponse.json({ error: "Admin authentication is required to review sales intake submissions." }, { status: 401 });
 
@@ -100,4 +101,5 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   const inviteUrl = new URL(`/invite/${googleToken}`, request.url).toString();
   return NextResponse.json({ submission: { id: approved.submission.id, status: approved.submission.status, createdClientId: approved.client.id }, invitation: { id: approved.invitation.id, email: approved.invitation.email, expiresAt: approved.invitation.expiresAt.toISOString(), inviteUrl } }, { status: 201 });
-}
+};
+export const PATCH = withErrorHandler(_PATCH);

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
 import { isAdminRole, requireAdminAccess } from "../../../../../../lib/auth/access";
 import { getAuth } from "../../../../../../lib/auth/server";
+import { withErrorHandler } from "../../../../../../lib/monitoring/api-handler";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ function upstreamError(error: { message?: string; status?: number } | null | und
   return NextResponse.json({ error: error?.message || "The authentication service could not update this password." }, { status });
 }
 
-export async function POST(request: Request, { params }: RouteContext) {
+const _POST = async (request: Request, { params }: RouteContext) => {
   const access = await requireAdminAccess();
   if (access.preview || !access.user) {
     return NextResponse.json({ error: "Admin authentication is required to change portal passwords." }, { status: 401 });
@@ -66,4 +67,5 @@ export async function POST(request: Request, { params }: RouteContext) {
   });
 
   return NextResponse.json({ user: { id: updated.id, email: updated.email, name: updated.name, role: updated.role, status: updated.status, hasAuthAccount: Boolean(updated.authUserId), portalPasswordUpdatedAt: updated.portalPasswordUpdatedAt?.toISOString() ?? null, client: updated.client } });
-}
+};
+export const POST = withErrorHandler(_POST);

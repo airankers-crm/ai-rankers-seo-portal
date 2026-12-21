@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
 import { requireAdminAccess } from "../../../../lib/auth/access";
 import { DEFAULT_WORKSPACE_SETTINGS, getWorkspaceSettings, serializeWorkspaceSettings } from "../../../../lib/admin-settings";
+import { withErrorHandler } from "../../../../lib/monitoring/api-handler";
 
 export const dynamic = "force-dynamic";
 
@@ -64,13 +65,14 @@ function validateSettings(body: SettingsBody) {
   return { value: { workspaceName, defaultTimezone, defaultReportingWindow, portalVisibility, brandingMode, notifyClientFeedback, notifyReportPublishing, notifySyncWarnings } };
 }
 
-export async function GET() {
+const _GET = async () => {
   const access = await requireAdminAccess();
   if (access.preview || !access.user) return NextResponse.json({ settings: { ...DEFAULT_WORKSPACE_SETTINGS, updatedAt: new Date(0).toISOString() }, preview: true });
   return NextResponse.json({ settings: await getWorkspaceSettings(), preview: false });
-}
+};
+export const GET = withErrorHandler(_GET);
 
-export async function PATCH(request: Request) {
+const _PATCH = async (request: Request) => {
   const access = await requireAdminAccess();
   if (access.preview || !access.user) return NextResponse.json({ error: "Admin authentication is required to update workspace settings." }, { status: 401 });
 
@@ -99,4 +101,5 @@ export async function PATCH(request: Request) {
   });
 
   return NextResponse.json({ settings: serializeWorkspaceSettings(saved) });
-}
+};
+export const PATCH = withErrorHandler(_PATCH);

@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { processWebhookOutbox, deliverPendingWebhooks } from "../../../../lib/webhooks/dispatch";
+import { withErrorHandler } from "../../../../lib/monitoring/api-handler";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(request: Request) {
+const _GET = async (request: Request) => {
   const authHeader = request.headers.get("authorization");
   const cronSecret = process.env.CRON_SECRET;
 
@@ -18,4 +19,5 @@ export async function GET(request: Request) {
   const delivery = await deliverPendingWebhooks();
 
   return NextResponse.json({ outbox, delivery });
-}
+};
+export const GET = withErrorHandler(_GET);

@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
 import { requireAdminAccess } from "@/lib/auth/access";
+import { withErrorHandler } from "@/lib/monitoring/api-handler";
 
 export const dynamic = "force-dynamic";
 
 const validStatuses = ["ACTIVE", "ACHIEVED", "PAUSED", "ARCHIVED"] as const;
 
-export async function PATCH(request: Request, { params }: { params: Promise<{ goalId: string }> }) {
+const _PATCH = async (request: Request, { params }: { params: Promise<{ goalId: string }> }) => {
   const access = await requireAdminAccess();
   if (access.preview || !access.user) return NextResponse.json({ error: "Admin authentication required." }, { status: 401 });
 
@@ -36,4 +37,5 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ go
   });
 
   return NextResponse.json({ goal: { ...updated, target: updated.target.toString() } });
-}
+};
+export const PATCH = withErrorHandler(_PATCH);

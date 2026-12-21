@@ -2,10 +2,11 @@ import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
 import { requireAdminAccess } from "@/lib/auth/access";
 import { createNotification } from "@/lib/notifications/service";
+import { withErrorHandler } from "@/lib/monitoring/api-handler";
 
 export const dynamic = "force-dynamic";
 
-export async function POST(request: Request, { params }: { params: Promise<{ id: string; goalId: string }> }) {
+const _POST = async (request: Request, { params }: { params: Promise<{ id: string; goalId: string }> }) => {
   const access = await requireAdminAccess();
   if (access.preview || !access.user) return NextResponse.json({ error: "Admin authentication is required to add milestones." }, { status: 401 });
 
@@ -25,4 +26,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     await createNotification({ clientId, type: "MILESTONE", title: "New milestone", body: `A milestone was added to your goals: ${annotation.title}`, dedupeKey: `milestone:${annotation.id}` }).catch(() => {});
   }
   return NextResponse.json({ annotation }, { status: 201 });
-}
+};
+export const POST = withErrorHandler(_POST);

@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
 import { requireAdminAccess } from "../../../../lib/auth/access";
+import { withErrorHandler } from "../../../../lib/monitoring/api-handler";
 
 export const dynamic = "force-dynamic";
 
 const validLifecycles = ["NEW", "CONTACTED", "QUALIFIED", "NURTURE", "CLOSED"] as const;
 
-export async function GET(request: Request) {
+const _GET = async (request: Request) => {
   const access = await requireAdminAccess();
   if (access.preview || !access.user) {
     return NextResponse.json({ rows: [] }, { headers: { "Cache-Control": "no-store" } });
@@ -49,9 +50,10 @@ export async function GET(request: Request) {
       owner: c.owner?.name || c.owner?.email || "Unassigned",
     })),
   }, { headers: { "Cache-Control": "no-store" } });
-}
+};
+export const GET = withErrorHandler(_GET);
 
-export async function POST(request: Request) {
+const _POST = async (request: Request) => {
   const access = await requireAdminAccess();
   if (access.preview || !access.user) {
     return NextResponse.json({ error: "Admin authentication is required." }, { status: 401 });
@@ -92,4 +94,5 @@ export async function POST(request: Request) {
   });
 
   return NextResponse.json({ contact }, { status: 201 });
-}
+};
+export const POST = withErrorHandler(_POST);

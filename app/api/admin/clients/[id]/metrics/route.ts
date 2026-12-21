@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
 import { requireAdminAccess } from "../../../../../../lib/auth/access";
+import { withErrorHandler } from "../../../../../../lib/monitoring/api-handler";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,7 @@ function text(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+const _POST = async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
   const access = await requireAdminAccess();
   if (access.preview || !access.user) {
     return NextResponse.json({ error: "Admin authentication is required to create a result metric." }, { status: 401 });
@@ -86,4 +87,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   });
 
   return NextResponse.json({ metric: { id: metric.id, key: metric.key, name: metric.name, description: metric.description, sectionId: metric.sectionId, displayType: metric.displayType, valueFormat: metric.valueFormat, source: metric.source, higherIsBetter: metric.higherIsBetter, isVisible: metric.isVisible, isDraft: metric.isDraft, values: [] } }, { status: 201 });
-}
+};
+export const POST = withErrorHandler(_POST);

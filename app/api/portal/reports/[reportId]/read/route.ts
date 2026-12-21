@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@ai-rankers/db";
 import { requirePortalAccess } from "../../../../../../lib/auth/access";
+import { withErrorHandler } from "../../../../../../lib/monitoring/api-handler";
 
 export const dynamic = "force-dynamic";
 
-export async function POST(_request: Request, { params }: { params: Promise<{ reportId: string }> }) {
+const _POST = async (_request: Request, { params }: { params: Promise<{ reportId: string }> }) => {
   const access = await requirePortalAccess();
   if (access.preview || !access.user?.clientId) return NextResponse.json({ seen: false });
   const { reportId } = await params;
@@ -18,4 +19,5 @@ export async function POST(_request: Request, { params }: { params: Promise<{ re
   });
 
   return NextResponse.json({ seen: true }, { headers: { "Cache-Control": "no-store" } });
-}
+};
+export const POST = withErrorHandler(_POST);

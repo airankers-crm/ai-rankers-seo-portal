@@ -3,10 +3,11 @@ import { prisma } from "@ai-rankers/db";
 import { requireAdminAccess } from "../../../../../lib/auth/access";
 import { revalidateClientPortal } from "../../../../../lib/portal-cache";
 import { parseSafeHttpUrl } from "../../../../../lib/security/urls";
+import { withErrorHandler } from "../../../../../lib/monitoring/api-handler";
 
 export const dynamic = "force-dynamic";
 
-export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
+const _PATCH = async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
   const access = await requireAdminAccess();
   if (access.preview || !access.user) {
     return NextResponse.json({ error: "Admin authentication is required to update a client." }, { status: 401 });
@@ -82,4 +83,5 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   revalidateClientPortal(updated.id);
 
   return NextResponse.json({ id: updated.id, updatedAt: updated.updatedAt });
-}
+};
+export const PATCH = withErrorHandler(_PATCH);

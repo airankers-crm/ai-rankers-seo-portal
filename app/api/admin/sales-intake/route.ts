@@ -3,6 +3,7 @@ import { prisma } from "@ai-rankers/db";
 import { requireAdminAccess } from "../../../../lib/auth/access";
 import { parseSafeHttpUrl } from "../../../../lib/security/urls";
 import { formatBusinessHours, formatServiceArea, GOOGLE_ACCESS_OPTIONS, isBusinessHoursMode, normalizeBusinessHoursSchedule, normalizeRegionValue, normalizeServiceAreaCities, REPORTING_PACKAGE_OPTIONS, validateSalesIntake, type SalesIntakeFormValues } from "../../../../lib/sales-intake";
+import { withErrorHandler } from "../../../../lib/monitoring/api-handler";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +11,7 @@ function clean(value: unknown, maxLength: number) {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
 }
 
-export async function GET() {
+const _GET = async () => {
   const access = await requireAdminAccess();
   if (access.preview || !access.user) return NextResponse.json({ error: "Admin authentication is required to view sales intake submissions." }, { status: 401 });
 
@@ -20,9 +21,10 @@ export async function GET() {
   const userMap = new Map(users.map((user) => [user.id, user]));
 
   return NextResponse.json({ submissions: submissions.map((submission) => ({ ...submission, consentAt: submission.consentAt.toISOString(), reviewedAt: submission.reviewedAt?.toISOString() ?? null, createdAt: submission.createdAt.toISOString(), updatedAt: submission.updatedAt.toISOString(), salesOwner: userMap.get(submission.salesOwnerId) ?? null, reviewer: submission.reviewedById ? userMap.get(submission.reviewedById) ?? null : null })) });
-}
+};
+export const GET = withErrorHandler(_GET);
 
-export async function POST(request: Request) {
+const _POST = async (request: Request) => {
   const access = await requireAdminAccess();
   if (access.preview || !access.user) return NextResponse.json({ error: "Admin authentication is required to submit a sales intake form." }, { status: 401 });
 
@@ -123,4 +125,5 @@ export async function POST(request: Request) {
   });
 
   return NextResponse.json({ submission: { id: submission.id, status: submission.status, createdAt: submission.createdAt.toISOString() } }, { status: 201 });
-}
+};
+export const POST = withErrorHandler(_POST);
