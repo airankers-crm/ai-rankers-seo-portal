@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowDownRight, ArrowUpRight, CheckCircle2, CircleAlert, FileText, Flag, Info, Lightbulb, Printer, ShieldCheck, Sparkles, Target } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, CheckCircle2, CircleAlert, Download, FileText, Flag, Info, Lightbulb, Printer, ShieldCheck, Sparkles, Target } from "lucide-react";
 import { DateRangePicker, type DateRangeSelection } from "./date-range-picker";
 import { PortalFeedback } from "./portal-feedback";
 import type { ReportGoalView, ReportMetricView, ReportPeriodRow, ReportSearchDetailRow, ReportViewModel } from "../lib/reports/types";
@@ -37,7 +37,7 @@ function templateVisible(report: ReportViewModel, key: string) {
   return true;
 }
 
-export function ClientReport({ report }: { report: ReportViewModel }) {
+export function ClientReport({ report, hasFile }: { report: ReportViewModel; hasFile?: boolean }) {
   useEffect(() => {
     let active = true;
     void fetch(`/api/portal/reports/${encodeURIComponent(report.report.id)}/read`, { method: "POST" })
@@ -72,7 +72,7 @@ export function ClientReport({ report }: { report: ReportViewModel }) {
   const reportTimeZone = report.client.timezone ?? "UTC";
 
   return <main className="client-report" style={{ "--report-accent": report.client.brandAccent } as React.CSSProperties}>
-    <div className="report-toolbar"><Link className="report-back" href="/portal/reports">← Report Center</Link><div className="report-toolbar-actions"><span className="report-published-label"><CheckCircle2 size={13} /> Published report</span><button className="button" type="button" onClick={() => window.print()}><Printer size={14} /> Print / PDF</button></div></div>
+    <div className="report-toolbar"><Link className="report-back" href="/portal/reports">← Report Center</Link><div className="report-toolbar-actions"><span className="report-published-label"><CheckCircle2 size={13} /> Published report</span>{hasFile && <a className="button button-outline" href={`/api/reports/${encodeURIComponent(report.report.id)}/file?download=1`} download><Download size={14} /> Download PDF</a>}<button className="button" type="button" onClick={() => window.print()}><Printer size={14} /> Print / PDF</button></div></div>
     <div className="report-range-bar"><div className="report-range-context"><span>Report view</span><strong>{dateRange.label}</strong><small>{comparisonText} · {visibleRows.length} periods available</small></div><DateRangePicker value={dateRange} onApply={setDateRange} /></div>
 
     <section className="report-cover report-page"><Image className="report-cover-art" src="/branding/ai-rankers/cover_banner.webp" alt="" fill priority sizes="100vw" /><div className="report-cover-overlay" /><div className="report-cover-content"><div className="report-cover-logo"><Image src="/branding/ai-rankers/brand_logo.webp" alt="The AI Rankers" width={250} height={48} priority /></div><div className="report-cover-copy"><p className="report-cover-kicker">SEO · local visibility · execution</p><h1>{report.report.title}</h1><p className="report-cover-client">{report.client.businessName}</p><p className="report-cover-period">{report.period.label}</p></div><div className="report-cover-meta"><span>Prepared by The AI Rankers</span><span>Published {new Date(report.report.publishedAt).toLocaleDateString("en-US", { timeZone: reportTimeZone, month: "long", day: "numeric", year: "numeric" })}</span><span>{report.period.lastDataContext}</span></div></div></section>

@@ -92,5 +92,5 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
     appendix: [{ label: "Full keyword table", value: "Prepared for live rank-source connection" }, { label: "Full page-performance table", value: "Prepared for Search Console connection" }, { label: "GBP location detail", value: "Prepared for property connection" }, { label: "Activity history", value: `${activities.length} client-visible records` }],
   };
 
-  return <ClientReport report={report} />;
+  return <ClientReport report={report} hasFile={Boolean(reportRecord.storageKey)} />;
 }
