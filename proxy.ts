@@ -22,9 +22,11 @@ const publicRoutes = [
   "/api/auth/redirect",
   "/api/demo",
   "/api/client-intake",
+  "/api/health",
   "/api/health/db",
   "/api/cron/google-sync",
   "/api/cron/webhooks",
+  "/api/cron/audit-cleanup",
   "/offline",
 ];
 
