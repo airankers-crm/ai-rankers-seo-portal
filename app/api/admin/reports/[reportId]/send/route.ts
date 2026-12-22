@@ -3,6 +3,7 @@ import { prisma } from "@ai-rankers/db";
 import { requireAdminAccess } from "../../../../../../lib/auth/access";
 import { createNotification } from "../../../../../../lib/notifications/service";
 import { withErrorHandler } from "../../../../../../lib/monitoring/api-handler";
+import { notifyReportPublished } from "../../../../../../lib/email/notify";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +39,15 @@ const _POST = async (_request: Request, { params }: { params: Promise<{ reportId
     }, transaction);
     return report;
   });
+
+  if (updated.client.contactEmail) {
+    void notifyReportPublished({
+      recipientEmail: updated.client.contactEmail,
+      clientName: updated.client.businessName,
+      reportTitle: updated.title,
+      reportId: updated.id,
+    }).catch(() => undefined);
+  }
 
   return NextResponse.json({ report: { id: updated.id, status: updated.status, deliveryStatus: updated.deliveryStatus, isVisible: updated.isVisible, sentAt: updated.sentAt?.toISOString() ?? null, client: updated.client } });
 };

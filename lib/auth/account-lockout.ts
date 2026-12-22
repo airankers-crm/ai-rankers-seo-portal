@@ -1,4 +1,5 @@
 import { prisma } from "@ai-rankers/db";
+import { notifyAccountLocked } from "../email/notify";
 
 const MAX_ATTEMPTS = 5;
 const LOCKOUT_MINUTES = 15;
@@ -41,6 +42,7 @@ export async function recordFailedLogin(email: string): Promise<{ locked: boolea
         lockedUntil: new Date(Date.now() + LOCKOUT_MINUTES * 60 * 1000),
       },
     });
+    void notifyAccountLocked({ email, lockDurationMinutes: LOCKOUT_MINUTES }).catch(() => undefined);
     return { locked: true, attemptsRemaining: 0 };
   }
 

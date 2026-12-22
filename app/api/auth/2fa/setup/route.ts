@@ -5,6 +5,7 @@ import { getCurrentAppUser } from "../../../../../lib/auth/access";
 import { generateSecret, encryptTotpSecret, getTotpUri, verifyTotp, generateRecoveryCodes, hashRecoveryCode } from "../../../../../lib/auth/totp";
 import { withErrorHandler } from "../../../../../lib/monitoring/api-handler";
 import { parseBody } from "../../../../../lib/validation/parse-body";
+import { notifyTwoFactorChange } from "../../../../../lib/email/notify";
 
 const confirmSchema = z.object({
   token: z.string().length(6, "Enter the 6-digit code from your authenticator app."),
@@ -40,6 +41,7 @@ const _POST = async (request: Request) => {
       },
     });
 
+    void notifyTwoFactorChange({ email: user.email, action: "enabled" }).catch(() => undefined);
     return NextResponse.json({ enabled: true, recoveryCodes: codes });
   }
 

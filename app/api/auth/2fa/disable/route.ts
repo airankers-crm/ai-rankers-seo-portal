@@ -6,6 +6,7 @@ import { getCurrentAppUser } from "../../../../../lib/auth/access";
 import { verifyTotp } from "../../../../../lib/auth/totp";
 import { withErrorHandler } from "../../../../../lib/monitoring/api-handler";
 import { parseBody } from "../../../../../lib/validation/parse-body";
+import { notifyTwoFactorChange } from "../../../../../lib/email/notify";
 
 const disableSchema = z.object({
   token: z.string().length(6, "Enter the 6-digit code from your authenticator app."),
@@ -39,6 +40,7 @@ const _POST = async (request: Request) => {
   const jar = await cookies();
   jar.delete("2fa_verified");
 
+  void notifyTwoFactorChange({ email: user.email, action: "disabled" }).catch(() => undefined);
   return NextResponse.json({ disabled: true });
 };
 
