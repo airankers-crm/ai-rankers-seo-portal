@@ -6025,6 +6025,8 @@ th[aria-sort] .dt-sort-icon { color: var(--brand-purple); }
     .date-range-popover,
     .messaging-panel,
     .report-modal { background: var(--surface); border-color: var(--line); box-shadow: var(--shadow-elevated); }
+    .menu-signout { color: var(--danger); }
+    .menu-signout:hover, .menu-signout:focus-visible { color: var(--danger); background: var(--danger-soft); }
 
     /* Range tabs & view tabs */
     .range-tabs { background: var(--surface-alt); }
@@ -6070,6 +6072,87 @@ th[aria-sort] .dt-sort-icon { color: var(--brand-purple); }
     .auth-legal-back { background: var(--surface); }
     .auth-legal-back:hover, .auth-legal-back:focus-visible { background: var(--brand-purple-soft); }
     .auth-legal-content h2 { color: var(--ink); }
+
+    /* --- Missing component overrides (dark mode audit) --- */
+
+    /* Report pages */
+    .report-page { background: var(--surface); border-color: var(--line); }
+    .report-range-bar { background: var(--surface); border-color: var(--line); }
+    .report-chart-header select { background: var(--surface-input); border-color: var(--line); }
+    .report-detail-tabs button:hover,
+    .report-detail-tabs button.active { background: var(--surface); }
+    .report-table td { border-color: var(--line); }
+
+    /* Admin pages */
+    .admin-goals-filter-btn { background: var(--surface-alt); border-color: var(--line); color: var(--muted); }
+    .admin-goal-card { background: var(--surface); border-color: var(--line); }
+    .admin-template-filters button:hover,
+    .admin-template-filters button.active { background: var(--surface); }
+
+    /* Client pages */
+    .client-setup-stepper { background: var(--surface); border-color: var(--line); }
+    .client-portal-tabs a.active { background: var(--surface); }
+    .client-data-source-toggle button { background: var(--surface); border-color: var(--line); }
+    .client-intake-side-card li > span { background: var(--surface); border-color: var(--brand-purple-soft); }
+
+    /* Results editor */
+    .results-editor-tabs button span { background: var(--surface-alt); }
+    .results-editor-tabs button.active { background: var(--surface); }
+    .result-period-list button { background: var(--surface); border-color: var(--line); color: var(--muted); }
+    .result-publish-toggle { background: var(--surface-alt); border-color: var(--line); }
+
+    /* GBP / SEO */
+    .gbp-filter-search { background: var(--surface); border-color: var(--line); }
+    .gbp-trend-tabs button.active { background: var(--surface); }
+    .gbp-empty-points span { background: var(--surface); border-color: var(--line); }
+    .seo-donut::before { background: var(--surface); }
+
+    /* Settings */
+    .settings-readiness-item { background: var(--surface); border-color: var(--line); }
+    .icon-button { background: var(--surface-alt); border-color: var(--line); color: var(--muted); }
+
+    /* Chat workspace */
+    .chat-workspace { background: var(--surface); border-color: var(--line); }
+    .chat-search { background: var(--surface); border-color: var(--line); }
+    .chat-attachment { background: var(--surface-alt); border-color: var(--line); }
+    .chat-modal { background: var(--surface); border-color: var(--line); box-shadow: var(--shadow-elevated); }
+
+    /* Status colors — softer for dark backgrounds */
+    .status.progress { background: var(--warning-soft); }
+    .status.urgent { color: var(--danger); background: var(--danger-soft); }
+    .activity-status-icon.progress { background: var(--warning-soft); }
+    .preview-pill { color: var(--warning); background: var(--warning-soft); }
+    .team-status-pill { color: var(--warning); background: var(--warning-soft); border-color: var(--warning-soft); }
+    .feedback-detail-icon { color: var(--warning); background: var(--warning-soft); }
+    .feedback-client-thread-empty { color: var(--warning); background: var(--warning-soft); border-color: var(--line); }
+    .communication-readiness { background: var(--accent-blue-soft); border-color: var(--line); }
+    .agency-pulse-source { background: var(--teal-soft-bg); border-color: var(--teal-soft); }
+
+    /* Tinted info/status backgrounds */
+    .feedback-category:hover, .feedback-category.active { background: var(--accent-blue-soft); border-color: var(--line); }
+    .feedback-upload:hover { background: var(--purple-soft-bg); }
+    .feedback-support-item.blue { background: var(--accent-blue-soft); }
+    .decision-icon.purple { background: var(--purple-soft-bg); }
+    .new-client-heading-status { background: var(--purple-soft-bg); border-color: var(--brand-purple-soft); }
+    .new-client-required-note { background: var(--warning-soft); }
+    .new-client-preview em { background: var(--warning-soft); }
+    .new-client-form-error { background: var(--danger-soft); border-color: rgba(248,113,113,.25); color: var(--danger); }
+    .new-client-field select[aria-invalid="true"],
+    .new-client-input.has-error { border-color: var(--danger); background: var(--danger-soft); }
+    .service-area-city-entry.has-error input { border-color: var(--danger); background: var(--danger-soft); }
+    .sales-attribution-total { background: var(--purple-soft-bg); border-color: var(--brand-purple-soft); }
+    .sales-attribution-status { background: var(--surface-alt); }
+    .sales-attribution-status.pending_review,
+    .sales-attribution-status.needs_information { background: var(--warning-soft); }
+    .sales-attribution-status.rejected,
+    .sales-attribution-status.archived { background: var(--danger-soft); }
+    .admin-setting-status.review { background: var(--warning-soft); }
+
+    /* Topbar notification state */
+    .topbar-help:has(.topbar-notification-badge) { background: var(--danger-soft); }
+
+    /* Auth toggle */
+    .auth-remember-toggle { background: var(--surface-alt); border-color: var(--line); }
 
     /* Focus rings */
     button:focus-visible, a:focus-visible { outline-color: rgba(167, 139, 250, .4); }
@@ -6179,6 +6262,58 @@ th[aria-sort] .dt-sort-icon { color: var(--brand-purple); }
   .auth-legal-back { background: var(--surface); }
   .auth-legal-back:hover, .auth-legal-back:focus-visible { background: var(--brand-purple-soft); }
   .auth-legal-content h2 { color: var(--ink); }
+  .report-page { background: var(--surface); border-color: var(--line); }
+  .report-range-bar { background: var(--surface); border-color: var(--line); }
+  .report-chart-header select { background: var(--surface-input); border-color: var(--line); }
+  .report-detail-tabs button:hover, .report-detail-tabs button.active { background: var(--surface); }
+  .report-table td { border-color: var(--line); }
+  .admin-goals-filter-btn { background: var(--surface-alt); border-color: var(--line); color: var(--muted); }
+  .admin-goal-card { background: var(--surface); border-color: var(--line); }
+  .admin-template-filters button:hover, .admin-template-filters button.active { background: var(--surface); }
+  .client-setup-stepper { background: var(--surface); border-color: var(--line); }
+  .client-portal-tabs a.active { background: var(--surface); }
+  .client-data-source-toggle button { background: var(--surface); border-color: var(--line); }
+  .client-intake-side-card li > span { background: var(--surface); border-color: var(--brand-purple-soft); }
+  .results-editor-tabs button span { background: var(--surface-alt); }
+  .results-editor-tabs button.active { background: var(--surface); }
+  .result-period-list button { background: var(--surface); border-color: var(--line); color: var(--muted); }
+  .result-publish-toggle { background: var(--surface-alt); border-color: var(--line); }
+  .gbp-filter-search { background: var(--surface); border-color: var(--line); }
+  .gbp-trend-tabs button.active { background: var(--surface); }
+  .gbp-empty-points span { background: var(--surface); border-color: var(--line); }
+  .seo-donut::before { background: var(--surface); }
+  .settings-readiness-item { background: var(--surface); border-color: var(--line); }
+  .icon-button { background: var(--surface-alt); border-color: var(--line); color: var(--muted); }
+  .chat-workspace { background: var(--surface); border-color: var(--line); }
+  .chat-search { background: var(--surface); border-color: var(--line); }
+  .chat-attachment { background: var(--surface-alt); border-color: var(--line); }
+  .chat-modal { background: var(--surface); border-color: var(--line); box-shadow: var(--shadow-elevated); }
+  .status.progress { background: var(--warning-soft); }
+  .status.urgent { color: var(--danger); background: var(--danger-soft); }
+  .activity-status-icon.progress { background: var(--warning-soft); }
+  .preview-pill { color: var(--warning); background: var(--warning-soft); }
+  .team-status-pill { color: var(--warning); background: var(--warning-soft); border-color: var(--warning-soft); }
+  .feedback-detail-icon { color: var(--warning); background: var(--warning-soft); }
+  .feedback-client-thread-empty { color: var(--warning); background: var(--warning-soft); border-color: var(--line); }
+  .communication-readiness { background: var(--accent-blue-soft); border-color: var(--line); }
+  .agency-pulse-source { background: var(--teal-soft-bg); border-color: var(--teal-soft); }
+  .feedback-category:hover, .feedback-category.active { background: var(--accent-blue-soft); border-color: var(--line); }
+  .feedback-upload:hover { background: var(--purple-soft-bg); }
+  .feedback-support-item.blue { background: var(--accent-blue-soft); }
+  .decision-icon.purple { background: var(--purple-soft-bg); }
+  .new-client-heading-status { background: var(--purple-soft-bg); border-color: var(--brand-purple-soft); }
+  .new-client-required-note { background: var(--warning-soft); }
+  .new-client-preview em { background: var(--warning-soft); }
+  .new-client-form-error { background: var(--danger-soft); border-color: rgba(248,113,113,.25); color: var(--danger); }
+  .new-client-field select[aria-invalid="true"], .new-client-input.has-error { border-color: var(--danger); background: var(--danger-soft); }
+  .service-area-city-entry.has-error input { border-color: var(--danger); background: var(--danger-soft); }
+  .sales-attribution-total { background: var(--purple-soft-bg); border-color: var(--brand-purple-soft); }
+  .sales-attribution-status { background: var(--surface-alt); }
+  .sales-attribution-status.pending_review, .sales-attribution-status.needs_information { background: var(--warning-soft); }
+  .sales-attribution-status.rejected, .sales-attribution-status.archived { background: var(--danger-soft); }
+  .admin-setting-status.review { background: var(--warning-soft); }
+  .topbar-help:has(.topbar-notification-badge) { background: var(--danger-soft); }
+  .auth-remember-toggle { background: var(--surface-alt); border-color: var(--line); }
   button:focus-visible, a:focus-visible { outline-color: rgba(167, 139, 250, .4); }
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-track { background: var(--soft); }
